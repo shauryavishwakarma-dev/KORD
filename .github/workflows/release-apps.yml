@@ -146,6 +146,8 @@ jobs:
         working-directory: client
         run: |
           npx tauri android init --ci
+          rm -rf src-tauri/gen/android/app/src/main/res/mipmap-*
+          rm -f src-tauri/gen/android/app/src/main/res/drawable*/ic_launcher*
           cp -rf src-tauri/icons/android/* src-tauri/gen/android/app/src/main/res/
 
       - name: Inject WebRTC permissions into AndroidManifest.xml
