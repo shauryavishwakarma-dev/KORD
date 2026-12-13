@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AnimatePresence,
+  animate,
   motion,
   useMotionValue,
   useTransform,
@@ -45,36 +46,152 @@ const ANCHOR_Y = 78
 const REST_END_X = 192
 const REST_END_Y = 132
 
+const clamp = (val, min, max) => Math.max(min, Math.min(max, val))
+
 export default function InteractiveLamp({ isOn, onToggle }) {
   const [hasInteracted, setHasInteracted] = useState(false)
-  const didDragRef = useRef(false)
+  const [isDragging, setIsDragging] = useState(false)
+
+  const dragRef = useRef({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    target: null,
+  })
 
   const pullX = useMotionValue(0)
   const pullY = useMotionValue(0)
 
   const cordPath = useTransform([pullX, pullY], ([x, y]) => {
-    const endX = REST_END_X + x
-    const endY = REST_END_Y + Math.max(-8, y)
+    const endX = REST_END_X + clamp(x, -18, 18)
+    const endY = REST_END_Y + clamp(y, 0, 72)
     const ctrlX = ANCHOR_X + x * 0.42
     const ctrlY = (ANCHOR_Y + endY) / 2 + Math.abs(x) * 0.12
     return `M ${ANCHOR_X} ${ANCHOR_Y} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`
   })
 
-  const shadeRotate = useTransform(pullY, [0, 56], [0, 2])
-  const shadeY = useTransform(pullY, [0, 56], [0, 2])
+  const shadeRotate = useTransform(pullY, [0, 72], [0, 2.5])
+  const shadeY = useTransform(pullY, [0, 72], [0, 2.5])
 
-  const triggerToggle = () => {
+  const triggerToggle = useCallback(() => {
     setHasInteracted(true)
     playLampClick()
     onToggle?.()
+  }, [onToggle])
+
+  const springBack = useCallback(() => {
+    animate(pullX, 0, { type: 'spring', stiffness: 480, damping: 18 })
+    animate(pullY, 0, { type: 'spring', stiffness: 480, damping: 18 })
+  }, [pullX, pullY])
+
+  const finishDrag = useCallback(
+    (shouldToggle) => {
+      const state = dragRef.current
+      if (!state.active) return
+
+      if (state.target && state.pointerId !== null) {
+        try {
+          if (state.target.hasPointerCapture?.(state.pointerId)) {
+            state.target.releasePointerCapture(state.pointerId)
+          }
+        } catch {
+          // ignore if capture already lost
+        }
+      }
+
+      dragRef.current = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        target: null,
+      }
+      setIsDragging(false)
+      springBack()
+
+      if (shouldToggle) {
+        triggerToggle()
+      }
+    },
+    [springBack, triggerToggle]
+  )
+
+  useEffect(() => {
+    const forceCancel = () => {
+      if (dragRef.current.active) {
+        finishDrag(false)
+      }
+    }
+    window.addEventListener('pointerup', forceCancel)
+    window.addEventListener('pointercancel', forceCancel)
+    window.addEventListener('mouseup', forceCancel)
+    window.addEventListener('blur', forceCancel)
+    return () => {
+      window.removeEventListener('pointerup', forceCancel)
+      window.removeEventListener('pointercancel', forceCancel)
+      window.removeEventListener('mouseup', forceCancel)
+      window.removeEventListener('blur', forceCancel)
+    }
+  }, [finishDrag])
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    e.preventDefault()
+
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      target: e.currentTarget,
+    }
+    setIsDragging(true)
+
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // ignore if browser refuses capture
+    }
+  }
+
+  const handlePointerMove = (e) => {
+    const state = dragRef.current
+    if (!state.active) return
+    if (state.pointerId !== null && e.pointerId !== state.pointerId) return
+
+    // Hard safety guard: never let the bead stick when left-click isn't held
+    if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+      finishDrag(false)
+      return
+    }
+
+    const dx = clamp(e.clientX - state.startX, -18, 18)
+    const dy = clamp(e.clientY - state.startY, 0, 72)
+    pullX.set(dx)
+    pullY.set(dy)
+  }
+
+  const handlePointerUp = (e) => {
+    const state = dragRef.current
+    if (!state.active) return
+    e.stopPropagation()
+
+    const rawDx = e.clientX - state.startX
+    const rawDy = e.clientY - state.startY
+    const clampedY = clamp(rawDy, 0, 72)
+    const isQuickTap = Math.hypot(rawDx, rawDy) < 6
+    const shouldToggle = clampedY >= 36 || isQuickTap
+
+    finishDrag(shouldToggle)
   }
 
   return (
-    <div className="relative flex flex-col items-center select-none z-20 -mb-2 overflow-visible">
-      <div className="relative w-[280px] h-[132px] overflow-visible">
+    <div className="relative flex flex-col items-center select-none touch-none z-20 mb-4 overflow-visible">
+      <div className="relative w-[280px] h-[144px] overflow-visible select-none touch-none">
         <svg
           viewBox="0 0 280 132"
-          className="w-full h-full overflow-visible pointer-events-none"
+          className="w-[280px] h-[132px] overflow-visible pointer-events-none"
           aria-hidden="true"
         >
           <defs>
@@ -142,20 +259,20 @@ export default function InteractiveLamp({ isOn, onToggle }) {
               strokeWidth="1"
             />
 
-            {/* Glowing Bulb */}
+            {/* Bulb inside shade */}
             <circle
               cx="140"
-              cy="76"
-              r={isOn ? 20 : 10}
+              cy="75"
+              r={isOn ? 14 : 6}
               fill={isOn ? 'url(#topBulbGlow)' : '#27272a'}
               opacity={isOn ? 0.95 : 0.7}
             />
 
-            {/* Tapered Lampshade (bottom rim: x=84..196, y=78) */}
+            {/* Trapezoid Shade */}
             <path
-              d="M 118 36 L 162 36 L 196 78 L 84 78 Z"
+              d="M 122 36 L 158 36 L 196 78 L 84 78 Z"
               fill="url(#topShadeGrad)"
-              stroke={isOn ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.14)'}
+              stroke="rgba(255,255,255,0.16)"
               strokeWidth="1.2"
               strokeLinejoin="round"
             />
@@ -181,49 +298,36 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           />
         </svg>
 
-        {/* Draggable / Clickable Metallic Pull-Bead */}
+        {/* Draggable / Clickable Metallic Pull-Bead (Pointer Events + Capture) */}
         <motion.button
           type="button"
-          drag
-          dragConstraints={{ top: 0, bottom: 56, left: -16, right: 24 }}
-          dragElastic={0.18}
-          dragSnapToOrigin
           style={{
             x: pullX,
             y: pullY,
-            left: '182px',
-            top: '122px',
+            left: '180px',
+            top: '120px',
           }}
-          transition={{ type: 'spring', stiffness: 480, damping: 16 }}
-          onDragStart={() => {
-            didDragRef.current = false
-          }}
-          onDrag={(_e, info) => {
-            if (Math.hypot(info.offset.x, info.offset.y) > 4) {
-              didDragRef.current = true
-            }
-          }}
-          onDragEnd={(_e, info) => {
-            if (info.offset.y >= 30 || Math.hypot(info.offset.x, info.offset.y) >= 30) {
-              triggerToggle()
-            }
-            setTimeout(() => {
-              didDragRef.current = false
-            }, 50)
-          }}
-          onClick={() => {
-            if (!didDragRef.current) {
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => finishDrag(false)}
+          onLostPointerCapture={() => finishDrag(false)}
+          onDragStart={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
               triggerToggle()
             }
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.92 }}
+          whileHover={isDragging ? undefined : { scale: 1.15 }}
           aria-label={isOn ? 'Pull string to hide password' : 'Pull string to show password'}
           title={isOn ? 'Pull or click to turn lamp off' : 'Pull or click to reveal password'}
-          className="absolute h-6 w-6 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing focus:outline-none z-20 touch-none"
+          className={`absolute h-6 w-6 rounded-full flex items-center justify-center focus:outline-none z-20 select-none touch-none ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
           <span
-            className={`h-3.5 w-3.5 rounded-full border transition-all ${
+            className={`h-3.5 w-3.5 rounded-full border transition-all pointer-events-none ${
               isOn
                 ? 'bg-gradient-to-b from-white to-amber-100 border-white shadow-[0_0_12px_rgba(255,247,230,0.85)]'
                 : 'bg-gradient-to-b from-zinc-300 to-zinc-600 border-white/30 shadow-md'
@@ -231,16 +335,16 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           />
         </motion.button>
 
-        {/* Minimal "Pull string" hint beside the bead */}
+        {/* Minimal "Pull string" hint cleanly beside the bead */}
         <AnimatePresence>
           {!isOn && !hasInteracted && (
             <motion.div
               initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 0.8, x: 0 }}
+              animate={{ opacity: 0.85, x: 0 }}
               exit={{ opacity: 0, x: 4 }}
               transition={{ duration: 0.25 }}
-              style={{ left: '208px', top: '123px' }}
-              className="absolute flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-zinc-400 pointer-events-none"
+              style={{ left: '208px', top: '122px' }}
+              className="absolute flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#949BA4] pointer-events-none select-none"
             >
               <motion.span
                 animate={{ y: [0, 3, 0] }}
