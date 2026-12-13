@@ -167,7 +167,11 @@ function ChatPageContent() {
         .then()
     }
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') touchLastSeen()
+      if (document.visibilityState === 'hidden') {
+        touchLastSeen()
+      } else if (document.visibilityState === 'visible') {
+        refreshRefs.current.fetchFriendRequests?.()
+      }
     }
     window.addEventListener('beforeunload', touchLastSeen)
     document.addEventListener('visibilitychange', onVisibility)
@@ -694,10 +698,24 @@ function ChatPageContent() {
       .channel(`workspace-meta:${user.id}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'friend_requests' },
+        { event: '*', schema: 'public', table: 'friend_requests', filter: `receiver_id=eq.${user.id}` },
+        () => {
+          refreshRefs.current.fetchFriendRequests()
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'friend_requests', filter: `sender_id=eq.${user.id}` },
+        () => {
+          refreshRefs.current.fetchFriendRequests()
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'friend_requests' },
         (payload) => {
-          const row = payload.new || payload.old
-          if (!row || row.sender_id === user.id || row.receiver_id === user.id) {
+          const row = payload.old
+          if (!row?.sender_id || row.sender_id === user.id || row.receiver_id === user.id) {
             refreshRefs.current.fetchFriendRequests()
           }
         }
@@ -743,8 +761,18 @@ function ChatPageContent() {
         setRealtimeStatus(status)
       })
 
+    const notifyChannel = supabase
+      .channel(`user-notify:${user.id}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'friend_request_changed' }, () => {
+        refreshRefs.current.fetchFriendRequests()
+      })
+      .subscribe()
+
     return () => {
       supabase.removeChannel(channel)
+      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id])
 
@@ -778,8 +806,18 @@ function ChatPageContent() {
         }
       })
 
+    const notifyChannel = supabase
+      .channel(`user-notify:${user.id}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'friend_request_changed' }, () => {
+        refreshRefs.current.fetchFriendRequests()
+      })
+      .subscribe()
+
     return () => {
       supabase.removeChannel(channel)
+      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id, profile?.presence_status])
 
@@ -847,8 +885,18 @@ function ChatPageContent() {
       )
       .subscribe()
 
+    const notifyChannel = supabase
+      .channel(`user-notify:${user.id}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'friend_request_changed' }, () => {
+        refreshRefs.current.fetchFriendRequests()
+      })
+      .subscribe()
+
     return () => {
       supabase.removeChannel(channel)
+      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id])
 
@@ -924,8 +972,18 @@ function ChatPageContent() {
       )
       .subscribe()
 
+    const notifyChannel = supabase
+      .channel(`user-notify:${user.id}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'friend_request_changed' }, () => {
+        refreshRefs.current.fetchFriendRequests()
+      })
+      .subscribe()
+
     return () => {
       supabase.removeChannel(channel)
+      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id, markConversationAsRead])
 
@@ -955,8 +1013,18 @@ function ChatPageContent() {
       )
       .subscribe()
 
+    const notifyChannel = supabase
+      .channel(`user-notify:${user.id}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on('broadcast', { event: 'friend_request_changed' }, () => {
+        refreshRefs.current.fetchFriendRequests()
+      })
+      .subscribe()
+
     return () => {
       supabase.removeChannel(channel)
+      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id])
 

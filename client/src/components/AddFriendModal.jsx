@@ -73,6 +73,31 @@ export default function AddFriendModal({
     return 'none'
   }
 
+  const notifyPeer = async (targetUserId) => {
+    try {
+      const ch = supabase.channel(`user-notify:${targetUserId}`, {
+        config: { broadcast: { self: false } },
+      })
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 2000)
+        ch.subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            clearTimeout(timer)
+            resolve()
+          }
+        })
+      })
+      await ch.send({
+        type: 'broadcast',
+        event: 'friend_request_changed',
+        payload: { from: currentUserId },
+      })
+      supabase.removeChannel(ch)
+    } catch {
+      // Ignore broadcast errors; postgres_changes fallback still delivers
+    }
+  }
+
   const handleSendRequest = async (receiverId) => {
     setActionError('')
     setBusyId(receiverId)
@@ -83,6 +108,7 @@ export default function AddFriendModal({
         status: 'pending',
       })
       if (error) throw error
+      notifyPeer(receiverId)
       toast.success('Friend request sent')
       if (onRequestsChanged) await onRequestsChanged()
     } catch (err) {
@@ -97,11 +123,14 @@ export default function AddFriendModal({
     setActionError('')
     setBusyId(requestId)
     try {
+      const req = requests.find((r) => r.id === requestId)
       const { error } = await supabase
         .from('friend_requests')
         .update({ status })
         .eq('id', requestId)
       if (error) throw error
+      const peerId = req?.sender_id === currentUserId ? req?.receiver_id : req?.sender_id
+      if (peerId) notifyPeer(peerId)
       toast.success(status === 'accepted' ? 'Friend request accepted' : 'Request declined')
       if (onRequestsChanged) await onRequestsChanged()
     } catch (err) {
