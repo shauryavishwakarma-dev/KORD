@@ -1,0 +1,924 @@
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  UserPlus,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  Plus,
+  Hash,
+  Lock,
+  Volume2,
+  Users,
+  Copy,
+  Check,
+  Phone,
+  Video,
+  PhoneIncoming,
+  PhoneOutgoing,
+  PhoneMissed,
+  Settings,
+  Mic,
+  MicOff,
+  Headphones,
+  HeadphoneOff,
+  LogOut,
+  Trash2,
+} from 'lucide-react'
+import StoriesBar from './StoriesBar'
+import HuddleBar from './HuddleBar'
+import MobileBottomSheet from './MobileBottomSheet'
+import { useCall } from '../context/CallContext'
+import { useHuddle } from '../context/HuddleContext'
+import { useToast } from '../context/ToastContext'
+import { formatDuration, formatRelativeTime } from '../lib/formatters'
+
+function formatMessagePreview(msg, currentUserId) {
+  if (!msg) return ''
+  const prefix = msg.sender_id === currentUserId ? 'You: ' : ''
+  if (msg.text) return `${prefix}${msg.text}`
+  if (msg.attachment_type === 'image') return `${prefix}sent a photo`
+  if (msg.attachment_type === 'audio') return `${prefix}Voice note`
+  return `${prefix}sent an attachment`
+}
+
+function hasDraft(key) {
+  try {
+    return Boolean(localStorage.getItem(`whatschat_draft_${key}`)?.trim())
+  } catch {
+    return false
+  }
+}
+
+const PRESENCE_OPTIONS = [
+  { id: 'online', label: 'Online', dot: 'bg-[#23A55A]' },
+  { id: 'idle', label: 'Idle', dot: 'bg-[#F0B232]' },
+  { id: 'dnd', label: 'Do Not Disturb', dot: 'bg-[#F23F43]' },
+  { id: 'invisible', label: 'Invisible', dot: 'bg-[#80848E]' },
+]
+
+export default function Sidebar({
+  activeView, // 'home' | 'calls' | communityId
+  activeCommunity,
+  currentUserId,
+  profile,
+  profilesById,
+  friends,
+  groups,
+  channels,
+  stories,
+  viewedStoryIds,
+  activeTarget,
+  onSelectFriend,
+  onSelectConversation,
+  onlineUserIds,
+  unreadCounts,
+  lastMessages,
+  convUnreadCounts = {},
+  convLastMessages = {},
+  pendingRequestsCount,
+  draftVersion = 0,
+  onOpenAddFriend,
+  onOpenServerSettings,
+  onOpenDeleteServer,
+  onLeaveServer,
+  onEditChannel,
+  isServerAdmin = false,
+  onChangePresence,
+  onOpenCreateGroup,
+  onOpenCreateChannel,
+  onOpenSearch,
+  onOpenCreateStory,
+  onOpenStoryGroup,
+  onOpenProfileSettings,
+  isOpenMobile = true,
+  isMobileServersTab = false,
+  onCloseMobile,
+}) {
+  const { callLogs, startCall } = useCall()
+  const {
+    currentHuddle,
+    participants: huddleParticipants,
+    isMuted: huddleMuted,
+    isDeafened: huddleDeafened,
+    joinHuddle,
+    toggleHuddleMute,
+    toggleHuddleDeafen,
+  } = useHuddle()
+  const { toast } = useToast()
+
+  const [textOpen, setTextOpen] = useState(true)
+  const [voiceOpen, setVoiceOpen] = useState(true)
+  const [dmsOpen, setDmsOpen] = useState(true)
+  const [groupsOpen, setGroupsOpen] = useState(true)
+  const [serverMenuOpen, setServerMenuOpen] = useState(false)
+  const [presenceMenuOpen, setPresenceMenuOpen] = useState(false)
+  const [copiedCode, setCopiedCode] = useState(false)
+
+  const sortedFriends = useMemo(() => {
+    return [...friends].sort((a, b) => {
+      const ta = lastMessages[a.id]?.created_at
+        ? new Date(lastMessages[a.id].created_at).getTime()
+        : 0
+      const tb = lastMessages[b.id]?.created_at
+        ? new Date(lastMessages[b.id].created_at).getTime()
+        : 0
+      return tb - ta
+    })
+  }, [friends, lastMessages])
+
+  const sortedGroups = useMemo(() => {
+    return [...groups].sort((a, b) => {
+      const ta = convLastMessages[a.id]?.created_at
+        ? new Date(convLastMessages[a.id].created_at).getTime()
+        : 0
+      const tb = convLastMessages[b.id]?.created_at
+        ? new Date(convLastMessages[b.id].created_at).getTime()
+        : 0
+      return tb - ta
+    })
+  }, [groups, convLastMessages])
+
+  const textChannels = useMemo(
+    () => channels.filter((c) => c.channel_type !== 'voice'),
+    [channels]
+  )
+  const voiceChannels = useMemo(
+    () => channels.filter((c) => c.channel_type === 'voice'),
+    [channels]
+  )
+
+  const handleCopyInvite = () => {
+    if (!activeCommunity?.invite_code) return
+    navigator.clipboard?.writeText(activeCommunity.invite_code)
+    setCopiedCode(true)
+    toast.success('Invite code copied')
+    setServerMenuOpen(false)
+    setTimeout(() => setCopiedCode(false), 1800)
+  }
+
+  return (
+    <aside
+      className={`${
+        isOpenMobile ? 'flex' : 'hidden md:flex'
+      } flex-1 md:flex-none md:w-[240px] shrink-0 h-full bg-[var(--bg-sidebar)] md:border-r md:border-[var(--border-hairline)] flex-col relative ${
+        isMobileServersTab ? 'rounded-tl-[16px] md:rounded-none overflow-hidden' : ''
+      }`}
+    >
+      {/* Column 2 Top Header (h-12) */}
+      {activeView === 'calls' ? (
+        <div className="h-12 shrink-0 px-4 discord-header-shadow flex items-center justify-between">
+          <h1 className="text-sm font-semibold text-[#F2F3F5]">Call History</h1>
+        </div>
+      ) : activeView === 'home' ? (
+        <div className="h-12 shrink-0 px-2.5 discord-header-shadow flex items-center">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="w-full h-7 px-2.5 rounded-md bg-[var(--bg-base)] text-[11px] text-[#949BA4] hover:text-[#F2F3F5] flex items-center justify-between transition-colors"
+          >
+            <span className="truncate">Find or start a conversation</span>
+            <Search className="h-3 w-3 shrink-0 ml-1" />
+          </button>
+        </div>
+      ) : (
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setServerMenuOpen((o) => !o)}
+            className="w-full h-12 shrink-0 px-4 discord-header-shadow hover:bg-[var(--bg-row-hover)] flex items-center justify-between gap-2 transition-colors"
+          >
+            <h1 className="text-sm font-semibold text-[#F2F3F5] truncate">
+              {activeCommunity?.name || 'Server'}
+            </h1>
+            <ChevronDown className="h-4 w-4 text-[#949BA4] shrink-0" />
+          </button>
+
+          {serverMenuOpen && (
+              <div className="hidden md:block absolute left-2.5 right-2.5 top-[52px] z-40 bg-[#111214] border border-white/[0.06] rounded-[4px] p-1.5 space-y-0.5 shadow-xl">
+                {activeCommunity?.invite_code && (
+                  <button
+                    type="button"
+                    onClick={handleCopyInvite}
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#949CF7] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                  >
+                    <span>Invite People</span>
+                    {copiedCode ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <UserPlus className="h-4 w-4" />
+                    )}
+                  </button>
+                )}
+                {isServerAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenServerSettings?.()
+                    }}
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                  >
+                    <span>Server Settings</span>
+                    <Settings className="h-4 w-4" />
+                  </button>
+                )}
+                {isServerAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenCreateChannel('text')
+                    }}
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                  >
+                    <span>Create Channel</span>
+                    <Plus className="h-4 w-4" />
+                  </button>
+                )}
+                <div className="my-1 h-px bg-white/[0.06]" />
+                {activeCommunity?.owner_id === currentUserId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenDeleteServer?.(activeCommunity)
+                    }}
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#F23F43] hover:bg-[#DA373C] hover:text-white flex items-center justify-between transition-colors"
+                  >
+                    <span>Delete Server</span>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onLeaveServer?.(activeCommunity)
+                    }}
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#F23F43] hover:bg-[#DA373C] hover:text-white flex items-center justify-between transition-colors"
+                  >
+                    <span>Leave Server</span>
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
+            <MobileBottomSheet
+              isOpen={serverMenuOpen}
+              onClose={() => setServerMenuOpen(false)}
+              title={activeCommunity?.name || 'Server'}
+            >
+              <div className="p-2 space-y-1">
+                {activeCommunity?.invite_code && (
+                  <button
+                    type="button"
+                    onClick={handleCopyInvite}
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#949CF7] active:bg-[#5865F2]/20 flex items-center justify-between"
+                  >
+                    <span>Invite People</span>
+                    {copiedCode ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                  </button>
+                )}
+                {isServerAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenServerSettings?.()
+                    }}
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center justify-between"
+                  >
+                    <span>Server Settings</span>
+                    <Settings className="h-4 w-4" />
+                  </button>
+                )}
+                {isServerAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenCreateChannel('text')
+                    }}
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center justify-between"
+                  >
+                    <span>Create Channel</span>
+                    <Plus className="h-4 w-4" />
+                  </button>
+                )}
+                <div className="my-1 h-px bg-white/[0.06]" />
+                {activeCommunity?.owner_id === currentUserId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onOpenDeleteServer?.(activeCommunity)
+                    }}
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#F23F43] active:bg-[#DA373C]/20 flex items-center justify-between"
+                  >
+                    <span>Delete Server</span>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServerMenuOpen(false)
+                      onLeaveServer?.(activeCommunity)
+                    }}
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#F23F43] active:bg-[#DA373C]/20 flex items-center justify-between"
+                  >
+                    <span>Leave Server</span>
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </MobileBottomSheet>
+        </div>
+      )}
+
+      {/* Home View: Friends + Stories */}
+      {activeView === 'home' && (
+        <>
+          <div className="px-2 pt-2 space-y-0.5">
+            <button
+              type="button"
+              onClick={onOpenAddFriend}
+              className="w-full px-2.5 py-2 rounded-lg hover:bg-white/[0.05] text-zinc-300 hover:text-white flex items-center justify-between text-xs font-medium transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <UserPlus className="h-4 w-4 text-zinc-400" />
+                <span>Friends</span>
+              </span>
+              {pendingRequestsCount > 0 && (
+                <span className="min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold tabular-nums flex items-center justify-center">
+                  {pendingRequestsCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <StoriesBar
+            currentUserId={currentUserId}
+            profile={profile}
+            stories={stories}
+            viewedStoryIds={viewedStoryIds}
+            profilesById={profilesById}
+            onOpenCreateStory={onOpenCreateStory}
+            onOpenStoryGroup={onOpenStoryGroup}
+          />
+        </>
+      )}
+
+      {/* Scrollable List */}
+      <div className="flex-1 overflow-y-auto py-2">
+        {activeView === 'calls' ? (
+          <ul className="space-y-1 px-2">
+            {callLogs.length === 0 ? (
+              <li className="px-3 py-8 text-center text-xs text-zinc-500">
+                No recent calls yet.
+              </li>
+            ) : (
+              callLogs.map((log) => {
+                const isCaller = log.caller_id === currentUserId
+                const peer = isCaller ? log.receiver : log.caller
+                const isMissed = log.status === 'missed' || log.status === 'declined'
+
+                return (
+                  <li
+                    key={log.id}
+                    className="px-2 py-2 rounded-lg hover:bg-white/[0.04] flex items-center justify-between gap-2 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="h-7 w-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
+                        {isMissed ? (
+                          <PhoneMissed className="h-3.5 w-3.5 text-red-400" />
+                        ) : isCaller ? (
+                          <PhoneOutgoing className="h-3.5 w-3.5 text-zinc-300" />
+                        ) : (
+                          <PhoneIncoming className="h-3.5 w-3.5 text-emerald-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-white truncate">
+                          {peer?.username || 'User'}
+                        </p>
+                        <p className="text-[10px] text-zinc-500 truncate tabular-nums">
+                          {log.status}
+                          {log.duration_seconds > 0
+                            ? ` · ${formatDuration(log.duration_seconds)}`
+                            : ''}{' '}
+                          · {formatRelativeTime(log.started_at)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {peer && (
+                      <button
+                        type="button"
+                        onClick={() => startCall(peer, log.call_type)}
+                        title={`Redial (${log.call_type})`}
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] shrink-0"
+                      >
+                        {log.call_type === 'video' ? (
+                          <Video className="h-3.5 w-3.5" />
+                        ) : (
+                          <Phone className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </li>
+                )
+              })
+            )}
+          </ul>
+        ) : activeView === 'home' ? (
+          <div className="space-y-4">
+            {/* Direct Messages */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setDmsOpen((p) => !p)}
+                className="w-full px-3 py-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300"
+              >
+                <span className="flex items-center gap-1">
+                  {dmsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                  Direct Messages
+                </span>
+                <span className="tabular-nums">{friends.length}</span>
+              </button>
+
+              {dmsOpen && (
+                <ul className="mt-1 space-y-0.5 px-2">
+                  {sortedFriends.length === 0 ? (
+                    <li className="px-2 py-2 text-xs text-zinc-600">No friends yet</li>
+                  ) : (
+                    sortedFriends.map((friend) => {
+                      const isSelected =
+                        activeTarget?.kind === 'dm' && activeTarget.friend.id === friend.id
+                      const isOnline = onlineUserIds.has(friend.id)
+                      const unread = unreadCounts[friend.id] || 0
+                      const lastMsg = lastMessages[friend.id]
+                      const statusLabel = friend.status_text
+                        ? `${friend.status_emoji || ''} ${friend.status_text}`.trim()
+                        : null
+
+                      return (
+                        <li key={friend.id} className="relative">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectFriend(friend)
+                              onCloseMobile?.()
+                            }}
+                            className={`w-full px-2 py-1.5 rounded-[4px] flex items-center gap-2.5 text-left transition-colors duration-100 ${
+                              isSelected
+                                ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
+                                : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                            }`}
+                          >
+                            <div className="relative z-10 h-8 w-8 rounded-full bg-[#1E1F22] text-[#DBDEE1] flex items-center justify-center text-[11px] font-semibold uppercase shrink-0">
+                              {friend.avatar ? (
+                                <img
+                                  src={friend.avatar}
+                                  alt={friend.username}
+                                  className="h-full w-full rounded-full object-cover"
+                                />
+                              ) : (
+                                friend.username?.slice(0, 2) || '?'
+                              )}
+                              <span
+                                className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
+                                  isOnline ? 'bg-[#23A55A]' : 'bg-[#80848E]'
+                                }`}
+                              />
+                            </div>
+
+                            <div className="relative z-10 flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <p className="text-xs font-medium truncate">
+                                  {friend.username}
+                                </p>
+                                {lastMsg?.created_at && (
+                                  <span className="text-[10px] text-zinc-500 tabular-nums shrink-0">
+                                    {formatRelativeTime(lastMsg.created_at)}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center justify-between gap-1">
+                                <p className="text-[11px] text-zinc-500 truncate">
+                                  {draftVersion >= 0 && hasDraft(`dm:${friend.id}`) ? (
+                                    <span className="italic text-amber-300/90">Draft</span>
+                                  ) : lastMsg ? (
+                                    formatMessagePreview(lastMsg, currentUserId)
+                                  ) : (
+                                    statusLabel || (isOnline ? 'Online' : 'Offline')
+                                  )}
+                                </p>
+                                {unread > 0 && (
+                                  <span className="min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0">
+                                    {unread}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        </li>
+                      )
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Group DMs */}
+            <div>
+              <div className="px-3 py-1 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setGroupsOpen((p) => !p)}
+                  className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300"
+                >
+                  {groupsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                  Group DMs
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenCreateGroup}
+                  title="New Group DM"
+                  className="p-0.5 rounded text-zinc-500 hover:text-white"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {groupsOpen && (
+                <ul className="mt-1 space-y-0.5 px-2">
+                  {sortedGroups.map((group) => {
+                    const isSelected =
+                      activeTarget?.kind === 'conversation' &&
+                      activeTarget.conversation.id === group.id
+                    const gUnread = convUnreadCounts[group.id] || 0
+                    const gLast = convLastMessages[group.id]
+
+                    return (
+                      <li key={group.id} className="relative">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectConversation(group)
+                            onCloseMobile?.()
+                          }}
+                          className={`w-full px-2 py-1.5 rounded-[4px] flex items-center gap-2.5 text-left transition-colors duration-100 ${
+                            isSelected
+                              ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
+                              : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                          }`}
+                        >
+                          <div className="relative z-10 h-7 w-7 rounded-full bg-[#1E1F22] flex items-center justify-center shrink-0">
+                            <Users className="h-3.5 w-3.5 text-zinc-400" />
+                          </div>
+                          <div className="relative z-10 flex-1 min-w-0">
+                            <span className="text-xs font-medium truncate block">
+                              {group.name}
+                            </span>
+                            {gLast && (
+                              <span className="text-[10px] text-zinc-500 truncate block">
+                                {formatMessagePreview(gLast, currentUserId)}
+                              </span>
+                            )}
+                          </div>
+                          {gUnread > 0 && (
+                            <span className="relative z-10 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0">
+                              {gUnread}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Server View: TEXT CHANNELS + VOICE CHANNELS */
+          <div className="space-y-4">
+            {/* TEXT CHANNELS */}
+            <div>
+              <div className="px-3 py-1 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setTextOpen((p) => !p)}
+                  className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300"
+                >
+                  {textOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                  Text Channels
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCreateChannel('text')}
+                  title="Create Text Channel"
+                  className="p-0.5 rounded text-zinc-500 hover:text-white"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {textOpen && (
+                <ul className="mt-1 space-y-0.5 px-2">
+                  {textChannels.map((channel) => {
+                    const isSelected =
+                      activeTarget?.kind === 'conversation' &&
+                      activeTarget.conversation.id === channel.id
+                    const cUnread = convUnreadCounts[channel.id] || 0
+
+                    return (
+                      <li key={channel.id} className="group/ch relative">
+                        <div
+                          className={`w-full px-2 py-1.5 rounded-[4px] flex items-center justify-between gap-1.5 transition-colors duration-100 ${
+                            isSelected
+                              ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
+                              : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectConversation(channel)
+                              onCloseMobile?.()
+                            }}
+                            className="flex-1 min-w-0 flex items-center gap-2 text-left"
+                          >
+                            {channel.is_private ? (
+                              <Lock className="h-4 w-4 text-[#80848E] shrink-0" />
+                            ) : (
+                              <Hash className="h-4 w-4 text-[#80848E] shrink-0" />
+                            )}
+                            <span className="text-[14px] font-medium truncate">
+                              {channel.name}
+                            </span>
+                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {isServerAdmin && onEditChannel && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  onEditChannel(channel)
+                                }}
+                                title="Edit Channel"
+                                className="opacity-0 group-hover/ch:opacity-100 p-0.5 rounded-[3px] text-[#949BA4] hover:text-[#F2F3F5] transition-opacity duration-100"
+                              >
+                                <Settings className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {cUnread > 0 && (
+                              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#F23F43] text-white text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0">
+                                {cUnread}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+
+            {/* VOICE CHANNELS */}
+            <div>
+              <div className="px-3 py-1 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setVoiceOpen((p) => !p)}
+                  className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300"
+                >
+                  {voiceOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                  Voice Channels
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCreateChannel('voice')}
+                  title="Create Voice Channel"
+                  className="p-0.5 rounded text-zinc-500 hover:text-white"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {voiceOpen && (
+                <ul className="mt-1 space-y-1 px-2">
+                  {voiceChannels.length === 0 ? (
+                    <li className="px-2 py-1 text-[11px] text-zinc-600">
+                      No voice channels yet
+                    </li>
+                  ) : (
+                    voiceChannels.map((vc) => {
+                      const inThisVoice = currentHuddle?.conversation?.id === vc.id
+
+                      return (
+                        <li key={vc.id} className="group/vc">
+                          <div
+                            className={`w-full px-2 py-1.5 rounded-[4px] flex items-center justify-between gap-1.5 transition-colors duration-100 ${
+                              inThisVoice
+                                ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
+                                : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => joinHuddle(vc)}
+                              className="flex-1 min-w-0 flex items-center gap-2 text-left"
+                            >
+                              <Volume2
+                                className={`h-4 w-4 shrink-0 ${
+                                  inThisVoice ? 'text-[#23A55A]' : 'text-[#80848E]'
+                                }`}
+                              />
+                              <span className="text-[14px] font-medium truncate">{vc.name}</span>
+                            </button>
+                            {isServerAdmin && onEditChannel && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  onEditChannel(vc)
+                                }}
+                                title="Edit Channel"
+                                className="opacity-0 group-hover/vc:opacity-100 p-0.5 rounded-[3px] text-[#949BA4] hover:text-[#F2F3F5] transition-opacity duration-100 shrink-0"
+                              >
+                                <Settings className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Nested Connected Participants */}
+                          {inThisVoice && huddleParticipants.length > 0 && (
+                            <ul className="mt-1 ml-4 space-y-1 border-l border-white/[0.07] pl-2.5">
+                              {huddleParticipants.map((p) => (
+                                <li
+                                  key={p.user_id}
+                                  className="flex items-center justify-between gap-2 py-0.5 text-xs text-zinc-300"
+                                >
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <div
+                                      className={`h-5 w-5 rounded-full bg-[#18181d] text-[9px] font-bold uppercase flex items-center justify-center shrink-0 overflow-hidden ${
+                                        !p.is_muted
+                                          ? 'ring-2 ring-emerald-500'
+                                          : 'border border-white/15'
+                                      }`}
+                                    >
+                                      {p.avatar ? (
+                                        <img
+                                          src={p.avatar}
+                                          alt={p.username}
+                                          className="h-full w-full object-cover"
+                                        />
+                                      ) : (
+                                        p.username?.slice(0, 2) || '?'
+                                      )}
+                                    </div>
+                                    <span className="truncate text-[11px]">{p.username}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0 text-zinc-500">
+                                    {p.is_muted && <MicOff className="h-3 w-3 text-red-400" />}
+                                    {p.is_deafened && (
+                                      <HeadphoneOff className="h-3 w-3 text-red-400" />
+                                    )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      )
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Stacked Voice Connected Bar */}
+      <HuddleBar />
+
+      {/* Discord Bottom User Control Dock + Presence Picker (desktop) */}
+      <div className="hidden md:flex relative px-2.5 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-dock)] items-center justify-between gap-1.5">
+        <AnimatePresence>
+          {presenceMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.96 }}
+              className="absolute bottom-full left-2 mb-2 w-52 obsidian-elevated rounded-xl p-1.5 space-y-0.5 z-50 shadow-2xl"
+            >
+              <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                Set Presence
+              </p>
+              {PRESENCE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    onChangePresence?.(opt.id)
+                    setPresenceMenuOpen(false)
+                  }}
+                  className={`w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between hover:bg-white/10 ${
+                    (profile?.presence_status || 'online') === opt.id
+                      ? 'bg-white/[0.08] text-white font-medium'
+                      : 'text-zinc-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className={`h-2.5 w-2.5 rounded-full ${opt.dot}`} />
+                    <span>{opt.label}</span>
+                  </span>
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <button
+          type="button"
+          onClick={() => setPresenceMenuOpen((o) => !o)}
+          className="flex items-center gap-2 min-w-0 flex-1 text-left p-1 rounded-lg hover:bg-white/[0.05] transition-colors"
+        >
+          <div className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0">
+            {profile?.avatar ? (
+              <img
+                src={profile.avatar}
+                alt={profile.username}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              profile?.username?.slice(0, 2) || 'ME'
+            )}
+            <span
+              className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-base)] ${
+                PRESENCE_OPTIONS.find((o) => o.id === (profile?.presence_status || 'online'))?.dot ||
+                'bg-emerald-500'
+              }`}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-white truncate">
+              {profile?.username || 'You'}
+            </p>
+            <p className="text-[10px] text-zinc-400 truncate">
+              {profile?.status_text
+                ? `${profile.status_emoji || ''} ${profile.status_text}`.trim()
+                : 'Online'}
+            </p>
+          </div>
+        </button>
+
+        {/* Mute, Deafen, Settings */}
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleHuddleMute}
+            title={huddleMuted ? 'Unmute Mic' : 'Mute Mic'}
+            className={`p-1.5 rounded-lg transition-colors ${
+              huddleMuted
+                ? 'text-red-400 bg-red-500/10'
+                : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
+            }`}
+          >
+            {huddleMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleHuddleDeafen}
+            title={huddleDeafened ? 'Undeafen Audio' : 'Deafen Audio'}
+            className={`p-1.5 rounded-lg transition-colors ${
+              huddleDeafened
+                ? 'text-red-400 bg-red-500/10'
+                : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
+            }`}
+          >
+            {huddleDeafened ? (
+              <HeadphoneOff className="h-4 w-4" />
+            ) : (
+              <Headphones className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenProfileSettings}
+            title="User Settings"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  )
+}

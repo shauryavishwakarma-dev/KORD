@@ -1,0 +1,121 @@
+export const STUN_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+  ],
+}
+
+export function stopMediaStream(stream) {
+  if (!stream) return
+  stream.getTracks().forEach((track) => {
+    try {
+      track.stop()
+    } catch {
+      // ignore already stopped tracks
+    }
+  })
+}
+
+/**
+ * Safely acquires a MediaStream with graceful fallback when a webcam or
+ * microphone is busy (e.g. two tabs on the same laptop) or unavailable.
+ */
+export async function getSafeMediaStream(callType = 'voice') {
+  if (!navigator?.mediaDevices?.getUserMedia) {
+    return { stream: new MediaStream(), fallbackReason: 'Media devices unavailable' }
+  }
+
+  if (callType === 'video') {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      })
+      return { stream, fallbackReason: null }
+    } catch {
+      // Camera busy or missing — fall back to audio-only
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({
+          video: false,
+          audio: true,
+        })
+        return {
+          stream: audioStream,
+          fallbackReason: 'Camera busy — joined without camera',
+        }
+      } catch {
+        return {
+          stream: new MediaStream(),
+          fallbackReason: 'Camera & mic busy — joined muted',
+        }
+      }
+    }
+  }
+
+  try {
+    const audioStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: false,
+    })
+    return { stream: audioStream, fallbackReason: null }
+  } catch {
+    return {
+      stream: new MediaStream(),
+      fallbackReason: 'Microphone busy — joined muted',
+    }
+  }
+}
+
+export function createManagedPeerConnection({
+  onIceCandidate,
+  onTrack,
+  onConnectionStateChange,
+} = {}) {
+  const pc = new RTCPeerConnection(STUN_CONFIG)
+  const pendingCandidates = []
+
+  pc.onicecandidate = (event) => {
+    if (event.candidate && onIceCandidate) {
+      onIceCandidate(event.candidate)
+    }
+  }
+
+  pc.ontrack = (event) => {
+    if (onTrack) onTrack(event)
+  }
+
+  pc.onconnectionstatechange = () => {
+    if (onConnectionStateChange) onConnectionStateChange(pc.connectionState)
+  }
+
+  const setRemoteDescriptionAndFlush = async (desc) => {
+    await pc.setRemoteDescription(new RTCSessionDescription(desc))
+    while (pendingCandidates.length > 0) {
+      const cand = pendingCandidates.shift()
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand))
+      } catch {
+        // ignore stale candidate
+      }
+    }
+  }
+
+  const addIceCandidateSafe = async (candidate) => {
+    if (!candidate) return
+    if (!pc.remoteDescription || !pc.remoteDescription.type) {
+      pendingCandidates.push(candidate)
+      return
+    }
+    try {
+      await pc.addIceCandidate(new RTCIceCandidate(candidate))
+    } catch {
+      // ignore stale candidate
+    }
+  }
+
+  return {
+    pc,
+    setRemoteDescriptionAndFlush,
+    addIceCandidateSafe,
+  }
+}

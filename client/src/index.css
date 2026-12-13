@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+:root,
+[data-theme='discord'] {
+  --bg-base: #1e1f22;
+  --bg-sidebar: #2b2d31;
+  --bg-dock: #232428;
+  --bg-canvas: #313338;
+  --bg-elevated: #313338;
+  --bg-bubble-in: #2b2d31;
+  --surface-input: #383a40;
+  --bg-row-hover: rgba(78, 80, 88, 0.3);
+  --bg-row-active: rgba(78, 80, 88, 0.6);
+  --bg-msg-hover: rgba(2, 2, 2, 0.06);
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-active: #3c45a5;
+  --accent-soft: rgba(88, 101, 242, 0.18);
+  --text-primary: #f2f3f5;
+  --text-normal: #dbdee1;
+  --text-secondary: #949ba4;
+  --text-muted: #80848e;
+  --text-link: #00a8fc;
+}
+
+[data-theme='obsidian'] {
+  --bg-base: #050507;
+  --bg-sidebar: #0b0b0f;
+  --bg-dock: #09090c;
+  --bg-canvas: #070709;
+  --bg-elevated: #111116;
+  --bg-bubble-in: #15151a;
+  --surface-input: #141418;
+  --bg-row-hover: rgba(255, 255, 255, 0.04);
+  --bg-row-active: rgba(255, 255, 255, 0.08);
+  --bg-msg-hover: rgba(255, 255, 255, 0.025);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-active: #3c45a5;
+  --accent-soft: rgba(88, 101, 242, 0.18);
+  --text-primary: #f4f4f5;
+  --text-normal: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-link: #00a8fc;
+}
+
+[data-theme='carbon'] {
+  --bg-base: #09090b;
+  --bg-sidebar: #101013;
+  --bg-dock: #0d0d10;
+  --bg-canvas: #0c0c0f;
+  --bg-elevated: #17171b;
+  --bg-bubble-in: #1b1b20;
+  --surface-input: #1a1a1f;
+  --bg-row-hover: rgba(255, 255, 255, 0.05);
+  --bg-row-active: rgba(255, 255, 255, 0.1);
+  --bg-msg-hover: rgba(255, 255, 255, 0.025);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-active: #3c45a5;
+  --accent-soft: rgba(88, 101, 242, 0.18);
+  --text-primary: #f4f4f5;
+  --text-normal: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-link: #00a8fc;
+}
+
+[data-theme='midnight'] {
+  --bg-base: #04060c;
+  --bg-sidebar: #080c16;
+  --bg-dock: #060912;
+  --bg-canvas: #060912;
+  --bg-elevated: #0e1320;
+  --bg-bubble-in: #121827;
+  --surface-input: #111726;
+  --bg-row-hover: rgba(186, 204, 255, 0.05);
+  --bg-row-active: rgba(186, 204, 255, 0.1);
+  --bg-msg-hover: rgba(186, 204, 255, 0.025);
+  --border-hairline: rgba(186, 204, 255, 0.09);
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-active: #3c45a5;
+  --accent-soft: rgba(88, 101, 242, 0.18);
+  --text-primary: #f4f4f5;
+  --text-normal: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-link: #00a8fc;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--bg-base);
+    color: #f4f4f5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-base) inset !important;
+    box-shadow: 0 0 0 1000px var(--bg-base) inset !important;
+    -webkit-text-fill-color: #f2f3f5 !important;
+    caret-color: #f2f3f5 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat Matte Discord Surface */
+.obsidian-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.spotlight-card {
+  position: relative;
+}
+
+.obsidian-spotlight {
+  background: radial-gradient(
+    circle at 50% 28%,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 38%,
+    transparent 70%
+  );
+}
+
+.obsidian-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.discord-header-shadow {
+  box-shadow: 0 1px 0 rgba(4, 4, 5, 0.2), 0 1.5px 0 rgba(6, 6, 7, 0.05), 0 2px 0 rgba(4, 4, 5, 0.05);
+}
+
+/* Discord-style dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a1b1e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #141517;
+}
+
+/* Shimmer Skeleton */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #141418;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.055) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* Rotating silver-white gradient ring for unseen stories */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.story-ring-unseen {
+  background: conic-gradient(from 0deg, #5865f2 0deg, #7983f5 120deg, #ffffff 240deg, #5865f2 360deg);
+  animation: spin-slow 6s linear infinite;
+}
+
+/* Concentric pulsing sonar rings for active/incoming calls */
+@keyframes sonar-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.call-sonar-ring {
+  animation: sonar-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.call-sonar-ring-delay {
+  animation: sonar-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+/* Live audio equalizer & voice waveform bars */
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  animation: eq-bar 0.75s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eq-bar 0.6s ease-in-out 0.15s infinite;
+}
+.eq-bar-3 {
+  animation: eq-bar 0.85s ease-in-out 0.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after,
+  .story-ring-unseen,
+  .call-sonar-ring,
+  .call-sonar-ring-delay,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3 {
+    animation: none !important;
+  }
+}

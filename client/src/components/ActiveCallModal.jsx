@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import {
+  Mic,
+  MicOff,
+  Video,
+  VideoOff,
+  MonitorUp,
+  Minimize2,
+  Maximize2,
+  PhoneOff,
+  GripHorizontal,
+} from 'lucide-react'
+import { useCall } from '../context/CallContext'
+import { formatDuration } from '../lib/formatters'
+
+export default function ActiveCallModal() {
+  const {
+    activeCall,
+    localStream,
+    remoteStream,
+    isMuted,
+    isCameraOff,
+    isScreenSharing,
+    isMinimized,
+    setIsMinimized,
+    endCall,
+    toggleMute,
+    toggleCamera,
+    toggleScreenShare,
+  } = useCall()
+
+  const [elapsed, setElapsed] = useState(0)
+  const localVideoRef = useRef(null)
+  const remoteVideoRef = useRef(null)
+  const remoteAudioRef = useRef(null)
+  const constraintsRef = useRef(null)
+
+  useEffect(() => {
+    if (!activeCall?.startedAt) {
+      setElapsed(0)
+      return
+    }
+    const timer = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - activeCall.startedAt) / 1000))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [activeCall?.startedAt])
+
+  useEffect(() => {
+    if (localVideoRef.current && localStream) {
+      localVideoRef.current.srcObject = localStream
+    }
+  }, [localStream, isMinimized, activeCall?.callId])
+
+  useEffect(() => {
+    if (remoteVideoRef.current && remoteStream) {
+      remoteVideoRef.current.srcObject = remoteStream
+    }
+    if (remoteAudioRef.current && remoteStream) {
+      remoteAudioRef.current.srcObject = remoteStream
+    }
+  }, [remoteStream, isMinimized, activeCall?.callId])
+
+  if (!activeCall) return null
+
+  const isVideo = activeCall.callType === 'video' || isScreenSharing
+
+  if (isMinimized) {
+    return (
+      <>
+        <div
+          ref={constraintsRef}
+          className="fixed inset-4 pointer-events-none z-50"
+        />
+        <motion.div
+          drag
+          dragConstraints={constraintsRef}
+          dragElastic={0.08}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="fixed bottom-5 right-5 z-50 w-72 obsidian-elevated backdrop-blur-xl rounded-2xl p-3 space-y-2.5 cursor-grab active:cursor-grabbing"
+        >
+          <audio ref={remoteAudioRef} autoPlay playsInline />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <GripHorizontal className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">
+                  {activeCall.peer?.username}
+                </p>
+                <p className="text-[11px] text-emerald-400 font-mono tabular-nums">
+                  {activeCall.status === 'ringing' ? 'Ringing...' : formatDuration(elapsed)}
+                </p>
+              </div>
+            </div>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setIsMinimized(false)}
+              title="Expand call"
+              className="p-1.5 rounded-lg bg-[#18181d] border border-white/[0.08] text-zinc-300 hover:text-white"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </motion.button>
+          </div>
+
+          <div className="flex items-center justify-center gap-2">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={toggleMute}
+              className={`p-2 rounded-xl border ${
+                isMuted
+                  ? 'bg-white text-black border-white'
+                  : 'bg-[#141418] text-zinc-200 border-white/[0.08]'
+              }`}
+            >
+              {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={endCall}
+              className="p-2 rounded-xl bg-red-600 text-white hover:bg-red-500"
+            >
+              <PhoneOff className="h-4 w-4" />
+            </motion.button>
+          </div>
+        </motion.div>
+      </>
+    )
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="fixed inset-0 z-50 bg-[#050507]/95 backdrop-blur-xl flex flex-col justify-between p-6"
+    >
+      <audio ref={remoteAudioRef} autoPlay playsInline />
+
+      {/* Top Bar */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-white">
+            {activeCall.peer?.username}
+          </h2>
+          <p className="text-xs text-zinc-400 font-mono tabular-nums">
+            {activeCall.status === 'ringing' ? 'Ringing...' : formatDuration(elapsed)}
+          </p>
+        </div>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setIsMinimized(true)}
+          title="Minimize to PiP"
+          className="px-3 py-1.5 rounded-xl bg-[#111115] border border-white/[0.08] text-xs text-zinc-300 hover:text-white flex items-center gap-1.5"
+        >
+          <Minimize2 className="h-3.5 w-3.5" />
+          <span>Minimize</span>
+        </motion.button>
+      </div>
+
+      {/* Main Stage */}
+      <div className="flex-1 flex items-center justify-center relative my-4 overflow-hidden rounded-2xl bg-[#0c0c0f] obsidian-spotlight border border-white/[0.08]">
+        {isVideo ? (
+          <>
+            <video
+              ref={remoteVideoRef}
+              autoPlay
+              playsInline
+              className="h-full w-full object-contain bg-black"
+            />
+            <video
+              ref={localVideoRef}
+              autoPlay
+              muted
+              playsInline
+              className="absolute bottom-4 right-4 w-44 aspect-video rounded-xl object-cover border border-white/15 bg-[#111115] shadow-2xl"
+            />
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-5">
+            <div className="relative h-28 w-28 flex items-center justify-center">
+              <span className="absolute inset-0 rounded-full border border-white/25 call-sonar-ring" />
+              <span className="absolute inset-0 rounded-full border border-white/15 call-sonar-ring-delay" />
+              <div className="relative h-24 w-24 rounded-full bg-[#141418] border border-white/20 text-white text-2xl font-bold uppercase flex items-center justify-center shadow-2xl">
+                {activeCall.peer?.username?.slice(0, 2) || '?'}
+              </div>
+            </div>
+            <p className="text-sm text-zinc-400">
+              {activeCall.status === 'ringing' ? 'Calling...' : 'Voice Call Connected'}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Floating Glassmorphic Controls Pill */}
+      <div className="flex items-center justify-center pb-[env(safe-area-inset-bottom)]">
+        <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-[8px] bg-[#2B2D31] border border-white/[0.06] shadow-2xl">
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          onClick={toggleMute}
+          title={isMuted ? 'Unmute' : 'Mute'}
+          className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
+            isMuted
+              ? 'bg-white text-black border-white'
+              : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+          }`}
+        >
+          {isMuted ? <MicOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Mic className="h-5 w-5 md:h-4.5 md:w-4.5" />}
+        </motion.button>
+
+        {activeCall.callType === 'video' && (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={toggleCamera}
+            title={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
+            className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
+              isCameraOff
+                ? 'bg-white text-black border-white'
+                : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+            }`}
+          >
+            {isCameraOff ? <VideoOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Video className="h-5 w-5 md:h-4.5 md:w-4.5" />}
+          </motion.button>
+        )}
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          onClick={toggleScreenShare}
+          title={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
+          className={`hidden md:flex h-11 w-11 rounded-[8px] border items-center justify-center transition-colors ${
+            isScreenSharing
+              ? 'bg-white text-black border-white'
+              : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+          }`}
+        >
+          <MonitorUp className="h-4.5 w-4.5" />
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.95 }}
+          onClick={endCall}
+          title="End call"
+          className="h-14 w-14 md:h-11 md:w-auto md:px-5 rounded-full md:rounded-[8px] bg-[#DA373C] hover:bg-[#A12828] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
+        >
+          <PhoneOff className="h-5 w-5 md:h-4 md:w-4" />
+          <span className="hidden md:inline">End</span>
+        </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
