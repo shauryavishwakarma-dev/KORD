@@ -76,7 +76,7 @@ export default function AddFriendModal({
   const notifyPeer = async (targetUserId) => {
     try {
       const ch = supabase.channel(`user-notify:${targetUserId}`, {
-        config: { broadcast: { self: false } },
+        config: { broadcast: { ack: true, self: false } },
       })
       await new Promise((resolve) => {
         const timer = setTimeout(resolve, 2000)
@@ -123,7 +123,7 @@ export default function AddFriendModal({
     setActionError('')
     setBusyId(requestId)
     try {
-      const req = requests.find((r) => r.id === requestId)
+      const req = friendRequests.find((r) => r.id === requestId)
       const { error } = await supabase
         .from('friend_requests')
         .update({ status })
