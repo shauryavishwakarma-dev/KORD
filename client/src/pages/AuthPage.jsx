@@ -382,17 +382,46 @@ export default function AuthPage() {
           <div className="h-px flex-1 bg-white/[0.06]" />
         </div>
 
-        <button
-          type="button"
-          disabled={Boolean(oauthBusy)}
-          onClick={() => handleOAuth('github')}
-          className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-        >
-          <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-          </svg>
-          <span>{oauthBusy === 'github' ? 'Redirecting to GitHub...' : 'Continue with GitHub'}</span>
-        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={Boolean(oauthBusy)}
+            onClick={() => handleOAuth('google')}
+            className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M12 10.2v3.9h5.4c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.47 0-.72-.06-1.41-.19-2.04H12z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.3-2.56c-.9.6-2.06.96-3.32.96-2.55 0-4.71-1.72-5.48-4.04H3.11v2.64A9.99 9.99 0 0 0 12 22z"
+              />
+              <path
+                fill="#4A90E2"
+                d="M6.52 13.92A5.98 5.98 0 0 1 6.2 12c0-.66.11-1.31.32-1.92V7.44H3.11A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.11 4.56l3.41-2.64z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M12 6.04c1.47 0 2.79.5 3.83 1.49l2.87-2.87C16.95 3.03 14.7 2 12 2a9.99 9.99 0 0 0-8.89 5.44l3.41 2.64c.77-2.32 2.93-4.04 5.48-4.04z"
+              />
+            </svg>
+            <span>{oauthBusy === 'google' ? 'Redirecting...' : 'Continue with Google'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={Boolean(oauthBusy)}
+            onClick={() => handleOAuth('github')}
+            className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+            <span>{oauthBusy === 'github' ? 'Redirecting...' : 'Continue with GitHub'}</span>
+          </button>
+        </div>
       </motion.div>
         </div>
       </div>
