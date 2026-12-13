@@ -37,8 +37,8 @@ export default function NavRail({
             aria-label="Direct Messages"
             className={`relative h-12 w-12 overflow-hidden flex items-center justify-center transition-all duration-150 ${
               activeView === 'home'
-                ? 'rounded-[16px] bg-[#5865F2]'
-                : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] hover:bg-[#5865F2]'
+                ? 'rounded-[16px] bg-[var(--accent)]'
+                : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] hover:bg-[var(--accent)]'
             }`}
           >
             <img
@@ -84,8 +84,8 @@ export default function NavRail({
                 aria-label={comm.name}
                 className={`h-12 w-12 overflow-hidden flex items-center justify-center text-sm font-semibold tracking-tight transition-all duration-150 ${
                   isActive
-                    ? 'rounded-[16px] bg-[#5865F2] text-white'
-                    : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white'
+                    ? 'rounded-[16px] bg-[var(--accent)] text-white'
+                    : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--text-normal)] hover:bg-[var(--accent)] hover:text-white'
                 }`}
               >
                 {comm.icon ? (
@@ -101,7 +101,7 @@ export default function NavRail({
               </button>
 
               {/* Discord Dark Hover Tooltip */}
-              <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-100 fixed left-[78px] px-3 py-1.5 rounded-[4px] bg-[#111214] text-xs font-semibold text-[#F2F3F5] whitespace-nowrap shadow-xl z-50">
+              <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-100 fixed left-[78px] px-3 py-1.5 rounded-[4px] bg-[#111214] text-xs font-semibold text-[var(--text-bright)] whitespace-nowrap shadow-xl z-50">
                 {comm.name}
               </div>
             </div>
@@ -148,8 +148,8 @@ export default function NavRail({
             aria-label="Call History"
             className={`h-12 w-12 flex items-center justify-center transition-all duration-150 ${
               activeView === 'calls'
-                ? 'rounded-[16px] bg-[#5865F2] text-white'
-                : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[#949BA4] hover:bg-[#5865F2] hover:text-white'
+                ? 'rounded-[16px] bg-[var(--accent)] text-white'
+                : 'rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--accent)] hover:text-white'
             }`}
           >
             <Phone className="h-4.5 w-4.5" />

@@ -15,7 +15,7 @@ import { supabase } from '../lib/supabase'
 import { useToast } from '../context/ToastContext'
 import DeleteConfirmModal from './DeleteConfirmModal'
 
-const ROLE_COLORS = ['#949BA4', '#F2F3F5', '#23A55A', '#5865F2', '#F0B232', '#F23F43']
+const ROLE_COLORS = ['var(--text-muted)', 'var(--text-bright)', '#23A55A', 'var(--accent)', '#F0B232', '#F23F43']
 const SLOWMODE_OPTIONS = [
   { label: 'Off', value: 0 },
   { label: '5s', value: 5 },
@@ -166,19 +166,19 @@ export default function ServerSettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col md:flex-row bg-[#313338] text-[#DBDEE1]">
+    <div className="fixed inset-0 z-50 flex flex-col md:flex-row bg-[var(--bg-elevated)] text-[var(--text-normal)]">
       {/* Mobile Top Bar + Tab Strip */}
-      <div className="md:hidden shrink-0 bg-[#2B2D31] border-b border-white/[0.06]">
+      <div className="md:hidden shrink-0 bg-[var(--bg-surface)] border-b border-white/[0.06]">
         <div className="h-12 px-3 flex items-center gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[4px] text-[#949BA4] hover:text-[#F2F3F5]"
+            className="p-1.5 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-bright)]"
             aria-label="Back"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h2 className="text-sm font-semibold text-[#F2F3F5] truncate">
+          <h2 className="text-sm font-semibold text-[var(--text-bright)] truncate">
             {community ? community.name : 'Channel Settings'}
           </h2>
         </div>
@@ -188,7 +188,7 @@ export default function ServerSettingsModal({
               type="button"
               onClick={() => setTab('overview')}
               className={`px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 ${
-                tab === 'overview' ? 'bg-[#5865F2] text-white' : 'bg-[#1E1F22] text-[#949BA4]'
+                tab === 'overview' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-base)] text-[var(--text-muted)]'
               }`}
             >
               Overview
@@ -199,7 +199,7 @@ export default function ServerSettingsModal({
               type="button"
               onClick={() => setTab('roles')}
               className={`px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 ${
-                tab === 'roles' ? 'bg-[#5865F2] text-white' : 'bg-[#1E1F22] text-[#949BA4]'
+                tab === 'roles' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-base)] text-[var(--text-muted)]'
               }`}
             >
               Roles
@@ -210,7 +210,7 @@ export default function ServerSettingsModal({
               type="button"
               onClick={() => setTab('members')}
               className={`px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 ${
-                tab === 'members' ? 'bg-[#5865F2] text-white' : 'bg-[#1E1F22] text-[#949BA4]'
+                tab === 'members' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-base)] text-[var(--text-muted)]'
               }`}
             >
               Members
@@ -221,7 +221,7 @@ export default function ServerSettingsModal({
               type="button"
               onClick={() => setTab('channel')}
               className={`px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 ${
-                tab === 'channel' ? 'bg-[#5865F2] text-white' : 'bg-[#1E1F22] text-[#949BA4]'
+                tab === 'channel' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-base)] text-[var(--text-muted)]'
               }`}
             >
               Slowmode
@@ -239,10 +239,10 @@ export default function ServerSettingsModal({
         </div>
       </div>
 
-      {/* Left Navigation Rail (218px, #2B2D31, desktop) */}
-      <aside className="hidden md:flex w-[218px] shrink-0 bg-[#2B2D31] flex-col items-end py-14 px-2 border-r border-white/[0.04]">
+      {/* Left Navigation Rail (218px, var(--bg-surface), desktop) */}
+      <aside className="hidden md:flex w-[218px] shrink-0 bg-[var(--bg-surface)] flex-col items-end py-14 px-2 border-r border-white/[0.04]">
         <div className="w-[192px] space-y-0.5">
-          <p className="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#949BA4] truncate">
+          <p className="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] truncate">
             {community ? community.name : 'Channel Settings'}
           </p>
 
@@ -252,8 +252,8 @@ export default function ServerSettingsModal({
               onClick={() => setTab('overview')}
               className={`w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium flex items-center gap-2 text-left transition-colors ${
                 tab === 'overview'
-                  ? 'bg-[#404249] text-[#F2F3F5]'
-                  : 'text-[#B5BAC1] hover:bg-[#35373C] hover:text-[#DBDEE1]'
+                  ? 'bg-[#404249] text-[var(--text-bright)]'
+                  : 'text-[var(--text-normal)] hover:bg-[#35373C] hover:text-[var(--text-normal)]'
               }`}
             >
               <Sliders className="h-4 w-4 shrink-0" />
@@ -267,8 +267,8 @@ export default function ServerSettingsModal({
               onClick={() => setTab('roles')}
               className={`w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium flex items-center gap-2 text-left transition-colors ${
                 tab === 'roles'
-                  ? 'bg-[#404249] text-[#F2F3F5]'
-                  : 'text-[#B5BAC1] hover:bg-[#35373C] hover:text-[#DBDEE1]'
+                  ? 'bg-[#404249] text-[var(--text-bright)]'
+                  : 'text-[var(--text-normal)] hover:bg-[#35373C] hover:text-[var(--text-normal)]'
               }`}
             >
               <Shield className="h-4 w-4 shrink-0" />
@@ -282,8 +282,8 @@ export default function ServerSettingsModal({
               onClick={() => setTab('members')}
               className={`w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium flex items-center gap-2 text-left transition-colors ${
                 tab === 'members'
-                  ? 'bg-[#404249] text-[#F2F3F5]'
-                  : 'text-[#B5BAC1] hover:bg-[#35373C] hover:text-[#DBDEE1]'
+                  ? 'bg-[#404249] text-[var(--text-bright)]'
+                  : 'text-[var(--text-normal)] hover:bg-[#35373C] hover:text-[var(--text-normal)]'
               }`}
             >
               <Users className="h-4 w-4 shrink-0" />
@@ -297,8 +297,8 @@ export default function ServerSettingsModal({
               onClick={() => setTab('channel')}
               className={`w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium flex items-center gap-2 text-left transition-colors ${
                 tab === 'channel'
-                  ? 'bg-[#404249] text-[#F2F3F5]'
-                  : 'text-[#B5BAC1] hover:bg-[#35373C] hover:text-[#DBDEE1]'
+                  ? 'bg-[#404249] text-[var(--text-bright)]'
+                  : 'text-[var(--text-normal)] hover:bg-[#35373C] hover:text-[var(--text-normal)]'
               }`}
             >
               <Clock className="h-4 w-4 shrink-0" />
@@ -330,21 +330,21 @@ export default function ServerSettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Close Settings"
-            className="h-9 w-9 rounded-full border-2 border-[#949BA4] text-[#949BA4] hover:text-[#F2F3F5] hover:border-[#F2F3F5] flex items-center justify-center transition-colors"
+            className="h-9 w-9 rounded-full border-2 border-[var(--text-muted)] text-[var(--text-muted)] hover:text-[var(--text-bright)] hover:border-[var(--text-bright)] flex items-center justify-center transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
-          <span className="text-[11px] font-semibold text-[#949BA4]">ESC</span>
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">ESC</span>
         </div>
 
         <div className="max-w-[660px] space-y-6">
           {tab === 'overview' && community && (
             <form onSubmit={handleSaveOverview} className="space-y-5">
-              <h2 className="text-xl font-bold text-[#F2F3F5]">Server Overview</h2>
+              <h2 className="text-xl font-bold text-[var(--text-bright)]">Server Overview</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-1.5">
                     Server Name
                   </label>
                   <input
@@ -353,11 +353,11 @@ export default function ServerSettingsModal({
                     onChange={(e) => setServerName(e.target.value)}
                     disabled={!isOwner}
                     required
-                    className="w-full px-3 py-2 rounded-[3px] bg-[#1E1F22] border border-white/[0.08] text-sm text-[#F2F3F5] focus:outline-none focus:border-[#5865F2] disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-60"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-1.5">
                     Icon Image URL (Optional)
                   </label>
                   <input
@@ -366,7 +366,7 @@ export default function ServerSettingsModal({
                     onChange={(e) => setServerIcon(e.target.value)}
                     disabled={!isOwner}
                     placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-[3px] bg-[#1E1F22] border border-white/[0.08] text-sm text-[#F2F3F5] placeholder-[#80848E] focus:outline-none focus:border-[#5865F2] disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -386,9 +386,9 @@ export default function ServerSettingsModal({
 
           {tab === 'roles' && community && (
             <div className="space-y-5">
-              <h2 className="text-xl font-bold text-[#F2F3F5]">Roles</h2>
-              <form onSubmit={handleCreateRole} className="space-y-3 p-4 rounded-[4px] bg-[#2B2D31]">
-                <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1]">
+              <h2 className="text-xl font-bold text-[var(--text-bright)]">Roles</h2>
+              <form onSubmit={handleCreateRole} className="space-y-3 p-4 rounded-[4px] bg-[var(--bg-surface)]">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)]">
                   Create Custom Role
                 </label>
                 <div className="flex items-center gap-2">
@@ -397,11 +397,11 @@ export default function ServerSettingsModal({
                     value={roleName}
                     onChange={(e) => setRoleName(e.target.value)}
                     placeholder="Moderator"
-                    className="flex-1 px-3 py-2 rounded-[3px] bg-[#1E1F22] border border-white/[0.08] text-sm text-[#F2F3F5] focus:outline-none focus:border-[#5865F2]"
+                    className="flex-1 px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)]"
                   />
                   <button
                     type="submit"
-                    className="px-3.5 py-2 rounded-[3px] bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-medium inline-flex items-center gap-1"
+                    className="px-3.5 py-2 rounded-[3px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1"
                   >
                     <Plus className="h-3.5 w-3.5" /> Create Role
                   </button>
@@ -423,17 +423,17 @@ export default function ServerSettingsModal({
 
               <div className="space-y-1.5">
                 {roles.length === 0 ? (
-                  <p className="text-xs text-[#949BA4]">No custom roles created yet.</p>
+                  <p className="text-xs text-[var(--text-muted)]">No custom roles created yet.</p>
                 ) : (
                   roles.map((r) => (
                     <div
                       key={r.id}
-                      className="px-3 py-2 rounded-[4px] bg-[#2B2D31] flex items-center justify-between"
+                      className="px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] flex items-center justify-between"
                     >
                       <span className="text-sm font-medium flex items-center gap-2">
                         <span
                           className="h-3 w-3 rounded-full"
-                          style={{ backgroundColor: r.color || '#949BA4' }}
+                          style={{ backgroundColor: r.color || 'var(--text-muted)' }}
                         />
                         {r.name}
                       </span>
@@ -446,18 +446,18 @@ export default function ServerSettingsModal({
 
           {tab === 'members' && community && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-[#F2F3F5]">
+              <h2 className="text-xl font-bold text-[var(--text-bright)]">
                 Server Members ({members.length})
               </h2>
               <div className="space-y-1.5">
                 {members.map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[4px] bg-[#2B2D31]"
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[4px] bg-[var(--bg-surface)]"
                   >
                     <span
                       className="text-sm font-medium truncate"
-                      style={{ color: m.role_color || '#F2F3F5' }}
+                      style={{ color: m.role_color || 'var(--text-bright)' }}
                     >
                       {m.username}
                     </span>
@@ -465,7 +465,7 @@ export default function ServerSettingsModal({
                       <select
                         value={m.custom_role_id || ''}
                         onChange={(e) => handleAssignRole(m.id, e.target.value)}
-                        className="bg-[#1E1F22] border border-white/[0.08] rounded-[3px] px-2 py-1 text-xs text-[#DBDEE1] focus:outline-none"
+                        className="bg-[var(--bg-base)] border border-white/[0.08] rounded-[3px] px-2 py-1 text-xs text-[var(--text-normal)] focus:outline-none"
                       >
                         <option value="">No custom role</option>
                         {roles.map((r) => (
@@ -493,11 +493,11 @@ export default function ServerSettingsModal({
 
           {tab === 'channel' && conversation && (
             <div className="space-y-6">
-              <h2 className="text-xl font-bold text-[#F2F3F5]">
+              <h2 className="text-xl font-bold text-[var(--text-bright)]">
                 {conversation.name ? `#${conversation.name} Settings` : 'Channel Settings'}
               </h2>
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-2">
                   Slowmode Cooldown
                 </label>
                 <div className="grid grid-cols-5 gap-2">
@@ -508,8 +508,8 @@ export default function ServerSettingsModal({
                       onClick={() => handleUpdateConv({ slowmode_seconds: opt.value })}
                       className={`py-2 rounded-[3px] border text-xs font-medium ${
                         (conversation.slowmode_seconds || 0) === opt.value
-                          ? 'bg-[#5865F2] border-[#5865F2] text-white'
-                          : 'bg-[#1E1F22] border-white/[0.06] text-[#949BA4] hover:text-[#DBDEE1]'
+                          ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                          : 'bg-[var(--bg-base)] border-white/[0.06] text-[var(--text-muted)] hover:text-[var(--text-normal)]'
                       }`}
                     >
                       {opt.label}
@@ -519,7 +519,7 @@ export default function ServerSettingsModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-2">
                   Disappearing Messages
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -530,8 +530,8 @@ export default function ServerSettingsModal({
                       onClick={() => handleUpdateConv({ disappearing_seconds: opt.value })}
                       className={`py-2 rounded-[3px] border text-xs font-medium ${
                         (conversation.disappearing_seconds || 0) === opt.value
-                          ? 'bg-[#5865F2] border-[#5865F2] text-white'
-                          : 'bg-[#1E1F22] border-white/[0.06] text-[#949BA4] hover:text-[#DBDEE1]'
+                          ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                          : 'bg-[var(--bg-base)] border-white/[0.06] text-[var(--text-muted)] hover:text-[var(--text-normal)]'
                       }`}
                     >
                       {opt.label}

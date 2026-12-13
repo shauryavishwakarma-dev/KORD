@@ -11,18 +11,18 @@ import { isSupabaseConfigured } from './lib/supabase'
 
 function MissingEnvScreen() {
   return (
-    <div className="min-h-screen bg-[#1E1F22] text-[#DBDEE1] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-[#2B2D31] border border-white/[0.08] rounded-[8px] p-6 space-y-4 shadow-xl">
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-normal)] flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-[var(--bg-surface)] border border-white/[0.08] rounded-[8px] p-6 space-y-4 shadow-xl">
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="Kord" className="h-10 w-10 rounded-[8px] object-cover" />
           <div>
-            <h1 className="text-base font-bold text-[#F2F3F5]">Kord Setup Required</h1>
-            <p className="text-xs text-[#949BA4]">Missing Supabase environment variables</p>
+            <h1 className="text-base font-bold text-[var(--text-bright)]">Kord Setup Required</h1>
+            <p className="text-xs text-[var(--text-muted)]">Missing Supabase environment variables</p>
           </div>
         </div>
-        <p className="text-sm text-[#DBDEE1] leading-relaxed">
-          Configure <code className="px-1.5 py-0.5 rounded bg-[#1E1F22] text-xs font-mono text-[#F2F3F5]">VITE_SUPABASE_URL</code> and{' '}
-          <code className="px-1.5 py-0.5 rounded bg-[#1E1F22] text-xs font-mono text-[#F2F3F5]">VITE_SUPABASE_ANON_KEY</code>{' '}
+        <p className="text-sm text-[var(--text-normal)] leading-relaxed">
+          Configure <code className="px-1.5 py-0.5 rounded bg-[var(--bg-base)] text-xs font-mono text-[var(--text-bright)]">VITE_SUPABASE_URL</code> and{' '}
+          <code className="px-1.5 py-0.5 rounded bg-[var(--bg-base)] text-xs font-mono text-[var(--text-bright)]">VITE_SUPABASE_ANON_KEY</code>{' '}
           in your environment variables, then rebuild.
         </p>
       </div>

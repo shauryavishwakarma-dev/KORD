@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 
 /**
- * Reusable Discord Mobile bottom sheet (#2B2D31, rounded-t-[16px], drag handle pill).
+ * Reusable Discord Mobile bottom sheet (var(--bg-surface), rounded-t-[16px], drag handle pill).
  */
 export default function MobileBottomSheet({ isOpen, onClose, title, children }) {
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function MobileBottomSheet({ isOpen, onClose, title, children }) 
             exit={{ y: '100%' }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[85dvh] bg-[#2B2D31] rounded-t-[16px] border-t border-white/[0.06] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
+            className="w-full max-h-[85dvh] bg-[var(--bg-surface)] rounded-t-[16px] border-t border-white/[0.06] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
           >
             {/* Drag handle pill */}
             <div className="pt-2.5 pb-1.5 flex justify-center shrink-0">
@@ -41,7 +41,7 @@ export default function MobileBottomSheet({ isOpen, onClose, title, children }) 
 
             {title && (
               <div className="px-4 pb-2.5 border-b border-white/[0.06] shrink-0">
-                <h3 className="text-sm font-semibold text-[#F2F3F5]">{title}</h3>
+                <h3 className="text-sm font-semibold text-[var(--text-bright)]">{title}</h3>
               </div>
             )}
 

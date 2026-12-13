@@ -54,7 +54,7 @@ const PRESENCE_OPTIONS = [
   { id: 'online', label: 'Online', dot: 'bg-[#23A55A]' },
   { id: 'idle', label: 'Idle', dot: 'bg-[#F0B232]' },
   { id: 'dnd', label: 'Do Not Disturb', dot: 'bg-[#F23F43]' },
-  { id: 'invisible', label: 'Invisible', dot: 'bg-[#80848E]' },
+  { id: 'invisible', label: 'Invisible', dot: 'bg-[var(--text-muted)]' },
 ]
 
 export default function Sidebar({
@@ -168,14 +168,14 @@ export default function Sidebar({
       {/* Column 2 Top Header (h-12) */}
       {activeView === 'calls' ? (
         <div className="h-12 shrink-0 px-4 discord-header-shadow flex items-center justify-between">
-          <h1 className="text-sm font-semibold text-[#F2F3F5]">Call History</h1>
+          <h1 className="text-sm font-semibold text-[var(--text-bright)]">Call History</h1>
         </div>
       ) : activeView === 'home' ? (
         <div className="h-12 shrink-0 px-2.5 discord-header-shadow flex items-center">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="w-full h-7 px-2.5 rounded-md bg-[var(--bg-base)] text-[11px] text-[#949BA4] hover:text-[#F2F3F5] flex items-center justify-between transition-colors"
+            className="w-full h-7 px-2.5 rounded-md bg-[var(--bg-base)] text-[11px] text-[var(--text-muted)] hover:text-[var(--text-bright)] flex items-center justify-between transition-colors"
           >
             <span className="truncate">Find or start a conversation</span>
             <Search className="h-3 w-3 shrink-0 ml-1" />
@@ -188,10 +188,10 @@ export default function Sidebar({
             onClick={() => setServerMenuOpen((o) => !o)}
             className="w-full h-12 shrink-0 px-4 discord-header-shadow hover:bg-[var(--bg-row-hover)] flex items-center justify-between gap-2 transition-colors"
           >
-            <h1 className="text-sm font-semibold text-[#F2F3F5] truncate">
+            <h1 className="text-sm font-semibold text-[var(--text-bright)] truncate">
               {activeCommunity?.name || 'Server'}
             </h1>
-            <ChevronDown className="h-4 w-4 text-[#949BA4] shrink-0" />
+            <ChevronDown className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
           </button>
 
           {serverMenuOpen && (
@@ -200,7 +200,7 @@ export default function Sidebar({
                   <button
                     type="button"
                     onClick={handleCopyInvite}
-                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#949CF7] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#949CF7] hover:bg-[var(--accent)] hover:text-white flex items-center justify-between transition-colors"
                   >
                     <span>Invite People</span>
                     {copiedCode ? (
@@ -217,7 +217,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenServerSettings?.()
                     }}
-                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[var(--text-normal)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-between transition-colors"
                   >
                     <span>Server Settings</span>
                     <Settings className="h-4 w-4" />
@@ -230,7 +230,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenCreateChannel('text')
                     }}
-                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white flex items-center justify-between transition-colors"
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[var(--text-normal)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-between transition-colors"
                   >
                     <span>Create Channel</span>
                     <Plus className="h-4 w-4" />
@@ -274,7 +274,7 @@ export default function Sidebar({
                   <button
                     type="button"
                     onClick={handleCopyInvite}
-                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#949CF7] active:bg-[#5865F2]/20 flex items-center justify-between"
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#949CF7] active:bg-[var(--accent)]/20 flex items-center justify-between"
                   >
                     <span>Invite People</span>
                     {copiedCode ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
@@ -287,7 +287,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenServerSettings?.()
                     }}
-                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center justify-between"
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center justify-between"
                   >
                     <span>Server Settings</span>
                     <Settings className="h-4 w-4" />
@@ -300,7 +300,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenCreateChannel('text')
                     }}
-                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center justify-between"
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center justify-between"
                   >
                     <span>Create Channel</span>
                     <Plus className="h-4 w-4" />
@@ -473,11 +473,11 @@ export default function Sidebar({
                             }}
                             className={`w-full px-2 py-1.5 rounded-[4px] flex items-center gap-2.5 text-left transition-colors duration-100 ${
                               isSelected
-                                ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
-                                : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                                ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)]'
+                                : 'text-[var(--text-muted)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-normal)]'
                             }`}
                           >
-                            <div className="relative z-10 h-8 w-8 rounded-full bg-[#1E1F22] text-[#DBDEE1] flex items-center justify-center text-[11px] font-semibold uppercase shrink-0">
+                            <div className="relative z-10 h-8 w-8 rounded-full bg-[var(--bg-base)] text-[var(--text-normal)] flex items-center justify-center text-[11px] font-semibold uppercase shrink-0">
                               {friend.avatar ? (
                                 <img
                                   src={friend.avatar}
@@ -489,7 +489,7 @@ export default function Sidebar({
                               )}
                               <span
                                 className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
-                                  isOnline ? 'bg-[#23A55A]' : 'bg-[#80848E]'
+                                  isOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
                                 }`}
                               />
                             </div>
@@ -571,11 +571,11 @@ export default function Sidebar({
                           }}
                           className={`w-full px-2 py-1.5 rounded-[4px] flex items-center gap-2.5 text-left transition-colors duration-100 ${
                             isSelected
-                              ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
-                              : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                              ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)]'
+                              : 'text-[var(--text-muted)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-normal)]'
                           }`}
                         >
-                          <div className="relative z-10 h-7 w-7 rounded-full bg-[#1E1F22] flex items-center justify-center shrink-0">
+                          <div className="relative z-10 h-7 w-7 rounded-full bg-[var(--bg-base)] flex items-center justify-center shrink-0">
                             <Users className="h-3.5 w-3.5 text-zinc-400" />
                           </div>
                           <div className="relative z-10 flex-1 min-w-0">
@@ -638,8 +638,8 @@ export default function Sidebar({
                         <div
                           className={`w-full px-2 py-1.5 rounded-[4px] flex items-center justify-between gap-1.5 transition-colors duration-100 ${
                             isSelected
-                              ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
-                              : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                              ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)]'
+                              : 'text-[var(--text-muted)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-normal)]'
                           }`}
                         >
                           <button
@@ -651,9 +651,9 @@ export default function Sidebar({
                             className="flex-1 min-w-0 flex items-center gap-2 text-left"
                           >
                             {channel.is_private ? (
-                              <Lock className="h-4 w-4 text-[#80848E] shrink-0" />
+                              <Lock className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
                             ) : (
-                              <Hash className="h-4 w-4 text-[#80848E] shrink-0" />
+                              <Hash className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
                             )}
                             <span className="text-[14px] font-medium truncate">
                               {channel.name}
@@ -668,7 +668,7 @@ export default function Sidebar({
                                   onEditChannel(channel)
                                 }}
                                 title="Edit Channel"
-                                className="opacity-0 group-hover/ch:opacity-100 p-0.5 rounded-[3px] text-[#949BA4] hover:text-[#F2F3F5] transition-opacity duration-100"
+                                className="opacity-0 group-hover/ch:opacity-100 p-0.5 rounded-[3px] text-[var(--text-muted)] hover:text-[var(--text-bright)] transition-opacity duration-100"
                               >
                                 <Settings className="h-3.5 w-3.5" />
                               </button>
@@ -723,8 +723,8 @@ export default function Sidebar({
                           <div
                             className={`w-full px-2 py-1.5 rounded-[4px] flex items-center justify-between gap-1.5 transition-colors duration-100 ${
                               inThisVoice
-                                ? 'bg-[var(--bg-row-active)] text-[#F2F3F5]'
-                                : 'text-[#949BA4] hover:bg-[var(--bg-row-hover)] hover:text-[#DBDEE1]'
+                                ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)]'
+                                : 'text-[var(--text-muted)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-normal)]'
                             }`}
                           >
                             <button
@@ -734,7 +734,7 @@ export default function Sidebar({
                             >
                               <Volume2
                                 className={`h-4 w-4 shrink-0 ${
-                                  inThisVoice ? 'text-[#23A55A]' : 'text-[#80848E]'
+                                  inThisVoice ? 'text-[#23A55A]' : 'text-[var(--text-muted)]'
                                 }`}
                               />
                               <span className="text-[14px] font-medium truncate">{vc.name}</span>
@@ -747,7 +747,7 @@ export default function Sidebar({
                                   onEditChannel(vc)
                                 }}
                                 title="Edit Channel"
-                                className="opacity-0 group-hover/vc:opacity-100 p-0.5 rounded-[3px] text-[#949BA4] hover:text-[#F2F3F5] transition-opacity duration-100 shrink-0"
+                                className="opacity-0 group-hover/vc:opacity-100 p-0.5 rounded-[3px] text-[var(--text-muted)] hover:text-[var(--text-bright)] transition-opacity duration-100 shrink-0"
                               >
                                 <Settings className="h-3.5 w-3.5" />
                               </button>

@@ -5,7 +5,7 @@ const LAYOUT_KEY = 'kord_chat_layout'
 const LEGACY_LAYOUT_KEY = 'whatschat_chat_layout'
 
 export const THEME_PRESETS = [
-  { id: 'discord', label: 'Discord Dark', swatch: '#313338' },
+  { id: 'discord', label: 'Kord Indigo', swatch: '#20222b' },
   { id: 'obsidian', label: 'Obsidian', swatch: '#050507' },
   { id: 'carbon', label: 'Carbon', swatch: '#0c0c0e' },
   { id: 'midnight', label: 'Midnight', swatch: '#04060c' },

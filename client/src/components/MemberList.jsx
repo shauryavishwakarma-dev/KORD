@@ -60,7 +60,7 @@ export default function MemberList({
                     )}
                     <span
                       className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
-                        m.isOnline ? 'bg-[#23A55A]' : 'bg-[#80848E]'
+                        m.isOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
                       }`}
                     />
                   </div>
@@ -110,13 +110,13 @@ export default function MemberList({
         <div className="fixed inset-0 bg-black/60" onClick={onClose} />
         <aside className="relative z-10 w-[85%] max-w-[300px] h-full bg-[var(--bg-sidebar)] border-l border-[var(--border-hairline)] flex flex-col overflow-y-auto py-3 shadow-2xl">
           <div className="px-3 pb-2.5 mb-2 border-b border-white/[0.06] flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#949BA4]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Members — {members.length}
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="p-1 rounded-[4px] text-[#949BA4] hover:text-[#F2F3F5]"
+              className="p-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-bright)]"
             >
               <X className="h-4 w-4" />
             </button>

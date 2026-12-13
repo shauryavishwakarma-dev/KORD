@@ -397,7 +397,7 @@ export default function ProfileSettingsModal({
             type="submit"
             whileTap={{ scale: 0.98 }}
             disabled={saving}
-            className="flex-1 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             <span>Save Changes</span>

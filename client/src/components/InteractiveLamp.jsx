@@ -344,7 +344,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
               exit={{ opacity: 0, x: 4 }}
               transition={{ duration: 0.25 }}
               style={{ left: '208px', top: '122px' }}
-              className="absolute flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#949BA4] pointer-events-none select-none"
+              className="absolute flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--text-muted)] pointer-events-none select-none"
             >
               <motion.span
                 animate={{ y: [0, 3, 0] }}

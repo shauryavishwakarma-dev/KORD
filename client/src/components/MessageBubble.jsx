@@ -166,7 +166,7 @@ function renderInlineTokens(text, isOwnBubble = false) {
           className={`font-medium px-1 rounded transition-colors ${
             isOwnBubble
               ? 'bg-white/20 text-white'
-              : 'bg-[#5865F2]/25 text-[#C9CDFB] hover:bg-[#5865F2] hover:text-white'
+              : 'bg-[var(--accent)]/25 text-[#C9CDFB] hover:bg-[var(--accent)] hover:text-white'
           }`}
         >
           {part}
@@ -244,14 +244,14 @@ function VoiceNoteEmbed({ src }) {
         whileTap={{ scale: 0.9 }}
         onClick={togglePlay}
         aria-label={playing ? 'Pause voice note' : 'Play voice note'}
-        className="h-8 w-8 rounded-full bg-[#5865F2] text-white hover:bg-[#4752C4] flex items-center justify-center shrink-0 transition-colors"
+        className="h-8 w-8 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] flex items-center justify-center shrink-0 transition-colors"
       >
         {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
       </motion.button>
 
       <div className="flex-1 min-w-0 space-y-1">
         <div className="h-1.5 w-full rounded-full overflow-hidden bg-zinc-800">
-          <div className="h-full bg-[#5865F2] transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${progress}%` }} />
         </div>
         <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono tabular-nums">
           <span>{formatDuration(playing ? currentTime : duration)}</span>
@@ -363,7 +363,7 @@ export default function MessageBubble({
           : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto'
       } transition-opacity duration-150 z-40`}
     >
-      <div className="flex items-center gap-0.5 px-1 py-0.5 rounded-[4px] bg-[#313338] border border-[#26272D] shadow-sm">
+      <div className="flex items-center gap-0.5 px-1 py-0.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[#26272D] shadow-sm">
         {QUICK_REACTIONS.map((emoji) => (
           <motion.button
             key={emoji}
@@ -559,7 +559,7 @@ export default function MessageBubble({
           isBubbleMode
             ? `max-w-[72%] rounded-2xl px-4 py-2.5 text-sm ${
                 isOwn
-                  ? 'bg-[#5865F2] text-white rounded-br-sm shadow-sm'
+                  ? 'bg-[var(--accent)] text-white rounded-br-sm shadow-sm'
                   : 'bg-[var(--bg-bubble-in)] border border-[var(--border-hairline)] text-zinc-100 rounded-bl-sm'
               }`
             : 'flex-1 min-w-0'
@@ -715,7 +715,7 @@ export default function MessageBubble({
                 onClick={() => onToggleReaction?.(message.id, r.emoji)}
                 className={`px-2 py-0.5 rounded-md text-xs flex items-center gap-1 border transition-colors ${
                   r.reactedByMe
-                    ? 'bg-[#5865F2]/20 border-[#5865F2] text-white'
+                    ? 'bg-[var(--accent)]/20 border-[var(--accent)] text-white'
                     : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-zinc-400 hover:border-white/20'
                 }`}
               >
@@ -756,7 +756,7 @@ export default function MessageBubble({
                   onToggleReaction?.(message.id, emoji)
                   setMobileSheetOpen(false)
                 }}
-                className="h-10 w-10 rounded-full bg-[#1E1F22] active:scale-90 text-lg flex items-center justify-center"
+                className="h-10 w-10 rounded-full bg-[var(--bg-base)] active:scale-90 text-lg flex items-center justify-center"
               >
                 {emoji}
               </button>
@@ -770,9 +770,9 @@ export default function MessageBubble({
                 setMobileSheetOpen(false)
                 onReplyMessage(message)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <Reply className="h-4 w-4 text-[#949BA4]" />
+              <Reply className="h-4 w-4 text-[var(--text-muted)]" />
               <span>Reply</span>
             </button>
           )}
@@ -784,9 +784,9 @@ export default function MessageBubble({
                 setMobileSheetOpen(false)
                 onOpenThread(message)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <MessageSquare className="h-4 w-4 text-[#949BA4]" />
+              <MessageSquare className="h-4 w-4 text-[var(--text-muted)]" />
               <span>Reply in Thread</span>
             </button>
           )}
@@ -798,9 +798,9 @@ export default function MessageBubble({
                 setMobileSheetOpen(false)
                 onForwardMessage(message)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <Forward className="h-4 w-4 text-[#949BA4]" />
+              <Forward className="h-4 w-4 text-[var(--text-muted)]" />
               <span>Forward</span>
             </button>
           )}
@@ -812,9 +812,9 @@ export default function MessageBubble({
                 setMobileSheetOpen(false)
                 onTogglePin(message)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <Pin className="h-4 w-4 text-[#949BA4]" />
+              <Pin className="h-4 w-4 text-[var(--text-muted)]" />
               <span>{message.is_pinned ? 'Unpin Message' : 'Pin Message'}</span>
             </button>
           )}
@@ -826,9 +826,9 @@ export default function MessageBubble({
                 navigator.clipboard.writeText(message.text)
                 setMobileSheetOpen(false)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <Copy className="h-4 w-4 text-[#949BA4]" />
+              <Copy className="h-4 w-4 text-[var(--text-muted)]" />
               <span>Copy Text</span>
             </button>
           )}
@@ -841,9 +841,9 @@ export default function MessageBubble({
                 setEditText(message.text || '')
                 setEditing(true)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#DBDEE1] active:bg-white/10 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--text-normal)] active:bg-white/10 flex items-center gap-3"
             >
-              <Pencil className="h-4 w-4 text-[#949BA4]" />
+              <Pencil className="h-4 w-4 text-[var(--text-muted)]" />
               <span>Edit Message</span>
             </button>
           )}

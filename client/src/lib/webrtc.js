@@ -8,7 +8,7 @@ function buildIceServers() {
     const urls = turnUrls
       .split(',')
       .map((u) => u.trim())
-      .filter(Boolean)
+      .filter((u) => u.startsWith('turn:') || u.startsWith('turns:'))
     if (urls.length > 0) {
       const turnEntry = { urls }
       if (import.meta.env.VITE_TURN_USERNAME) {
@@ -19,6 +19,10 @@ function buildIceServers() {
       }
       servers.push(turnEntry)
     }
+  } else if (import.meta.env.DEV) {
+    console.warn(
+      '[WebRTC] VITE_TURN_URLS is not set; using Google STUN fallback only. Symmetric NAT / CGNAT calls may require a TURN server.'
+    )
   }
   return servers
 }

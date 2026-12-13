@@ -449,7 +449,7 @@ export default function MessageInput({
   }
 
   return (
-    <div className="px-2.5 md:px-4 pt-2 md:pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:pb-4 bg-[#2B2D31] md:bg-[var(--bg-canvas)] border-t border-white/[0.04] md:border-t-0">
+    <div className="px-2.5 md:px-4 pt-2 md:pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:pb-4 bg-[var(--bg-surface)] md:bg-[var(--bg-canvas)] border-t border-white/[0.04] md:border-t-0">
       <div className="relative rounded-[20px] md:rounded-[8px] bg-[var(--surface-input)]">
         {/* Slash Commands Autocomplete */}
         {filteredCommands.length > 0 && (
@@ -728,7 +728,7 @@ export default function MessageInput({
                 type="submit"
                 disabled={(!text.trim() && !attachedFile) || sending || disabled || cooldownLeft > 0}
                 aria-label="Send message"
-                className="h-8 w-8 rounded-full bg-[#5865F2] hover:bg-[#4752C4] text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 mb-0.5 shadow-sm"
+                className="h-8 w-8 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 mb-0.5 shadow-sm"
               >
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               </button>

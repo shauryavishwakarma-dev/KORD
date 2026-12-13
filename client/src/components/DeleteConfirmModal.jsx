@@ -47,23 +47,23 @@ export default function DeleteConfirmModal({
             <div className="h-8 w-8 rounded-[4px] bg-[#DA373C]/15 text-[#F23F43] flex items-center justify-center shrink-0">
               <AlertTriangle className="h-4 w-4" />
             </div>
-            <h2 className="text-base font-semibold text-[#F2F3F5]">{title}</h2>
+            <h2 className="text-base font-semibold text-[var(--text-bright)]">{title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-[4px] text-[#949BA4] hover:text-[#F2F3F5] hover:bg-white/[0.06]"
+            className="p-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-bright)] hover:bg-white/[0.06]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="px-4 pb-4 space-y-3">
-          <p className="text-sm text-[#DBDEE1] leading-relaxed">{description}</p>
+          <p className="text-sm text-[var(--text-normal)] leading-relaxed">{description}</p>
 
           {requireTypedName && (
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-1.5">
                 Enter Server Name
               </label>
               <input
@@ -72,17 +72,17 @@ export default function DeleteConfirmModal({
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 placeholder={requireTypedName}
-                className="w-full px-3 py-2 rounded-[3px] bg-[#1E1F22] border border-white/[0.08] text-sm text-[#F2F3F5] placeholder-[#80848E] focus:outline-none focus:border-[#5865F2]"
+                className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
           )}
         </div>
 
-        <div className="px-4 py-3 bg-[#2B2D31] flex items-center justify-end gap-2">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-[3px] text-xs font-medium text-[#DBDEE1] hover:underline"
+            className="px-4 py-2 rounded-[3px] text-xs font-medium text-[var(--text-normal)] hover:underline"
           >
             Cancel
           </button>

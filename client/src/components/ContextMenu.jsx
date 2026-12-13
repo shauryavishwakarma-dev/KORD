@@ -62,8 +62,8 @@ export default function ContextMenu({ isOpen, x = 0, y = 0, items = [], onClose 
               item.danger
                 ? 'text-[#F23F43] hover:bg-[#DA373C] hover:text-white'
                 : item.accent
-                  ? 'text-[#949CF7] hover:bg-[#5865F2] hover:text-white'
-                  : 'text-[#DBDEE1] hover:bg-[#5865F2] hover:text-white'
+                  ? 'text-[#949CF7] hover:bg-[var(--accent)] hover:text-white'
+                  : 'text-[var(--text-normal)] hover:bg-[var(--accent)] hover:text-white'
             } disabled:opacity-40`}
           >
             <span className="truncate">{item.label}</span>

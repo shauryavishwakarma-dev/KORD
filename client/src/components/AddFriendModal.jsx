@@ -157,7 +157,7 @@ export default function AddFriendModal({
 
       {/* Tabs with layoutId */}
       <div className="px-5 pt-4">
-        <div className="grid grid-cols-3 gap-1 p-1 bg-[#1E1F22] border border-white/[0.06] rounded-[4px]">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-[var(--bg-base)] border border-white/[0.06] rounded-[4px]">
           {[
             { id: 'find', label: 'Find People', icon: Search },
             { id: 'friends', label: 'Friends', icon: Users, badge: friends.length },
@@ -178,7 +178,7 @@ export default function AddFriendModal({
                   <motion.span
                     layoutId="friend-modal-tab"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 bg-[#5865F2] rounded-lg"
+                    className="absolute inset-0 bg-[var(--accent)] rounded-lg"
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
@@ -291,7 +291,7 @@ export default function AddFriendModal({
                           whileTap={{ scale: 0.95 }}
                           disabled={isBusy}
                           onClick={() => handleSendRequest(person.id)}
-                          className="px-3 py-1.5 rounded-lg bg-[#5865F2] text-white hover:bg-[#4752C4] disabled:opacity-50 text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
                         >
                           <UserPlus className="h-3.5 w-3.5" />
                           <span>{isBusy ? 'Sending...' : 'Add Friend'}</span>
@@ -313,10 +313,10 @@ export default function AddFriendModal({
               {friends.map((friend) => (
                 <li
                   key={friend.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-[4px] bg-[#1E1F22] border border-white/[0.06]"
+                  className="flex items-center justify-between gap-3 p-3 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.06]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-9 w-9 rounded-full bg-[#2B2D31] text-zinc-200 flex items-center justify-center text-xs font-semibold uppercase overflow-hidden shrink-0">
+                    <div className="h-9 w-9 rounded-full bg-[var(--bg-surface)] text-zinc-200 flex items-center justify-center text-xs font-semibold uppercase overflow-hidden shrink-0">
                       {friend.avatar ? (
                         <img
                           src={friend.avatar}
@@ -377,7 +377,7 @@ export default function AddFriendModal({
                       whileTap={{ scale: 0.94 }}
                       disabled={isBusy}
                       onClick={() => handleRespondRequest(req.id, 'accepted')}
-                      className="px-3 py-1.5 rounded-lg bg-[#5865F2] text-white hover:bg-[#4752C4] disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors"
                     >
                       <Check className="h-3.5 w-3.5" />
                       <span>Accept</span>

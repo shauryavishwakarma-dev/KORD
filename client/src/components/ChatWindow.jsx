@@ -339,7 +339,7 @@ export default function ChatWindow({
               type="button"
               onClick={onMobileBack}
               aria-label="Back"
-              className="md:hidden p-1.5 -ml-1 rounded-[4px] text-[#949BA4] hover:text-[#F2F3F5]"
+              className="md:hidden p-1.5 -ml-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-bright)]"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -370,7 +370,7 @@ export default function ChatWindow({
                 )}
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-canvas)] ${
-                    isFriendOnline ? 'bg-[#23A55A]' : 'bg-[#80848E]'
+                    isFriendOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
                   }`}
                 />
               </div>
@@ -449,7 +449,7 @@ export default function ChatWindow({
                   onClick={() => onRemoveFriend(friend)}
                   title="Remove Friend"
                   aria-label="Remove Friend"
-                  className="p-2 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[#949BA4] hover:text-[#F23F43] hover:border-[#F23F43]/40 transition-colors"
+                  className="p-2 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[#F23F43] hover:border-[#F23F43]/40 transition-colors"
                 >
                   <UserMinus className="h-3.5 w-3.5" />
                 </button>
@@ -591,7 +591,7 @@ export default function ChatWindow({
               type="button"
               onClick={onOpenServerSettings}
               title="Channel Settings (Slowmode & Disappearing)"
-              className="p-1.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[#949BA4] hover:text-[#F2F3F5] transition-colors"
+              className="p-1.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-bright)] transition-colors"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </button>
@@ -636,7 +636,7 @@ export default function ChatWindow({
               type="button"
               disabled={loadingOlder}
               onClick={handleScroll}
-              className="px-3 py-1 rounded-[4px] bg-[#2B2D31] border border-white/[0.06] text-[11px] text-[#949BA4] hover:text-[#F2F3F5] flex items-center gap-1.5"
+              className="px-3 py-1 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] text-[var(--text-muted)] hover:text-[var(--text-bright)] flex items-center gap-1.5"
             >
               {loadingOlder && <Loader2 className="h-3 w-3 animate-spin" />}
               <span>{loadingOlder ? 'Loading older...' : 'Load older messages'}</span>
@@ -650,28 +650,28 @@ export default function ChatWindow({
           <div className="mt-auto px-2 pb-4 pt-8">
             {isDM ? (
               <div className="space-y-2">
-                <div className="h-20 w-20 rounded-full bg-[#1E1F22] overflow-hidden flex items-center justify-center text-2xl font-bold text-[#F2F3F5]">
+                <div className="h-20 w-20 rounded-full bg-[var(--bg-base)] overflow-hidden flex items-center justify-center text-2xl font-bold text-[var(--text-bright)]">
                   {friend.avatar ? (
                     <img src={friend.avatar} alt={friend.username} className="h-full w-full object-cover" />
                   ) : (
                     friend.username?.slice(0, 2).toUpperCase() || '?'
                   )}
                 </div>
-                <h3 className="text-2xl font-bold text-[#F2F3F5]">{friend.username}</h3>
-                <p className="text-sm text-[#949BA4]">
+                <h3 className="text-2xl font-bold text-[var(--text-bright)]">{friend.username}</h3>
+                <p className="text-sm text-[var(--text-muted)]">
                   This is the beginning of your direct message history with{' '}
-                  <strong className="text-[#DBDEE1]">@{friend.username}</strong>.
+                  <strong className="text-[var(--text-normal)]">@{friend.username}</strong>.
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="h-[68px] w-[68px] rounded-full bg-[#41434A] flex items-center justify-center text-[#F2F3F5]">
+                <div className="h-[68px] w-[68px] rounded-full bg-[#41434A] flex items-center justify-center text-[var(--text-bright)]">
                   <Hash className="h-10 w-10" />
                 </div>
-                <h3 className="text-2xl font-bold text-[#F2F3F5]">
+                <h3 className="text-2xl font-bold text-[var(--text-bright)]">
                   Welcome to {conversation.type === 'channel' ? `#${conversation.name}` : conversation.name}!
                 </h3>
-                <p className="text-sm text-[#949BA4]">
+                <p className="text-sm text-[var(--text-muted)]">
                   This is the start of the{' '}
                   {conversation.type === 'channel' ? `#${conversation.name}` : conversation.name}{' '}
                   {conversation.type === 'channel' ? 'channel' : 'group'}.

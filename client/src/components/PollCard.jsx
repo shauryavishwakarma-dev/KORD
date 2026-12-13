@@ -39,7 +39,7 @@ export default function PollCard({
               onClick={() => onToggleVote(poll, opt.id)}
               className={`relative w-full text-left px-3 py-2 rounded-lg border overflow-hidden transition-colors ${
                 votedByMe
-                  ? 'border-[#5865F2] bg-[#5865F2]/10'
+                  ? 'border-[var(--accent)] bg-[var(--accent)]/10'
                   : 'border-white/[0.08] bg-[var(--bg-base)] hover:border-white/20'
               }`}
             >
@@ -48,7 +48,7 @@ export default function PollCard({
                 animate={{ width: `${pct}%` }}
                 transition={{ type: 'spring', stiffness: 300, damping: 28 }}
                 className={`absolute inset-y-0 left-0 ${
-                  votedByMe ? 'bg-[#5865F2]/30' : 'bg-white/[0.06]'
+                  votedByMe ? 'bg-[var(--accent)]/30' : 'bg-white/[0.06]'
                 }`}
               />
               <div className="relative z-10 flex items-center justify-between gap-2 text-xs">

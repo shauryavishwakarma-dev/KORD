@@ -202,7 +202,7 @@ export default function ActiveCallModal() {
 
       {/* Floating Glassmorphic Controls Pill */}
       <div className="flex items-center justify-center pb-[env(safe-area-inset-bottom)]">
-        <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-[8px] bg-[#2B2D31] border border-white/[0.06] shadow-2xl">
+        <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] shadow-2xl">
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -211,7 +211,7 @@ export default function ActiveCallModal() {
           className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
             isMuted
               ? 'bg-white text-black border-white'
-              : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+              : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
           {isMuted ? <MicOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Mic className="h-5 w-5 md:h-4.5 md:w-4.5" />}
@@ -226,7 +226,7 @@ export default function ActiveCallModal() {
             className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
               isCameraOff
                 ? 'bg-white text-black border-white'
-                : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+                : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
             }`}
           >
             {isCameraOff ? <VideoOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Video className="h-5 w-5 md:h-4.5 md:w-4.5" />}
@@ -241,7 +241,7 @@ export default function ActiveCallModal() {
           className={`hidden md:flex h-11 w-11 rounded-[8px] border items-center justify-center transition-colors ${
             isScreenSharing
               ? 'bg-white text-black border-white'
-              : 'bg-[#1E1F22] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
+              : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
           <MonitorUp className="h-4.5 w-4.5" />

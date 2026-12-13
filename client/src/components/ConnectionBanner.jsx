@@ -51,13 +51,13 @@ export default function ConnectionBanner({ realtimeStatus }) {
           transition={{ duration: 0.18 }}
           className={`fixed top-0 inset-x-0 z-[80] h-7 flex items-center justify-center gap-2 text-[11px] font-medium border-b ${
             disconnected
-              ? 'bg-[#111214] border-white/[0.08] text-[#DBDEE1]'
+              ? 'bg-[#111214] border-white/[0.08] text-[var(--text-normal)]'
               : 'bg-[#1A2E22] border-[#23A55A]/40 text-[#23A55A]'
           }`}
         >
           {disconnected ? (
             <>
-              <WifiOff className="h-3 w-3 text-[#949BA4] animate-pulse" />
+              <WifiOff className="h-3 w-3 text-[var(--text-muted)] animate-pulse" />
               <span>Reconnecting...</span>
             </>
           ) : (

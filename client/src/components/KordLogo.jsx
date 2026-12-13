@@ -7,7 +7,7 @@ export default function KordLogo({
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <div
         style={{ width: size, height: size }}
-        className="rounded-xl overflow-hidden shrink-0 shadow-sm border border-white/10 bg-[#5865F2]"
+        className="rounded-xl overflow-hidden shrink-0 shadow-sm border border-white/10 bg-[var(--accent)]"
       >
         <img
           src="/logo.png"

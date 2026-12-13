@@ -132,7 +132,7 @@ export default function CreatePollModal({ isOpen, onClose, onCreatePoll }) {
           type="submit"
           whileTap={{ scale: 0.98 }}
           disabled={submitting}
-          className="w-full py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Post Poll</span>

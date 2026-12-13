@@ -142,7 +142,7 @@ export default function CreateStoryModal({
                   <motion.span
                     layoutId="story-modal-tab"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    className="absolute inset-0 bg-[#5865F2] rounded-lg"
+                    className="absolute inset-0 bg-[var(--accent)] rounded-lg"
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
@@ -255,7 +255,7 @@ export default function CreateStoryModal({
           type="submit"
           whileTap={{ scale: 0.98 }}
           disabled={submitting}
-          className="w-full py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Share Story</span>

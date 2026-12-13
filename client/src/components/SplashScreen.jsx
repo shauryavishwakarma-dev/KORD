@@ -22,14 +22,14 @@ export default function SplashScreen({ isVisible }) {
           initial={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.06 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="fixed inset-0 z-[200] bg-[#1E1F22] flex flex-col items-center justify-center p-6 select-none"
+          className="fixed inset-0 z-[200] bg-[var(--bg-base)] flex flex-col items-center justify-center p-6 select-none"
         >
           {/* Breathing Blurple Radial Glow */}
           <div className="relative flex items-center justify-center mb-8">
             <motion.div
               animate={{ scale: [0.92, 1.12, 0.92], opacity: [0.35, 0.6, 0.35] }}
               transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute w-44 h-44 rounded-full bg-[#5865F2]/30 blur-3xl pointer-events-none"
+              className="absolute w-44 h-44 rounded-full bg-[var(--accent)]/30 blur-3xl pointer-events-none"
             />
 
             {/* Bouncy Tilt-and-Float Kord Logo */}
@@ -44,7 +44,7 @@ export default function SplashScreen({ isVisible }) {
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
-              className="relative h-[76px] w-[76px] rounded-2xl overflow-hidden border border-white/15 shadow-[0_16px_48px_rgba(88,101,242,0.35)] bg-[#5865F2]"
+              className="relative h-[76px] w-[76px] rounded-2xl overflow-hidden border border-white/15 shadow-[0_16px_48px_rgba(88,101,242,0.35)] bg-[var(--accent)]"
             >
               <img
                 src="/logo.png"
@@ -60,13 +60,13 @@ export default function SplashScreen({ isVisible }) {
             <motion.div
               animate={{ x: ['-100%', '160%'] }}
               transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-1/2 h-full rounded-full bg-gradient-to-r from-[#5865F2] via-white to-[#5865F2]"
+              className="w-1/2 h-full rounded-full bg-gradient-to-r from-[var(--accent)] via-white to-[var(--accent)]"
             />
           </div>
 
           {/* DID YOU KNOW Rotating Tip */}
           <div className="max-w-sm text-center space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5865F2]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
               Did You Know
             </p>
             <p className="text-xs text-zinc-400 leading-relaxed">{tip}</p>

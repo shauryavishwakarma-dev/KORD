@@ -75,13 +75,13 @@ export default function EditChannelModal({
     <MotionModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-[440px]">
       <form onSubmit={handleSave}>
         <div className="px-4 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#F2F3F5]">
+          <h2 className="text-sm font-semibold text-[var(--text-bright)]">
             Edit Channel {channel?.name ? `— ${channel.name}` : ''}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-[4px] text-[#949BA4] hover:text-[#F2F3F5] hover:bg-white/[0.06]"
+            className="p-1 rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-bright)] hover:bg-white/[0.06]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -89,7 +89,7 @@ export default function EditChannelModal({
 
         <div className="p-4 space-y-4">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-1.5">
               Channel Name
             </label>
             <input
@@ -97,13 +97,13 @@ export default function EditChannelModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded-[3px] bg-[#1E1F22] border border-white/[0.08] text-sm text-[#F2F3F5] focus:outline-none focus:border-[#5865F2]"
+              className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           {channel?.channel_type !== 'voice' && (
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)] mb-1.5">
                 Slowmode
               </label>
               <div className="grid grid-cols-5 gap-1.5">
@@ -114,8 +114,8 @@ export default function EditChannelModal({
                     onClick={() => setSlowmode(opt.value)}
                     className={`py-1.5 rounded-[3px] text-xs font-medium border transition-colors ${
                       slowmode === opt.value
-                        ? 'bg-[#5865F2] border-[#5865F2] text-white'
-                        : 'bg-[#1E1F22] border-white/[0.06] text-[#949BA4] hover:text-[#DBDEE1]'
+                        ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                        : 'bg-[var(--bg-base)] border-white/[0.06] text-[var(--text-muted)] hover:text-[var(--text-normal)]'
                     }`}
                   >
                     {opt.label}
@@ -136,15 +136,15 @@ export default function EditChannelModal({
                 <span>Delete Channel</span>
               </button>
             ) : (
-              <div className="p-3 rounded-[4px] bg-[#1E1F22] border border-[#F23F43]/40 space-y-2.5">
-                <p className="text-xs text-[#DBDEE1]">
+              <div className="p-3 rounded-[4px] bg-[var(--bg-base)] border border-[#F23F43]/40 space-y-2.5">
+                <p className="text-xs text-[var(--text-normal)]">
                   Permanently delete <strong className="text-white">#{channel?.name}</strong> and all its messages?
                 </p>
                 <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="px-3 py-1.5 rounded-[3px] text-xs text-[#DBDEE1] hover:underline"
+                    className="px-3 py-1.5 rounded-[3px] text-xs text-[var(--text-normal)] hover:underline"
                   >
                     Cancel
                   </button>
@@ -163,18 +163,18 @@ export default function EditChannelModal({
           </div>
         </div>
 
-        <div className="px-4 py-3 bg-[#2B2D31] flex items-center justify-end gap-2">
+        <div className="px-4 py-3 bg-[var(--bg-surface)] flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-[3px] text-xs font-medium text-[#DBDEE1] hover:underline"
+            className="px-4 py-1.5 rounded-[3px] text-xs font-medium text-[var(--text-normal)] hover:underline"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!name.trim() || saving}
-            className="px-4 py-1.5 rounded-[3px] bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-[3px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium disabled:opacity-50 inline-flex items-center gap-1.5"
           >
             {saving && <Loader2 className="h-3 w-3 animate-spin" />}
             <span>Save Changes</span>

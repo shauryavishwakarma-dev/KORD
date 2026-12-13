@@ -187,13 +187,13 @@ export default function AuthPage() {
         {/* Brand Header */}
         <div className="flex items-center justify-between gap-3 mb-5">
           <KordLogo size={38} showWordmark />
-          <p className="text-[11px] text-[#949BA4]">
+          <p className="text-[11px] text-[var(--text-muted)]">
             {isLampOn ? 'Password visible' : 'Pull cord to reveal'}
           </p>
         </div>
 
         {/* Segmented Control */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#1E1F22] border border-white/[0.06] rounded-xl mb-5">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-base)] border border-white/[0.06] rounded-xl mb-5">
           {[
             { id: 'signin', label: 'Sign In' },
             { id: 'signup', label: 'Create Account' },
@@ -203,14 +203,14 @@ export default function AuthPage() {
               type="button"
               onClick={() => switchMode(tab.id)}
               className={`relative py-2 text-xs font-medium rounded-lg transition-colors ${
-                mode === tab.id ? 'text-white' : 'text-[#B5BAC1] hover:text-white'
+                mode === tab.id ? 'text-white' : 'text-[var(--text-normal)] hover:text-white'
               }`}
             >
               {mode === tab.id && (
                 <motion.span
                   layoutId="auth-tab-pill"
                   transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                  className="absolute inset-0 bg-[#5865F2] rounded-lg shadow-sm"
+                  className="absolute inset-0 bg-[var(--accent)] rounded-lg shadow-sm"
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
@@ -266,7 +266,7 @@ export default function AuthPage() {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="alex_dev"
                     autoComplete="username"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#1E1F22] border border-white/[0.08] rounded-xl text-sm text-[#F2F3F5] placeholder-[#80848E] focus:outline-none focus:border-[#5865F2] transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </motion.div>
@@ -309,10 +309,10 @@ export default function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                className={`w-full pl-10 pr-10 py-2.5 rounded-xl text-sm text-[#F2F3F5] placeholder-[#80848E] focus:outline-none transition-all duration-300 ${
+                className={`w-full pl-10 pr-10 py-2.5 rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none transition-all duration-300 ${
                   isLampOn
                     ? 'bg-[#232428] border border-white/35 shadow-[inset_0_0_24px_rgba(255,247,230,0.08)]'
-                    : 'bg-[#1E1F22] border border-white/[0.08] focus:border-[#5865F2]'
+                    : 'bg-[var(--bg-base)] border border-white/[0.08] focus:border-[var(--accent)]'
                 }`}
               />
               <span
@@ -343,7 +343,7 @@ export default function AuthPage() {
                   <span
                     key={level}
                     className={`h-1 flex-1 rounded-full transition-colors ${
-                      pwStrength >= level ? 'bg-[#5865F2]' : 'bg-white/[0.08]'
+                      pwStrength >= level ? 'bg-[var(--accent)]' : 'bg-white/[0.08]'
                     }`}
                   />
                 ))}
