@@ -14,9 +14,9 @@ const PLATFORMS = [
   {
     id: 'linux',
     title: 'Linux',
-    subtitle: 'Universal AppImage (.AppImage)',
-    href: DOWNLOAD_LINKS.linuxAppImage,
-    filename: 'Kord-Linux.AppImage',
+    subtitle: 'Debian / Ubuntu Package (.deb)',
+    href: DOWNLOAD_LINKS.linuxDeb,
+    filename: 'Kord-Linux.deb',
     icon: Monitor,
   },
   {

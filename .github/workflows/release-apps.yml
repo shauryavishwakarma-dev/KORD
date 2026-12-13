@@ -82,26 +82,24 @@ jobs:
         working-directory: client
         run: npm ci
 
-      - name: Build Tauri Linux AppImage
+      - name: Build Tauri Linux .deb
         working-directory: client
-        env:
-          NO_STRIP: 'true'
-        run: npx tauri build --bundles appimage
+        run: npx tauri build --bundles deb
 
-      - name: Rename Linux AppImage
+      - name: Rename Linux .deb
         run: |
-          APPIMAGE_PATH=$(find client/src-tauri/target/release/bundle/appimage -maxdepth 1 -name "*.AppImage" | head -n 1)
-          if [ -z "$APPIMAGE_PATH" ]; then
-            echo "No Linux .AppImage found!"
+          DEB_PATH=$(find client/src-tauri/target/release/bundle/deb -maxdepth 1 -name "*.deb" | head -n 1)
+          if [ -z "$DEB_PATH" ]; then
+            echo "No Linux .deb package found!"
             exit 1
           fi
-          cp "$APPIMAGE_PATH" Kord-Linux.AppImage
+          cp "$DEB_PATH" Kord-Linux.deb
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
-          name: linux-appimage
-          path: Kord-Linux.AppImage
+          name: linux-deb
+          path: Kord-Linux.deb
           if-no-files-found: error
 
   build-android:
@@ -146,7 +144,9 @@ jobs:
 
       - name: Initialize Tauri Android project
         working-directory: client
-        run: npx tauri android init --ci
+        run: |
+          npx tauri android init --ci
+          cp -rf src-tauri/icons/android/* src-tauri/gen/android/app/src/main/res/
 
       - name: Inject WebRTC permissions into AndroidManifest.xml
         working-directory: client
@@ -207,7 +207,7 @@ jobs:
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: linux-appimage
+          name: linux-deb
           path: artifacts
 
       - name: Download Android artifact
@@ -230,5 +230,5 @@ jobs:
           generate_release_notes: true
           files: |
             artifacts/Kord-Windows-Setup.exe
-            artifacts/Kord-Linux.AppImage
+            artifacts/Kord-Linux.deb
             artifacts/Kord-Android.apk
