@@ -682,6 +682,8 @@ function ChatPageContent() {
   )
 
   // Stable refs for Realtime callbacks to prevent unnecessary re-subscriptions
+  const profileRef = useRef(profile)
+  profileRef.current = profile
   const refreshRefs = useRef({})
   refreshRefs.current = {
     fetchFriendRequests,
@@ -855,7 +857,7 @@ function ChatPageContent() {
 
           if (
             newMsg.sender_id !== user.id &&
-            profile?.presence_status !== 'dnd' &&
+            profileRef.current?.presence_status !== 'dnd' &&
             (!isCurrentDM || document.hidden)
           ) {
             playNotificationPop()
@@ -885,18 +887,8 @@ function ChatPageContent() {
       )
       .subscribe()
 
-    const notifyChannel = supabase
-      .channel(`user-notify:${user.id}`, {
-        config: { broadcast: { self: false } },
-      })
-      .on('broadcast', { event: 'friend_request_changed' }, () => {
-        refreshRefs.current.fetchFriendRequests()
-      })
-      .subscribe()
-
     return () => {
       supabase.removeChannel(channel)
-      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id])
 
@@ -934,7 +926,7 @@ function ChatPageContent() {
 
           if (
             newMsg.sender_id !== user.id &&
-            profile?.presence_status !== 'dnd' &&
+            profileRef.current?.presence_status !== 'dnd' &&
             (!isCurrentConv || document.hidden)
           ) {
             playNotificationPop()
@@ -972,18 +964,8 @@ function ChatPageContent() {
       )
       .subscribe()
 
-    const notifyChannel = supabase
-      .channel(`user-notify:${user.id}`, {
-        config: { broadcast: { self: false } },
-      })
-      .on('broadcast', { event: 'friend_request_changed' }, () => {
-        refreshRefs.current.fetchFriendRequests()
-      })
-      .subscribe()
-
     return () => {
       supabase.removeChannel(channel)
-      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id, markConversationAsRead])
 
@@ -1013,18 +995,8 @@ function ChatPageContent() {
       )
       .subscribe()
 
-    const notifyChannel = supabase
-      .channel(`user-notify:${user.id}`, {
-        config: { broadcast: { self: false } },
-      })
-      .on('broadcast', { event: 'friend_request_changed' }, () => {
-        refreshRefs.current.fetchFriendRequests()
-      })
-      .subscribe()
-
     return () => {
       supabase.removeChannel(channel)
-      supabase.removeChannel(notifyChannel)
     }
   }, [user?.id])
 

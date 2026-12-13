@@ -89,10 +89,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#1E1F22] to-[#141622] text-[#F2F3F5] flex flex-col items-center justify-center p-4 overflow-hidden relative">
-      {/* Subtle Radial Blurple Ambient Glow */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-[#5865F2]/15 blur-3xl" />
-
+    <div className="min-h-[100dvh] w-full bg-[#1E1F22] text-[#F2F3F5] flex flex-col items-center justify-center px-4 py-6 overflow-y-auto overflow-x-hidden relative">
       {/* Top-Down Hanging Pendant Lamp + Right-Side Pull String */}
       <InteractiveLamp isOn={isLampOn} onToggle={() => setIsLampOn((on) => !on)} />
 
@@ -102,10 +99,10 @@ export default function AuthPage() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
         onMouseMove={handleCardMouseMove}
-        className={`spotlight-card relative z-10 w-full max-w-md bg-[#2B2D31]/95 backdrop-blur-xl rounded-2xl p-7 transition-all duration-300 ${
+        className={`spotlight-card relative z-10 w-full max-w-md bg-[#2B2D31] rounded-[8px] p-5 sm:p-7 transition-all duration-300 ${
           isLampOn
-            ? 'border border-white/25 border-t-white/45 shadow-[inset_0_1px_0_rgba(255,247,230,0.22),0_24px_70px_rgba(0,0,0,0.65)]'
-            : 'border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_60px_rgba(0,0,0,0.65)]'
+            ? 'border border-white/25 border-t-white/40 shadow-[inset_0_1px_0_rgba(255,247,230,0.18),0_20px_50px_rgba(0,0,0,0.5)]'
+            : 'border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
         }`}
       >
         {/* Top rim light when top-down lamp beam hits the card */}
@@ -116,7 +113,7 @@ export default function AuthPage() {
         {/* Brand Header */}
         <div className="flex items-center justify-between gap-3 mb-5">
           <KordLogo size={38} showWordmark />
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-[11px] text-[#949BA4]">
             {isLampOn ? 'Password visible' : 'Pull cord to reveal'}
           </p>
         </div>

@@ -1,8 +1,9 @@
-const SOUND_KEY = 'whatschat_sound_enabled'
+const SOUND_KEY = 'kord_sound_enabled'
+const LEGACY_SOUND_KEY = 'whatschat_sound_enabled'
 
 export function isSoundEnabled() {
   try {
-    const val = localStorage.getItem(SOUND_KEY)
+    const val = localStorage.getItem(SOUND_KEY) ?? localStorage.getItem(LEGACY_SOUND_KEY)
     return val === null ? true : val === 'true'
   } catch {
     return true

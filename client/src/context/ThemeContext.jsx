@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const THEME_KEY = 'kord-theme-v2'
-const LAYOUT_KEY = 'whatschat_chat_layout'
+const LAYOUT_KEY = 'kord_chat_layout'
+const LEGACY_LAYOUT_KEY = 'whatschat_chat_layout'
 
 export const THEME_PRESETS = [
   { id: 'discord', label: 'Discord Dark', swatch: '#313338' },
@@ -26,7 +27,7 @@ export function ThemeProvider({ children }) {
 
   const [chatLayout, setChatLayout] = useState(() => {
     try {
-      const saved = localStorage.getItem(LAYOUT_KEY)
+      const saved = localStorage.getItem(LAYOUT_KEY) ?? localStorage.getItem(LEGACY_LAYOUT_KEY)
       return saved === 'bubbles' ? 'bubbles' : 'cozy'
     } catch {
       return 'cozy'

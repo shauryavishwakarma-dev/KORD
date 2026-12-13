@@ -453,7 +453,7 @@ export default function MessageInput({
       <div className="relative rounded-[20px] md:rounded-[8px] bg-[var(--surface-input)]">
         {/* Slash Commands Autocomplete */}
         {filteredCommands.length > 0 && (
-          <div className="absolute bottom-full left-0 mb-2 w-72 obsidian-elevated rounded-xl overflow-hidden z-30 shadow-2xl">
+          <div className="absolute bottom-full left-0 mb-2 w-72 max-w-[calc(100vw-2rem)] obsidian-elevated rounded-xl overflow-hidden z-30 shadow-2xl">
             <div className="px-3 py-1.5 border-b border-white/[0.06] text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Slash Commands
             </div>
@@ -485,7 +485,7 @@ export default function MessageInput({
 
         {/* @Mention Autocomplete */}
         {filteredMentions.length > 0 && (
-          <div className="absolute bottom-full left-5 mb-2 w-64 obsidian-elevated rounded-xl overflow-hidden z-30 shadow-2xl">
+          <div className="absolute bottom-full left-2 sm:left-5 mb-2 w-64 max-w-[calc(100vw-2rem)] obsidian-elevated rounded-xl overflow-hidden z-30 shadow-2xl">
             <div className="px-3 py-1.5 border-b border-white/[0.06] text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Mention member
             </div>

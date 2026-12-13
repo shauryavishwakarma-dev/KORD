@@ -74,7 +74,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
       <div className="relative w-[280px] h-[132px] overflow-visible">
         <svg
           viewBox="0 0 280 132"
-          className="w-full h-full overflow-visible"
+          className="w-full h-full overflow-visible pointer-events-none"
           aria-hidden="true"
         >
           <defs>

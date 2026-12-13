@@ -32,21 +32,27 @@ export function AuthProvider({ children }) {
     let mounted = true
 
     const initSession = async () => {
+      const timeout = new Promise((resolve) => setTimeout(resolve, 6000))
       try {
-        const {
-          data: { session: initialSession },
-        } = await supabase.auth.getSession()
+        await Promise.race([
+          (async () => {
+            const {
+              data: { session: initialSession },
+            } = await supabase.auth.getSession()
 
-        if (!mounted) return
+            if (!mounted) return
 
-        setSession(initialSession)
-        setUser(initialSession?.user ?? null)
+            setSession(initialSession)
+            setUser(initialSession?.user ?? null)
 
-        if (initialSession?.user) {
-          await fetchProfile(initialSession.user.id)
-        } else {
-          setProfile(null)
-        }
+            if (initialSession?.user) {
+              await fetchProfile(initialSession.user.id)
+            } else {
+              setProfile(null)
+            }
+          })(),
+          timeout,
+        ])
       } finally {
         if (mounted) setLoading(false)
       }

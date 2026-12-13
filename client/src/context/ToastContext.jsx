@@ -42,22 +42,22 @@ export function ToastProvider({ children }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#111115]/95 backdrop-blur-xl border border-white/10 shadow-2xl text-xs text-zinc-100 min-w-[220px] max-w-xs"
+              className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-[4px] bg-[#111214] border border-white/[0.08] shadow-2xl text-xs text-[#F2F3F5] min-w-[220px] max-w-[calc(100vw-2rem)] sm:max-w-xs"
             >
               {t.type === 'success' && (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-[#23A55A] shrink-0" />
               )}
               {t.type === 'error' && (
-                <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
+                <AlertCircle className="h-4 w-4 text-[#F23F43] shrink-0" />
               )}
               {t.type === 'info' && (
-                <Info className="h-4 w-4 text-zinc-300 shrink-0" />
+                <Info className="h-4 w-4 text-[#DBDEE1] shrink-0" />
               )}
               <span className="flex-1 truncate font-medium">{t.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="text-zinc-500 hover:text-white transition-colors"
+                className="text-[#949BA4] hover:text-[#F2F3F5] transition-colors"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

@@ -68,7 +68,7 @@ export default function UserProfilePopout({
           {/* Avatar overlapping banner */}
           <div className="px-4 pb-4">
             <div className="relative -mt-9 mb-3 inline-block">
-              <div className="h-16 w-16 rounded-full bg-[#18181d] border-4 border-[var(--bg-elevated)] text-white text-lg font-bold uppercase flex items-center justify-center overflow-hidden">
+              <div className="h-16 w-16 rounded-full bg-[#1E1F22] border-4 border-[var(--bg-elevated)] text-[#F2F3F5] text-lg font-bold uppercase flex items-center justify-center overflow-hidden">
                 {member.avatar ? (
                   <img
                     src={member.avatar}
@@ -81,7 +81,7 @@ export default function UserProfilePopout({
               </div>
               <span
                 className={`absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full ring-3 ring-[var(--bg-elevated)] ${
-                  isOnline ? 'bg-emerald-500' : 'bg-zinc-600'
+                  isOnline ? 'bg-[#23A55A]' : 'bg-[#80848E]'
                 }`}
               />
             </div>

@@ -21,9 +21,9 @@ function MissingEnvScreen() {
           </div>
         </div>
         <p className="text-sm text-[#DBDEE1] leading-relaxed">
-          Add <code className="px-1.5 py-0.5 rounded bg-[#1E1F22] text-xs font-mono text-[#F2F3F5]">VITE_SUPABASE_URL</code> and{' '}
+          Configure <code className="px-1.5 py-0.5 rounded bg-[#1E1F22] text-xs font-mono text-[#F2F3F5]">VITE_SUPABASE_URL</code> and{' '}
           <code className="px-1.5 py-0.5 rounded bg-[#1E1F22] text-xs font-mono text-[#F2F3F5]">VITE_SUPABASE_ANON_KEY</code>{' '}
-          in your Vercel Project Settings → <strong>Environment Variables</strong>, then redeploy.
+          in your environment variables, then rebuild.
         </p>
       </div>
     </div>
@@ -33,7 +33,6 @@ function MissingEnvScreen() {
 function AppContent() {
   const { session, loading } = useAuth()
   const [minDelayDone, setMinDelayDone] = useState(false)
-  const [splashDismissed, setSplashDismissed] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -42,13 +41,7 @@ function AppContent() {
     return () => clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    if (!loading && minDelayDone && !splashDismissed) {
-      setSplashDismissed(true)
-    }
-  }, [loading, minDelayDone, splashDismissed])
-
-  const showSplash = !splashDismissed
+  const showSplash = loading || !minDelayDone
 
   return (
     <>
