@@ -30,6 +30,78 @@ function MissingEnvScreen() {
   )
 }
 
+function PasswordRecoveryModal() {
+  const { isPasswordRecovery, updatePassword, clearPasswordRecovery } = useAuth()
+  const [newPassword, setNewPassword] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  if (!isPasswordRecovery) return null
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (newPassword.length < 6) {
+      setError('Password must be at least 6 characters.')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await updatePassword(newPassword)
+      setNewPassword('')
+    } catch (err) {
+      setError(err?.message || 'Failed to update password.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[120] bg-black/75 flex items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-[var(--bg-surface)] border border-white/[0.08] rounded-[8px] p-5 space-y-4 shadow-2xl">
+        <div>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">Reset Password</h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Enter a new password for your Kord account.
+          </p>
+        </div>
+        {error && (
+          <p className="text-xs text-[#F23F43] bg-[#F23F43]/10 border border-[#F23F43]/30 rounded px-3 py-2">
+            {error}
+          </p>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <input
+            type="password"
+            required
+            minLength={6}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password (min 6 chars)"
+            className="w-full px-3 py-2 rounded bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={clearPasswordRecovery}
+              className="px-3 py-1.5 rounded text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-1.5 rounded bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium disabled:opacity-50"
+            >
+              {saving ? 'Updating...' : 'Update Password'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
 function AppContent() {
   const { session, loading } = useAuth()
   const [minDelayDone, setMinDelayDone] = useState(false)
@@ -46,6 +118,7 @@ function AppContent() {
   return (
     <>
       <SplashScreen isVisible={showSplash} />
+      <PasswordRecoveryModal />
       {!loading && (session ? <ChatPage /> : <AuthPage />)}
     </>
   )

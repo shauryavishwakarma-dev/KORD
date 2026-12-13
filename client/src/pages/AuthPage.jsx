@@ -7,6 +7,10 @@ import {
   Mail,
   Lock,
   Lightbulb,
+  Hash,
+  Phone,
+  ShieldCheck,
+  Laptop,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import InteractiveLamp from '../components/InteractiveLamp'
@@ -23,7 +27,7 @@ function getPasswordStrength(pw) {
 }
 
 export default function AuthPage() {
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, resetPasswordForEmail, signInWithOAuth } = useAuth()
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -33,6 +37,38 @@ export default function AuthPage() {
   const [errorKey, setErrorKey] = useState(0)
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [oauthBusy, setOauthBusy] = useState('')
+
+  const handleForgotPassword = async () => {
+    setError('')
+    setNotice('')
+    const trimmed = email.trim()
+    if (!trimmed) {
+      setError('Enter your email address first, then click Forgot password.')
+      setErrorKey((k) => k + 1)
+      return
+    }
+    try {
+      await resetPasswordForEmail(trimmed)
+      setNotice('Password reset link sent! Check your email inbox.')
+    } catch (err) {
+      setError(err?.message || 'Could not send password reset email.')
+      setErrorKey((k) => k + 1)
+    }
+  }
+
+  const handleOAuth = async (provider) => {
+    setError('')
+    setNotice('')
+    setOauthBusy(provider)
+    try {
+      await signInWithOAuth(provider)
+    } catch (err) {
+      setError(err?.message || `Could not sign in with ${provider}.`)
+      setErrorKey((k) => k + 1)
+      setOauthBusy('')
+    }
+  }
 
   const pwStrength = useMemo(() => getPasswordStrength(password), [password])
 
@@ -89,22 +125,60 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#1E1F22] text-[#F2F3F5] flex flex-col items-center justify-center px-4 py-6 overflow-y-auto overflow-x-hidden relative">
-      {/* Top-Down Hanging Pendant Lamp + Right-Side Pull String */}
-      <InteractiveLamp isOn={isLampOn} onToggle={() => setIsLampOn((on) => !on)} />
+    <div className="min-h-[100dvh] w-full bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center px-4 py-6 overflow-y-auto overflow-x-hidden relative">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        {/* Product Overview / Landing Preview */}
+        <div className="space-y-5 text-center lg:text-left order-2 lg:order-1">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-muted)]">
+            <span className="h-2 w-2 rounded-full bg-[#23A55A]" />
+            <span>Real-time Chat · Voice · Video · Servers</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            One fast workspace for DMs, servers, and live calls.
+          </h1>
+          <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto lg:mx-0 leading-relaxed">
+            Kord combines instant direct messaging, community channels, threaded discussions, polls, and WebRTC voice/video huddles across web and native desktop apps.
+          </p>
 
-      {/* Centered Auth Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        onMouseMove={handleCardMouseMove}
-        className={`spotlight-card relative z-10 w-full max-w-md bg-[#2B2D31] rounded-[8px] p-5 sm:p-7 transition-all duration-300 ${
-          isLampOn
-            ? 'border border-white/25 border-t-white/40 shadow-[inset_0_1px_0_rgba(255,247,230,0.18),0_20px_50px_rgba(0,0,0,0.5)]'
-            : 'border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
-        }`}
-      >
+          <div className="grid grid-cols-2 gap-3 max-w-md mx-auto lg:mx-0 text-left">
+            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
+              <Hash className="h-4 w-4 text-[var(--accent)]" />
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Servers &amp; Threads</p>
+              <p className="text-[11px] text-[var(--text-muted)]">Channels, roles, pins, &amp; polls</p>
+            </div>
+            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
+              <Phone className="h-4 w-4 text-[#23A55A]" />
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Voice &amp; Video</p>
+              <p className="text-[11px] text-[var(--text-muted)]">1:1 calls &amp; channel huddles</p>
+            </div>
+            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
+              <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Privacy First</p>
+              <p className="text-[11px] text-[var(--text-muted)]">Scoped RLS &amp; disappearing DMs</p>
+            </div>
+            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
+              <Laptop className="h-4 w-4 text-[var(--text-normal)]" />
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Cross-Platform</p>
+              <p className="text-[11px] text-[var(--text-muted)]">Web, Windows, Linux &amp; PWA</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Lamp + Centered Auth Card */}
+        <div className="flex flex-col items-center order-1 lg:order-2">
+          <InteractiveLamp isOn={isLampOn} onToggle={() => setIsLampOn((on) => !on)} />
+
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            onMouseMove={handleCardMouseMove}
+            className={`spotlight-card relative z-10 w-full max-w-md bg-[var(--bg-surface)] rounded-[8px] p-5 sm:p-7 transition-all duration-300 ${
+              isLampOn
+                ? 'border border-white/25 border-t-white/40 shadow-[inset_0_1px_0_rgba(255,247,230,0.18),0_20px_50px_rgba(0,0,0,0.5)]'
+                : 'border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
+            }`}
+          >
         {/* Top rim light when top-down lamp beam hits the card */}
         {isLampOn && (
           <div className="pointer-events-none absolute -top-px inset-x-10 h-px bg-gradient-to-r from-transparent via-[#fff7e6]/80 to-transparent" />
@@ -251,6 +325,18 @@ export default function AuthPage() {
               </span>
             </div>
 
+            {mode === 'signin' && (
+              <div className="mt-1.5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
+
             {mode === 'signup' && password.length > 0 && (
               <div className="mt-2 flex items-center gap-1.5">
                 {[1, 2, 3, 4].map((level) => (
@@ -269,7 +355,7 @@ export default function AuthPage() {
             type="submit"
             disabled={submitting}
             whileTap={{ scale: 0.98 }}
-            className="w-full mt-2 py-2.5 px-4 bg-[#5865F2] hover:bg-[#4752C4] active:bg-[#3C45A5] text-white font-medium text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 shadow-sm"
+            className="w-full mt-2 py-2.5 px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] text-white font-medium text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 shadow-sm"
           >
             {submitting ? (
               <>
@@ -284,7 +370,34 @@ export default function AuthPage() {
             )}
           </motion.button>
         </form>
+
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-white/[0.06]" />
+          <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">or</span>
+          <div className="h-px flex-1 bg-white/[0.06]" />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={Boolean(oauthBusy)}
+            onClick={() => handleOAuth('google')}
+            className="py-2 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <span>{oauthBusy === 'google' ? 'Redirecting...' : 'Continue with Google'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={Boolean(oauthBusy)}
+            onClick={() => handleOAuth('github')}
+            className="py-2 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <span>{oauthBusy === 'github' ? 'Redirecting...' : 'Continue with GitHub'}</span>
+          </button>
+        </div>
       </motion.div>
+        </div>
+      </div>
     </div>
   )
 }

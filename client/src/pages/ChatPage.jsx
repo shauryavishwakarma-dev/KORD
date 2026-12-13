@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -9,30 +9,31 @@ import NavRail from '../components/NavRail'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import ThreadPanel from '../components/ThreadPanel'
-import AddFriendModal from '../components/AddFriendModal'
-import CommunityModal from '../components/CommunityModal'
-import CreateGroupModal from '../components/CreateGroupModal'
-import CreateChannelModal from '../components/CreateChannelModal'
-import SearchModal from '../components/SearchModal'
-import CreateStoryModal from '../components/CreateStoryModal'
-import StoryViewerModal from '../components/StoryViewerModal'
-import ProfileSettingsModal from '../components/ProfileSettingsModal'
 import MemberList from '../components/MemberList'
 import UserProfilePopout from '../components/UserProfilePopout'
-import ForwardModal from '../components/ForwardModal'
-import CreatePollModal from '../components/CreatePollModal'
-import ServerSettingsModal from '../components/ServerSettingsModal'
-import EditChannelModal from '../components/EditChannelModal'
-import DeleteConfirmModal from '../components/DeleteConfirmModal'
 import ContextMenu from '../components/ContextMenu'
 import MobileBottomNav from '../components/MobileBottomNav'
 import MobileYouTab from '../components/MobileYouTab'
-import DownloadAppModal from '../components/DownloadAppModal'
-import IncomingCallModal from '../components/IncomingCallModal'
-import ActiveCallModal from '../components/ActiveCallModal'
 import { Copy, LogOut, Pencil, Pin, Reply, Settings, Trash2, UserPlus } from 'lucide-react'
 import { CallProvider } from '../context/CallContext'
 import { HuddleProvider } from '../context/HuddleContext'
+
+const AddFriendModal = lazy(() => import('../components/AddFriendModal'))
+const CommunityModal = lazy(() => import('../components/CommunityModal'))
+const CreateGroupModal = lazy(() => import('../components/CreateGroupModal'))
+const CreateChannelModal = lazy(() => import('../components/CreateChannelModal'))
+const SearchModal = lazy(() => import('../components/SearchModal'))
+const CreateStoryModal = lazy(() => import('../components/CreateStoryModal'))
+const StoryViewerModal = lazy(() => import('../components/StoryViewerModal'))
+const ProfileSettingsModal = lazy(() => import('../components/ProfileSettingsModal'))
+const ForwardModal = lazy(() => import('../components/ForwardModal'))
+const CreatePollModal = lazy(() => import('../components/CreatePollModal'))
+const ServerSettingsModal = lazy(() => import('../components/ServerSettingsModal'))
+const EditChannelModal = lazy(() => import('../components/EditChannelModal'))
+const DeleteConfirmModal = lazy(() => import('../components/DeleteConfirmModal'))
+const DownloadAppModal = lazy(() => import('../components/DownloadAppModal'))
+const IncomingCallModal = lazy(() => import('../components/IncomingCallModal'))
+const ActiveCallModal = lazy(() => import('../components/ActiveCallModal'))
 
 const PAGE_SIZE = 50
 
@@ -182,39 +183,51 @@ function ChatPageContent() {
     }
   }, [user?.id])
 
-  // Fetch all profiles map
-  const fetchProfiles = useCallback(async () => {
+  // Scoped profile fetcher via public_profiles (excludes email)
+  const fetchProfilesByIds = useCallback(async (ids) => {
+    const unique = [...new Set((ids || []).filter(Boolean))]
+    if (unique.length === 0) return {}
     const { data, error } = await supabase
-      .from('profiles')
-      .select('id, username, email, avatar, bio, banner_color, presence_status, status_emoji, status_text, last_seen_at')
+      .from('public_profiles')
+      .select('id, username, avatar, bio, banner_color, presence_status, status_emoji, status_text, last_seen_at')
+      .in('id', unique)
     if (!error && data) {
       const map = {}
       for (const p of data) map[p.id] = p
-      setProfilesById(map)
+      setProfilesById((prev) => ({ ...prev, ...map }))
+      return map
     }
+    return {}
   }, [])
 
-  // Fetch friend_requests involving current user
+  const fetchProfiles = useCallback(async () => {
+    if (profile?.id) {
+      setProfilesById((prev) => ({ ...prev, [profile.id]: profile }))
+    }
+  }, [profile])
+
+  // Fetch friend_requests involving current user and enrich with public_profiles
   const fetchFriendRequests = useCallback(async () => {
     if (!user?.id) return
     const { data, error } = await supabase
       .from('friend_requests')
-      .select(`
-        id,
-        sender_id,
-        receiver_id,
-        status,
-        created_at,
-        sender:profiles!friend_requests_sender_id_fkey(id, username, email, avatar, status_emoji, status_text, last_seen_at),
-        receiver:profiles!friend_requests_receiver_id_fkey(id, username, email, avatar, status_emoji, status_text, last_seen_at)
-      `)
+      .select('id, sender_id, receiver_id, status, created_at')
       .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
       .order('created_at', { ascending: false })
 
     if (!error && data) {
-      setFriendRequests(data)
+      const ids = data.flatMap((r) => [r.sender_id, r.receiver_id])
+      const loaded = await fetchProfilesByIds(ids)
+      const merged = { ...profilesByIdRef.current, ...loaded }
+      setFriendRequests(
+        data.map((r) => ({
+          ...r,
+          sender: merged[r.sender_id] || null,
+          receiver: merged[r.receiver_id] || null,
+        }))
+      )
     }
-  }, [user?.id])
+  }, [user?.id, fetchProfilesByIds])
 
   // Fetch joined communities
   const fetchCommunities = useCallback(async () => {
@@ -468,7 +481,7 @@ function ChatPageContent() {
       const { data, error } = await supabase
         .from('messages')
         .select(
-          'id, sender_id, receiver_id, text, reply_to_id, is_forwarded, expires_at, attachment_url, attachment_name, attachment_type, attachment_size, status, created_at'
+          'id, sender_id, receiver_id, text, reply_to_id, is_forwarded, expires_at, is_pinned, edited_at, attachment_url, attachment_name, attachment_type, attachment_size, status, created_at'
         )
         .or(
           `and(sender_id.eq.${user.id},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${user.id})`
@@ -545,11 +558,11 @@ function ChatPageContent() {
         conv.community_id && !conv.is_private
           ? supabase
               .from('community_members')
-              .select('role, role_color, custom_role_id, custom_role:server_roles(name, color), user:profiles(id, username, email, avatar, bio, banner_color, presence_status, status_emoji, status_text, last_seen_at)')
+              .select('user_id, role, role_color, custom_role_id, custom_role:server_roles(name, color)')
               .eq('community_id', conv.community_id)
           : supabase
               .from('conversation_members')
-              .select('role, user:profiles(id, username, email, avatar, bio, banner_color, presence_status, status_emoji, status_text, last_seen_at)')
+              .select('user_id, role')
               .eq('conversation_id', conv.id),
         supabase
           .from('channel_bookmarks')
@@ -572,13 +585,21 @@ function ChatPageContent() {
           false
         )
       }
+      const neededIds = [
+        ...(memRes.data || []).map((r) => r.user_id),
+        ...(msgRes.data || []).map((m) => m.sender_id),
+      ]
+      const loadedProfiles = await fetchProfilesByIds(neededIds)
+      const profileMap = { ...profilesByIdRef.current, ...loadedProfiles }
+
       if (!memRes.error && memRes.data) {
         setActiveMembers(
           memRes.data
-            .map((r) =>
-              r.user
+            .map((r) => {
+              const memberProfile = profileMap[r.user_id]
+              return memberProfile
                 ? {
-                    ...r.user,
+                    ...memberProfile,
                     role: r.role,
                     custom_role_id: r.custom_role_id || null,
                     role_color:
@@ -591,7 +612,7 @@ function ChatPageContent() {
                         : null),
                   }
                 : null
-            )
+            })
             .filter(Boolean)
         )
       }
@@ -611,7 +632,7 @@ function ChatPageContent() {
       }
       setLoadingMessages(false)
     },
-    [user?.id, fetchReactionsForMessages, markConversationAsRead]
+    [user?.id, fetchProfilesByIds, fetchReactionsForMessages, markConversationAsRead]
   )
 
   // Load older messages pagination
@@ -627,7 +648,7 @@ function ChatPageContent() {
         const { data } = await supabase
           .from('messages')
           .select(
-            'id, sender_id, receiver_id, text, attachment_url, attachment_name, attachment_type, attachment_size, status, created_at'
+            'id, sender_id, receiver_id, text, is_pinned, edited_at, attachment_url, attachment_name, attachment_type, attachment_size, status, created_at'
           )
           .or(
             `and(sender_id.eq.${user.id},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${user.id})`
@@ -882,6 +903,16 @@ function ChatPageContent() {
           const target = activeTargetRef.current
           if (target?.kind === 'dm' && target.friend.id === otherId) {
             setDmMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'messages' },
+        (payload) => {
+          const deletedId = payload.old?.id
+          if (deletedId) {
+            setDmMessages((prev) => prev.filter((m) => m.id !== deletedId))
           }
         }
       )
@@ -1292,19 +1323,23 @@ function ChatPageContent() {
     [user?.id, activeTarget, reactions, toast]
   )
 
-  // Pin / Unpin message
+  // Pin / Unpin message (DMs and Channels)
   const handleTogglePin = useCallback(
     async (message) => {
+      const isDM = activeTargetRef.current?.kind === 'dm'
+      const table = isDM ? 'messages' : 'channel_messages'
+      const setter = isDM ? setDmMessages : setChannelMessages
       const nextPinned = !message.is_pinned
-      setChannelMessages((prev) =>
+
+      setter((prev) =>
         prev.map((m) => (m.id === message.id ? { ...m, is_pinned: nextPinned } : m))
       )
       const { error } = await supabase
-        .from('channel_messages')
+        .from(table)
         .update({ is_pinned: nextPinned })
         .eq('id', message.id)
       if (error) {
-        setChannelMessages((prev) =>
+        setter((prev) =>
           prev.map((m) => (m.id === message.id ? { ...m, is_pinned: !nextPinned } : m))
         )
         toast.error('Failed to update pin')
@@ -1315,47 +1350,58 @@ function ChatPageContent() {
     [toast]
   )
 
-  // Optimistic Edit with rollback
+  // Optimistic Edit with rollback (DMs and Channels)
   const handleEditMessage = useCallback(
     async (messageId, nextText) => {
-      const prevMsg = channelMessages.find((m) => m.id === messageId)
+      const isDM = activeTargetRef.current?.kind === 'dm'
+      const table = isDM ? 'messages' : 'channel_messages'
+      const list = isDM ? dmMessages : channelMessages
+      const setter = isDM ? setDmMessages : setChannelMessages
+
+      const prevMsg = list.find((m) => m.id === messageId)
       const editedAt = new Date().toISOString()
-      setChannelMessages((prev) =>
+      setter((prev) =>
         prev.map((m) =>
           m.id === messageId ? { ...m, text: nextText, edited_at: editedAt } : m
         )
       )
       const { error } = await supabase
-        .from('channel_messages')
+        .from(table)
         .update({ text: nextText, edited_at: editedAt })
         .eq('id', messageId)
 
       if (error && prevMsg) {
-        setChannelMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? prevMsg : m))
-        )
+        setter((prev) => prev.map((m) => (m.id === messageId ? prevMsg : m)))
         toast.error('Failed to edit message')
       }
     },
-    [channelMessages, toast]
+    [dmMessages, channelMessages, toast]
   )
 
-  // Optimistic Delete with rollback
+  // Optimistic Delete with rollback (DMs and Channels)
   const handleDeleteMessage = useCallback(
-    async (messageId) => {
-      const snapshot = channelMessages
-      setChannelMessages((prev) => prev.filter((m) => m.id !== messageId))
-      setActiveThreadParentId((prev) => (prev === messageId ? null : prev))
+    async (messageOrId) => {
+      const messageId = typeof messageOrId === 'string' ? messageOrId : messageOrId?.id
+      if (!messageId) return
+      const isDM = activeTargetRef.current?.kind === 'dm'
+      const table = isDM ? 'messages' : 'channel_messages'
+      const snapshot = isDM ? dmMessages : channelMessages
+      const setter = isDM ? setDmMessages : setChannelMessages
 
-      const { error } = await supabase.from('channel_messages').delete().eq('id', messageId)
+      setter((prev) => prev.filter((m) => m.id !== messageId))
+      if (!isDM) {
+        setActiveThreadParentId((prev) => (prev === messageId ? null : prev))
+      }
+
+      const { error } = await supabase.from(table).delete().eq('id', messageId)
       if (error) {
-        setChannelMessages(snapshot)
+        setter(snapshot)
         toast.error('Failed to delete message')
       } else {
         toast.info('Message deleted')
       }
     },
-    [channelMessages, toast]
+    [dmMessages, channelMessages, toast]
   )
 
   // Derived message views
@@ -1702,7 +1748,6 @@ function ChatPageContent() {
   const handleMessageContextMenu = useCallback(
     (e, msg, helpers = {}) => {
       e.preventDefault()
-      const isDM = activeTarget?.kind === 'dm'
       const isOwn = msg.sender_id === user?.id
       setContextMenu({
         isOpen: true,
@@ -1714,20 +1759,18 @@ function ChatPageContent() {
             icon: Reply,
             onClick: () => helpers.onReply?.(msg),
           },
-          !isDM && isOwn
+          isOwn && msg.text
             ? {
                 label: 'Edit Message',
                 icon: Pencil,
                 onClick: () => helpers.onEdit?.(msg),
               }
             : null,
-          !isDM
-            ? {
-                label: msg.is_pinned ? 'Unpin Message' : 'Pin Message',
-                icon: Pin,
-                onClick: () => handleTogglePin(msg),
-              }
-            : null,
+          {
+            label: msg.is_pinned ? 'Unpin Message' : 'Pin Message',
+            icon: Pin,
+            onClick: () => handleTogglePin(msg),
+          },
           {
             label: 'Copy Text',
             icon: Copy,
@@ -1747,10 +1790,8 @@ function ChatPageContent() {
               toast.success('Copied message ID')
             },
           },
-          !isDM && isOwn
-            ? { divider: true }
-            : null,
-          !isDM && isOwn
+          isOwn ? { divider: true } : null,
+          isOwn
             ? {
                 label: 'Delete Message',
                 danger: true,
@@ -1761,7 +1802,7 @@ function ChatPageContent() {
         ].filter(Boolean),
       })
     },
-    [activeTarget?.kind, user?.id, handleTogglePin, handleDeleteMessage, toast]
+    [user?.id, handleTogglePin, handleDeleteMessage, toast]
   )
 
   const handleMobileTabSelect = useCallback(
@@ -1973,7 +2014,8 @@ function ChatPageContent() {
         }}
       />
 
-      <AddFriendModal
+      <Suspense fallback={null}>
+        <AddFriendModal
         isOpen={isAddFriendOpen}
         onClose={() => setIsAddFriendOpen(false)}
         currentUserId={user?.id}
@@ -2181,8 +2223,9 @@ function ChatPageContent() {
         }}
       />
 
-      <IncomingCallModal />
-      <ActiveCallModal />
+        <IncomingCallModal />
+        <ActiveCallModal />
+      </Suspense>
     </div>
   )
 }

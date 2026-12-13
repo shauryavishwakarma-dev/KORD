@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   const fetchProfile = async (userId) => {
     if (!userId) {
@@ -62,8 +63,12 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
       if (!mounted) return
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true)
+      }
 
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
@@ -121,6 +126,30 @@ export function AuthProvider({ children }) {
     setSession(null)
     setUser(null)
     setProfile(null)
+    setIsPasswordRecovery(false)
+  }
+
+  const resetPasswordForEmail = async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+    })
+    if (error) throw error
+  }
+
+  const updatePassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+    setIsPasswordRecovery(false)
+  }
+
+  const signInWithOAuth = async (provider) => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+      },
+    })
+    if (error) throw error
   }
 
   const updateProfile = async (updates) => {
@@ -149,9 +178,14 @@ export function AuthProvider({ children }) {
     user,
     profile,
     loading,
+    isPasswordRecovery,
     signUp,
     signIn,
     signOut,
+    resetPasswordForEmail,
+    updatePassword,
+    clearPasswordRecovery: () => setIsPasswordRecovery(false),
+    signInWithOAuth,
     updateStatus,
     updateProfile,
     refreshProfile: () => fetchProfile(user?.id),

@@ -38,10 +38,10 @@ export default function AddFriendModal({
       try {
         const escaped = trimmed.replace(/[%_]/g, '\\$&')
         const { data, error } = await supabase
-          .from('profiles')
-          .select('id, username, email, avatar')
+          .from('public_profiles')
+          .select('id, username, avatar')
           .neq('id', currentUserId)
-          .or(`username.ilike.%${escaped}%,email.ilike.%${escaped}%`)
+          .ilike('username', `%${escaped}%`)
           .limit(20)
 
         if (error) throw error
@@ -229,7 +229,7 @@ export default function AddFriendModal({
               </div>
             ) : !query.trim() ? (
               <p className="py-10 text-center text-xs text-zinc-500">
-                Type a username or email to find people on Kord.
+                Type a username to find people on Kord.
               </p>
             ) : results.length === 0 ? (
               <p className="py-10 text-center text-xs text-zinc-500">
@@ -254,7 +254,6 @@ export default function AddFriendModal({
                           <p className="text-sm font-medium text-white truncate">
                             {person.username}
                           </p>
-                          <p className="text-xs text-zinc-500 truncate">{person.email}</p>
                         </div>
                       </div>
 
@@ -332,7 +331,6 @@ export default function AddFriendModal({
                       <p className="text-sm font-medium text-white truncate">
                         {friend.username}
                       </p>
-                      <p className="text-xs text-zinc-500 truncate">{friend.email}</p>
                     </div>
                   </div>
                   <button
@@ -370,7 +368,6 @@ export default function AddFriendModal({
                       <p className="text-sm font-medium text-white truncate">
                         {sender?.username || 'Unknown user'}
                       </p>
-                      <p className="text-xs text-zinc-500 truncate">{sender?.email}</p>
                     </div>
                   </div>
 

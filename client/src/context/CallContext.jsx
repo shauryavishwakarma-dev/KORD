@@ -165,6 +165,30 @@ export function CallProvider({ children }) {
             })
             setRemoteStream(new MediaStream(remote.getTracks()))
           },
+          onConnectionStateChange: async (state) => {
+            if (state === 'disconnected' || state === 'failed') {
+              setActiveCall((prev) =>
+                prev && prev.status === 'connected' ? { ...prev, status: 'reconnecting' } : prev
+              )
+              if (state === 'failed' && isCaller && pcRef.current) {
+                try {
+                  const offer = await pcRef.current.createOffer({ iceRestart: true })
+                  await pcRef.current.setLocalDescription(offer)
+                  await roomChannel.send({
+                    type: 'broadcast',
+                    event: 'offer',
+                    payload: { from: user.id, sdp: offer },
+                  })
+                } catch {
+                  // ignore if peer closed
+                }
+              }
+            } else if (state === 'connected') {
+              setActiveCall((prev) =>
+                prev && prev.status === 'reconnecting' ? { ...prev, status: 'connected' } : prev
+              )
+            }
+          },
         })
 
       pcRef.current = pc

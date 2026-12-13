@@ -1,0 +1,17 @@
+{
+  "name": "Kord",
+  "short_name": "Kord",
+  "description": "Real-time chat, community servers, and WebRTC voice/video calls.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#13141a",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

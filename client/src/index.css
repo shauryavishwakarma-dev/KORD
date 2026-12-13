@@ -2,30 +2,32 @@
 
 :root,
 [data-theme='discord'] {
-  --bg-base: #1e1f22;
-  --bg-sidebar: #2b2d31;
-  --bg-dock: #232428;
-  --bg-canvas: #313338;
-  --bg-elevated: #313338;
-  --bg-bubble-in: #2b2d31;
-  --surface-input: #383a40;
-  --bg-row-hover: rgba(78, 80, 88, 0.3);
-  --bg-row-active: rgba(78, 80, 88, 0.6);
-  --bg-msg-hover: rgba(2, 2, 2, 0.06);
-  --border-hairline: rgba(255, 255, 255, 0.06);
-  --accent: #5865f2;
-  --accent-hover: #4752c4;
-  --accent-active: #3c45a5;
-  --accent-soft: rgba(88, 101, 242, 0.18);
-  --text-primary: #f2f3f5;
-  --text-normal: #dbdee1;
-  --text-secondary: #949ba4;
-  --text-muted: #80848e;
-  --text-link: #00a8fc;
+  --bg-base: #13141a;
+  --bg-surface: #1a1b23;
+  --bg-sidebar: #1a1b23;
+  --bg-dock: #16171e;
+  --bg-canvas: #20222b;
+  --bg-elevated: #262934;
+  --bg-bubble-in: #1e2029;
+  --surface-input: #2b2e3b;
+  --bg-row-hover: rgba(99, 102, 241, 0.12);
+  --bg-row-active: rgba(99, 102, 241, 0.22);
+  --bg-msg-hover: rgba(255, 255, 255, 0.025);
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --accent: #6366f1;
+  --accent-hover: #5558e6;
+  --accent-active: #4648cc;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --text-primary: #f1f3f9;
+  --text-normal: #d8dce8;
+  --text-secondary: #98a0b8;
+  --text-muted: #7d859c;
+  --text-link: #38bdf8;
 }
 
 [data-theme='obsidian'] {
   --bg-base: #050507;
+  --bg-surface: #0b0b0f;
   --bg-sidebar: #0b0b0f;
   --bg-dock: #09090c;
   --bg-canvas: #070709;
@@ -49,6 +51,7 @@
 
 [data-theme='carbon'] {
   --bg-base: #09090b;
+  --bg-surface: #101013;
   --bg-sidebar: #101013;
   --bg-dock: #0d0d10;
   --bg-canvas: #0c0c0f;
@@ -72,6 +75,7 @@
 
 [data-theme='midnight'] {
   --bg-base: #04060c;
+  --bg-surface: #080c16;
   --bg-sidebar: #080c16;
   --bg-dock: #060912;
   --bg-canvas: #060912;

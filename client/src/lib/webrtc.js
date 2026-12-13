@@ -1,8 +1,30 @@
-export const STUN_CONFIG = {
-  iceServers: [
+function buildIceServers() {
+  const servers = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
-  ],
+  ]
+  const turnUrls = import.meta.env.VITE_TURN_URLS
+  if (turnUrls) {
+    const urls = turnUrls
+      .split(',')
+      .map((u) => u.trim())
+      .filter(Boolean)
+    if (urls.length > 0) {
+      const turnEntry = { urls }
+      if (import.meta.env.VITE_TURN_USERNAME) {
+        turnEntry.username = import.meta.env.VITE_TURN_USERNAME
+      }
+      if (import.meta.env.VITE_TURN_CREDENTIAL) {
+        turnEntry.credential = import.meta.env.VITE_TURN_CREDENTIAL
+      }
+      servers.push(turnEntry)
+    }
+  }
+  return servers
+}
+
+export const STUN_CONFIG = {
+  iceServers: buildIceServers(),
 }
 
 export function stopMediaStream(stream) {
@@ -85,7 +107,29 @@ export function createManagedPeerConnection({
   }
 
   pc.onconnectionstatechange = () => {
-    if (onConnectionStateChange) onConnectionStateChange(pc.connectionState)
+    const state = pc.connectionState
+    if (state === 'failed' || state === 'disconnected') {
+      try {
+        pc.restartIce()
+      } catch {
+        // ignore if closed
+      }
+    }
+    if (onConnectionStateChange) onConnectionStateChange(state)
+  }
+
+  pc.oniceconnectionstatechange = () => {
+    const iceState = pc.iceConnectionState
+    if (iceState === 'failed' || iceState === 'disconnected') {
+      try {
+        pc.restartIce()
+      } catch {
+        // ignore if closed
+      }
+      if (onConnectionStateChange) onConnectionStateChange(iceState)
+    } else if (iceState === 'connected' || iceState === 'completed') {
+      if (onConnectionStateChange) onConnectionStateChange('connected')
+    }
   }
 
   const setRemoteDescriptionAndFlush = async (desc) => {

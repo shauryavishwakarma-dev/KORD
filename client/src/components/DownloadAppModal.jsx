@@ -22,9 +22,8 @@ const PLATFORMS = [
   {
     id: 'android',
     title: 'Android',
-    subtitle: 'Direct APK Package (.apk)',
-    href: DOWNLOAD_LINKS.android,
-    filename: 'Kord-Android.apk',
+    subtitle: 'APK Installer (.apk)',
+    comingSoon: true,
     icon: Smartphone,
   },
 ]
@@ -53,6 +52,28 @@ export default function DownloadAppModal({ isOpen, onClose }) {
         <div className="space-y-2.5">
           {PLATFORMS.map((platform) => {
             const Icon = platform.icon
+            if (platform.comingSoon) {
+              return (
+                <div
+                  key={platform.id}
+                  aria-disabled="true"
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-[4px] bg-[#1E1F22]/70 border border-white/[0.04] opacity-70 cursor-not-allowed"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-10 w-10 rounded-[4px] bg-white/[0.06] text-[#949BA4] flex items-center justify-center shrink-0">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#DBDEE1]">{platform.title}</p>
+                      <p className="text-xs text-[#949BA4] truncate">{platform.subtitle}</p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1.5 rounded-[4px] bg-white/[0.06] text-[#949BA4] text-xs font-medium shrink-0">
+                    Coming Soon
+                  </span>
+                </div>
+              )
+            }
             return (
               <a
                 key={platform.id}

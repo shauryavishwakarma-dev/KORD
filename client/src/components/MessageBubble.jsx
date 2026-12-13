@@ -434,7 +434,7 @@ export default function MessageBubble({
           </button>
         )}
 
-        {isChannel && !inThread && onTogglePin && (
+                {!inThread && onTogglePin && (
           <button
             type="button"
             onClick={() => onTogglePin(message)}
@@ -447,7 +447,7 @@ export default function MessageBubble({
           </button>
         )}
 
-        {isChannel && isOwn && onEditMessage && message.text && (
+                {isOwn && onEditMessage && message.text && (
           <button
             type="button"
             onClick={() => {
@@ -461,7 +461,7 @@ export default function MessageBubble({
           </button>
         )}
 
-        {isChannel && isOwn && onDeleteMessage && (
+                {isOwn && onDeleteMessage && (
           <button
             type="button"
             onClick={() => onDeleteMessage(message.id)}
@@ -805,7 +805,7 @@ export default function MessageBubble({
             </button>
           )}
 
-          {isChannel && !inThread && onTogglePin && (
+                  {!inThread && onTogglePin && (
             <button
               type="button"
               onClick={() => {
@@ -833,7 +833,7 @@ export default function MessageBubble({
             </button>
           )}
 
-          {isChannel && isOwn && onEditMessage && (
+                    {isOwn && onEditMessage && (
             <button
               type="button"
               onClick={() => {
@@ -848,7 +848,7 @@ export default function MessageBubble({
             </button>
           )}
 
-          {isChannel && isOwn && onDeleteMessage && (
+                  {isOwn && onDeleteMessage && (
             <button
               type="button"
               onClick={() => {

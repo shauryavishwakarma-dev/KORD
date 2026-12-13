@@ -90,7 +90,11 @@ export default function ActiveCallModal() {
                   {activeCall.peer?.username}
                 </p>
                 <p className="text-[11px] text-emerald-400 font-mono tabular-nums">
-                  {activeCall.status === 'ringing' ? 'Ringing...' : formatDuration(elapsed)}
+                  {activeCall.status === 'reconnecting'
+                    ? 'Reconnecting...'
+                    : activeCall.status === 'ringing'
+                      ? 'Ringing...'
+                      : formatDuration(elapsed)}
                 </p>
               </div>
             </div>
