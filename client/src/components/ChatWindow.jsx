@@ -18,6 +18,7 @@ import {
   PanelLeft,
   SlidersHorizontal,
   ArrowLeft,
+  UserMinus,
 } from 'lucide-react'
 import MessageBubble from './MessageBubble'
 import MessageInput from './MessageInput'
@@ -96,6 +97,7 @@ export default function ChatWindow({
   onDeleteBookmark,
   onOpenServerSettings,
   onLeaveOrDeleteGroup,
+  onRemoveFriend,
   onMessageContextMenu,
   onSlashCommand,
   onDraftChange,
@@ -441,6 +443,17 @@ export default function ChatWindow({
               >
                 <Video className="h-3.5 w-3.5" />
               </motion.button>
+              {onRemoveFriend && (
+                <button
+                  type="button"
+                  onClick={() => onRemoveFriend(friend)}
+                  title="Remove Friend"
+                  aria-label="Remove Friend"
+                  className="p-2 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[#949BA4] hover:text-[#F23F43] hover:border-[#F23F43]/40 transition-colors"
+                >
+                  <UserMinus className="h-3.5 w-3.5" />
+                </button>
+              )}
             </>
           )}
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { X, Search, UserPlus, Check, XCircle, Clock, Users, Loader2 } from 'lucide-react'
+import { X, Search, UserPlus, UserMinus, Check, XCircle, Clock, Users, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
 import { useToast } from '../context/ToastContext'
@@ -9,9 +9,11 @@ export default function AddFriendModal({
   isOpen,
   onClose,
   currentUserId,
+  friends = [],
   friendRequests,
   incomingPendingRequests,
   onRequestsChanged,
+  onRemoveFriend,
 }) {
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState('find') // 'find' | 'requests'
@@ -126,10 +128,11 @@ export default function AddFriendModal({
 
       {/* Tabs with layoutId */}
       <div className="px-5 pt-4">
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#0c0c0f] border border-white/[0.08] rounded-xl">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-[#1E1F22] border border-white/[0.06] rounded-[4px]">
           {[
             { id: 'find', label: 'Find People', icon: Search },
-            { id: 'requests', label: 'Requests', icon: Users, badge: incomingPendingRequests.length },
+            { id: 'friends', label: 'Friends', icon: Users, badge: friends.length },
+            { id: 'requests', label: 'Requests', icon: UserPlus, badge: incomingPendingRequests.length },
           ].map((tab) => {
             const Icon = tab.icon
             const active = activeTab === tab.id
@@ -227,9 +230,14 @@ export default function AddFriendModal({
                       </div>
 
                       {relation === 'friends' && (
-                        <span className="px-3 py-1.5 rounded-lg bg-white/10 text-zinc-300 text-xs font-medium shrink-0">
-                          Friends
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveFriend?.(person)}
+                          className="px-3 py-1.5 rounded-[3px] bg-[#DA373C]/15 hover:bg-[#DA373C] text-[#F23F43] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                        >
+                          <UserMinus className="h-3.5 w-3.5" />
+                          <span>Remove</span>
+                        </button>
                       )}
 
                       {relation === 'pending_outgoing' && (
@@ -267,6 +275,49 @@ export default function AddFriendModal({
               </ul>
             )}
           </div>
+        ) : activeTab === 'friends' ? (
+          friends.length === 0 ? (
+            <p className="py-10 text-center text-xs text-zinc-500">
+              No friends yet. Search for people to add them!
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {friends.map((friend) => (
+                <li
+                  key={friend.id}
+                  className="flex items-center justify-between gap-3 p-3 rounded-[4px] bg-[#1E1F22] border border-white/[0.06]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-9 w-9 rounded-full bg-[#2B2D31] text-zinc-200 flex items-center justify-center text-xs font-semibold uppercase overflow-hidden shrink-0">
+                      {friend.avatar ? (
+                        <img
+                          src={friend.avatar}
+                          alt={friend.username}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        friend.username?.slice(0, 2) || '?'
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-white truncate">
+                        {friend.username}
+                      </p>
+                      <p className="text-xs text-zinc-500 truncate">{friend.email}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFriend?.(friend)}
+                    className="px-3 py-1.5 rounded-[3px] bg-[#DA373C]/15 hover:bg-[#DA373C] text-[#F23F43] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                  >
+                    <UserMinus className="h-3.5 w-3.5" />
+                    <span>Remove</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
         ) : incomingPendingRequests.length === 0 ? (
           <div className="py-12 text-center text-xs text-zinc-500">
             No pending friend requests.

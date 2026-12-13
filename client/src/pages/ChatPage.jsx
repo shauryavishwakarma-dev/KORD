@@ -83,6 +83,7 @@ function ChatPageContent() {
   const [deleteServerTarget, setDeleteServerTarget] = useState(null)
   const [leaveServerTarget, setLeaveServerTarget] = useState(null)
   const [leaveGroupTarget, setLeaveGroupTarget] = useState(null)
+  const [removeFriendTarget, setRemoveFriendTarget] = useState(null)
   const [contextMenu, setContextMenu] = useState({ isOpen: false, x: 0, y: 0, items: [] })
   const [forwardMessage, setForwardMessage] = useState(null)
   const [createChannelType, setCreateChannelType] = useState('text')
@@ -1576,6 +1577,36 @@ function ChatPageContent() {
     [user?.id, toast, handleChannelDeleted]
   )
 
+  const handleRemoveFriend = useCallback(
+    async (friend) => {
+      if (!friend?.id || !user?.id) return
+      const { error } = await supabase
+        .from('friend_requests')
+        .delete()
+        .or(
+          `and(sender_id.eq.${user.id},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${user.id})`
+        )
+      if (error) {
+        toast.error(error.message || 'Could not remove friend')
+        return
+      }
+      setFriendRequests((prev) =>
+        prev.filter(
+          (r) =>
+            !(
+              (r.sender_id === user.id && r.receiver_id === friend.id) ||
+              (r.sender_id === friend.id && r.receiver_id === user.id)
+            )
+        )
+      )
+      setActiveTarget((prev) =>
+        prev?.kind === 'dm' && prev.friend.id === friend.id ? null : prev
+      )
+      toast.info(`Removed ${friend.username} from friends`)
+    },
+    [user?.id, toast]
+  )
+
   const handleServerContextMenu = useCallback(
     (e, comm) => {
       e.preventDefault()
@@ -1834,6 +1865,7 @@ function ChatPageContent() {
             onDeleteBookmark={handleDeleteBookmark}
             onOpenServerSettings={() => setIsServerSettingsOpen(true)}
             onLeaveOrDeleteGroup={(group) => setLeaveGroupTarget(group)}
+            onRemoveFriend={(friend) => setRemoveFriendTarget(friend)}
             onMessageContextMenu={handleMessageContextMenu}
             onSlashCommand={handleSlashCommand}
             onDraftChange={() => setDraftVersion((v) => v + 1)}
@@ -1901,9 +1933,11 @@ function ChatPageContent() {
         isOpen={isAddFriendOpen}
         onClose={() => setIsAddFriendOpen(false)}
         currentUserId={user?.id}
+        friends={friends}
         friendRequests={friendRequests}
         incomingPendingRequests={incomingPendingRequests}
         onRequestsChanged={fetchFriendRequests}
+        onRemoveFriend={(friend) => setRemoveFriendTarget(friend)}
       />
 
       <CommunityModal
@@ -2044,6 +2078,15 @@ function ChatPageContent() {
         }
         confirmLabel={leaveGroupTarget?.created_by === user?.id ? 'Delete Group' : 'Leave Group'}
         onConfirm={() => handleLeaveOrDeleteGroup(leaveGroupTarget)}
+      />
+
+      <DeleteConfirmModal
+        isOpen={Boolean(removeFriendTarget)}
+        onClose={() => setRemoveFriendTarget(null)}
+        title={`Remove '${removeFriendTarget?.username || 'Friend'}'`}
+        description={`Are you sure you want to remove ${removeFriendTarget?.username || 'this user'} from your friends? You won't be able to send DMs until you add them again.`}
+        confirmLabel="Remove Friend"
+        onConfirm={() => handleRemoveFriend(removeFriendTarget)}
       />
 
       <ContextMenu
