@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Phone, Plus } from 'lucide-react'
+import { Download, Phone, Plus } from 'lucide-react'
 
 export default function NavRail({
   communities,
@@ -8,6 +8,7 @@ export default function NavRail({
   onSelectCalls,
   onSelectCommunity,
   onOpenCommunityModal,
+  onOpenDownloadModal,
   onServerContextMenu,
   homeBadgeCount,
 }) {
@@ -114,8 +115,17 @@ export default function NavRail({
         </button>
       </div>
 
-      {/* Bottom: Call History Shortcut (desktop only; mobile uses Bottom Tab Bar) */}
+      {/* Bottom: Download Apps + Call History Shortcut (desktop only; mobile uses Bottom Tab Bar) */}
       <div className="hidden md:flex flex-col items-center gap-2 pt-2 border-t border-white/[0.06] w-full px-2">
+        <button
+          type="button"
+          onClick={onOpenDownloadModal}
+          title="Download Kord Apps"
+          aria-label="Download Kord Apps"
+          className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[#23A55A] hover:bg-[#23A55A] hover:text-white flex items-center justify-center transition-all duration-150"
+        >
+          <Download className="h-4.5 w-4.5" />
+        </button>
         <div className="relative w-full flex justify-center">
           {activeView === 'calls' && (
             <motion.span

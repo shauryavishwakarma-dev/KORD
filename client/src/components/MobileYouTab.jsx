@@ -1,4 +1,4 @@
-import { Settings, Check } from 'lucide-react'
+import { Settings, Check, Download } from 'lucide-react'
 
 const PRESENCE_OPTIONS = [
   { id: 'online', label: 'Online', color: '#23A55A' },
@@ -11,6 +11,7 @@ export default function MobileYouTab({
   profile,
   onChangePresence,
   onOpenSettings,
+  onOpenDownloadModal,
 }) {
   const currentPresence = profile?.presence_status || 'online'
   const currentOption =
@@ -106,6 +107,15 @@ export default function MobileYouTab({
         >
           <Settings className="h-4 w-4" />
           <span>Edit Profile &amp; App Settings</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenDownloadModal}
+          className="w-full py-2.5 rounded-[4px] bg-[#1E1F22] hover:bg-[#313338] border border-white/[0.06] text-[#23A55A] text-sm font-medium flex items-center justify-center gap-2"
+        >
+          <Download className="h-4 w-4" />
+          <span>Download Kord Apps</span>
         </button>
       </div>
     </div>

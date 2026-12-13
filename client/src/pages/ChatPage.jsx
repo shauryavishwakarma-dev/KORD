@@ -27,6 +27,7 @@ import DeleteConfirmModal from '../components/DeleteConfirmModal'
 import ContextMenu from '../components/ContextMenu'
 import MobileBottomNav from '../components/MobileBottomNav'
 import MobileYouTab from '../components/MobileYouTab'
+import DownloadAppModal from '../components/DownloadAppModal'
 import IncomingCallModal from '../components/IncomingCallModal'
 import ActiveCallModal from '../components/ActiveCallModal'
 import { Copy, LogOut, Pencil, Pin, Reply, Settings, Trash2, UserPlus } from 'lucide-react'
@@ -77,6 +78,7 @@ function ChatPageContent() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isCreateStoryOpen, setIsCreateStoryOpen] = useState(false)
   const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false)
+  const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false)
   const [isPollModalOpen, setIsPollModalOpen] = useState(false)
   const [isServerSettingsOpen, setIsServerSettingsOpen] = useState(false)
   const [editingChannel, setEditingChannel] = useState(null)
@@ -1770,6 +1772,7 @@ function ChatPageContent() {
               handleSelectCommunity(comm)
             }}
             onOpenCommunityModal={() => setIsCommunityModalOpen(true)}
+            onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
             onServerContextMenu={handleServerContextMenu}
             homeBadgeCount={totalHomeBadge}
           />
@@ -1780,6 +1783,7 @@ function ChatPageContent() {
             profile={profile}
             onChangePresence={handleChangePresence}
             onOpenSettings={() => setIsProfileSettingsOpen(true)}
+            onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
           />
         ) : (
           <Sidebar
@@ -2111,6 +2115,11 @@ function ChatPageContent() {
         profile={profile}
         onUpdateProfile={updateProfile}
         onSignOut={signOut}
+      />
+
+      <DownloadAppModal
+        isOpen={isDownloadModalOpen}
+        onClose={() => setIsDownloadModalOpen(false)}
       />
 
       <StoryViewerModal
