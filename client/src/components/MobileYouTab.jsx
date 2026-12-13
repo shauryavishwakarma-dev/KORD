@@ -1,4 +1,9 @@
 import { Settings, Check, Download } from 'lucide-react'
+import { isTauri } from '@tauri-apps/api/core'
+
+const isNativeOrPwa =
+  typeof window !== 'undefined' &&
+  (isTauri() || window.matchMedia?.('(display-mode: standalone)')?.matches)
 
 const PRESENCE_OPTIONS = [
   { id: 'online', label: 'Online', color: '#23A55A' },
@@ -109,14 +114,16 @@ export default function MobileYouTab({
           <span>Edit Profile &amp; App Settings</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenDownloadModal}
-          className="w-full py-2.5 rounded-[4px] bg-[#1E1F22] hover:bg-[#313338] border border-white/[0.06] text-[#23A55A] text-sm font-medium flex items-center justify-center gap-2"
-        >
-          <Download className="h-4 w-4" />
-          <span>Download Kord Apps</span>
-        </button>
+        {!isNativeOrPwa && (
+          <button
+            type="button"
+            onClick={onOpenDownloadModal}
+            className="w-full py-2.5 rounded-[4px] bg-[#1E1F22] hover:bg-[#313338] border border-white/[0.06] text-[#23A55A] text-sm font-medium flex items-center justify-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            <span>Download Kord Apps</span>
+          </button>
+        )}
       </div>
     </div>
   )
