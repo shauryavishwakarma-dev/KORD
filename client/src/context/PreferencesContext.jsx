@@ -42,10 +42,31 @@ export const DEFAULT_PREFERENCES = {
     toggleMute: 'Ctrl+Shift+M',
     toggleDeafen: 'Ctrl+Shift+D',
   },
-  // Language, Streamer & Advanced
+  // Language, Time, Streamer & Advanced
   language: 'en-US',
+  timeFormat: 'auto', // 'auto' | '12h' | '24h'
   streamerMode: false,
   developerMode: false,
+  applicationTestMode: false,
+  // Data & Privacy / Messaging Permissions
+  profilePrivacyScope: 'friends_servers', // 'friends_servers' | 'friends'
+  e2eeVerification: true,
+  contentFilter: 'non_friends', // 'all' | 'non_friends' | 'none'
+  // Appearance & Chat Box extras
+  appIcon: 'default',
+  splitViewThreads: true,
+  emojiAutocomplete: true,
+  sendMessageButton: true,
+  // Accessibility extras
+  ttsRate: 1,
+  showImageDescriptions: true,
+  // System
+  minimizeToTray: true,
+  hardwareAcceleration: true,
+  // Games & Activity Privacy
+  shareActivity: true,
+  shareStatusActivity: true,
+  allowActivityJoining: true,
 }
 
 function readCachedPreferences() {

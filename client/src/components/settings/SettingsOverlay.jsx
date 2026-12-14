@@ -25,6 +25,10 @@ import {
   Trash2,
   Volume2,
   Video,
+  Gamepad2,
+  Eye,
+  Cpu,
+  MessageCircle,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useTheme } from '../../context/ThemeContext'
@@ -45,30 +49,38 @@ const SECTIONS = [
   {
     group: 'USER SETTINGS',
     items: [
-      { id: 'account', label: 'My Account', icon: User },
+      { id: 'account', label: 'Account', icon: User },
       { id: 'profiles', label: 'Profiles', icon: Sparkles },
-      { id: 'privacy', label: 'Privacy & Safety', icon: Shield },
-      { id: 'connections', label: 'Connections', icon: Link2 },
+      { id: 'privacy', label: 'Data & Privacy', icon: Shield },
+      { id: 'messaging', label: 'Messaging Permissions', icon: MessageCircle },
+      { id: 'notifications', label: 'Notifications', icon: Bell },
       { id: 'devices', label: 'Devices & Sessions', icon: Laptop },
     ],
   },
   {
-    group: 'APP SETTINGS',
+    group: 'EXPERIENCE',
     items: [
+      { id: 'voice', label: 'Voice & Video', icon: Mic },
       { id: 'appearance', label: 'Appearance', icon: Palette },
       { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
-      { id: 'voice', label: 'Voice & Video', icon: Mic },
-      { id: 'chat', label: 'Text & Chat', icon: MessageSquare },
-      { id: 'notifications', label: 'Notifications', icon: Bell },
-      { id: 'keybinds', label: 'Keybinds', icon: Keyboard },
-      { id: 'language', label: 'Language', icon: Globe },
-      { id: 'streamer', label: 'Streamer Mode', icon: Radio },
-      { id: 'advanced', label: 'Advanced', icon: Code2 },
+      { id: 'system', label: 'System', icon: Cpu },
+      { id: 'language', label: 'Language & Time', icon: Globe },
     ],
   },
   {
-    group: 'ACTIVITY & REWARDS',
-    items: [{ id: 'inventory', label: 'Quests & Inventory', icon: Sparkles }],
+    group: 'GAMES & APPS',
+    items: [
+      { id: 'games', label: 'Registered Games', icon: Gamepad2 },
+      { id: 'activity', label: 'Activity Privacy', icon: Eye },
+      { id: 'connections', label: 'Connected Apps', icon: Link2 },
+    ],
+  },
+  {
+    group: 'DEVELOPER & REWARDS',
+    items: [
+      { id: 'inventory', label: 'Quests & Inventory', icon: Sparkles },
+      { id: 'advanced', label: 'Developer', icon: Code2 },
+    ],
   },
 ]
 
@@ -801,15 +813,42 @@ export default function SettingsOverlay({
               )}
 
               {activeTab === 'privacy' && (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Privacy &amp; Safety</h2>
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Data &amp; Privacy</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Profile Privacy
+                    </p>
+                    <div className="space-y-2">
+                      {[
+                        {
+                          id: 'friends_servers',
+                          label: 'Friends & Servers',
+                          desc: 'Your full profile is visible to friends and any server you join.',
+                        },
+                        {
+                          id: 'friends',
+                          label: 'Friends Only',
+                          desc: 'Your full profile is visible to friends; server members see a limited version.',
+                        },
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setDraftPrefs((p) => ({ ...p, profilePrivacyScope: opt.id }))}
+                          className={`w-full p-3 rounded-[6px] border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                            draftPrefs.profilePrivacyScope === opt.id
+                              ? 'bg-[var(--bg-row-active)] border-[var(--accent)]'
+                              : 'bg-[var(--bg-surface)] border-white/[0.06]'
+                          }`}
+                        >
+                          <p className="text-sm font-semibold text-[var(--text-bright)]">{opt.label}</p>
+                          <p className="text-xs text-[var(--text-muted)] mt-0.5">{opt.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
-                    <ToggleRow
-                      label="Allow Direct Messages from Server Members"
-                      description="Members of shared communities can message you directly."
-                      checked={draftPrefs.allowServerDms}
-                      onChange={(v) => setDraftPrefs((p) => ({ ...p, allowServerDms: v }))}
-                    />
                     <ToggleRow
                       label="Read Receipts"
                       description="Let friends see when you have read their direct messages."
@@ -822,9 +861,43 @@ export default function SettingsOverlay({
                       checked={draftPrefs.typingIndicators}
                       onChange={(v) => setDraftPrefs((p) => ({ ...p, typingIndicators: v }))}
                     />
-                    <div className="pt-3">
+                    <ToggleRow
+                      label="Voice End-to-End Verification"
+                      description="Enable persistent verification codes for WebRTC voice calls."
+                      checked={draftPrefs.e2eeVerification}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, e2eeVerification: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'messaging' && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Messaging Permissions</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
+                    <div>
                       <label className="block text-sm font-medium text-[var(--text-bright)] mb-1">
-                        Who can send you Friend Requests
+                        Sensitive Content Filters
+                      </label>
+                      <select
+                        value={draftPrefs.contentFilter}
+                        onChange={(e) => setDraftPrefs((p) => ({ ...p, contentFilter: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <option value="all">Blur media from everyone</option>
+                        <option value="non_friends">Blur media from non-friends</option>
+                        <option value="none">Do not blur</option>
+                      </select>
+                    </div>
+                    <ToggleRow
+                      label="Allow Direct Messages from Server Members"
+                      description="Members of shared communities can message you directly."
+                      checked={draftPrefs.allowServerDms}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, allowServerDms: v }))}
+                    />
+                    <div>
+                      <label className="block text-sm font-medium text-[var(--text-bright)] mb-1">
+                        Allow Friend Requests From
                       </label>
                       <select
                         value={draftPrefs.friendRequestScope}
@@ -1221,32 +1294,139 @@ export default function SettingsOverlay({
               )}
 
               {activeTab === 'language' && (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Language</h2>
-                  <select
-                    value={draftPrefs.language}
-                    onChange={(e) => setDraftPrefs((p) => ({ ...p, language: e.target.value }))}
-                    className="w-full max-w-sm px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                  >
-                    <option value="en-US">English (US)</option>
-                    <option value="en-GB">English (UK)</option>
-                    <option value="es-ES">Español</option>
-                    <option value="fr-FR">Français</option>
-                    <option value="de-DE">Deutsch</option>
-                    <option value="ja-JP">日本語</option>
-                  </select>
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Language &amp; Time</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                        Select a Language
+                      </label>
+                      <select
+                        value={draftPrefs.language}
+                        onChange={(e) => setDraftPrefs((p) => ({ ...p, language: e.target.value }))}
+                        className="w-full max-w-sm px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <option value="en-US">English (US)</option>
+                        <option value="en-GB">English (UK)</option>
+                        <option value="es-ES">Español</option>
+                        <option value="fr-FR">Français</option>
+                        <option value="de-DE">Deutsch</option>
+                        <option value="ja-JP">日本語</option>
+                      </select>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                        Time Format
+                      </p>
+                      <div className="flex gap-2">
+                        {[
+                          { id: 'auto', label: 'Auto' },
+                          { id: '12h', label: '12-hour' },
+                          { id: '24h', label: '24-hour' },
+                        ].map((tf) => (
+                          <button
+                            key={tf.id}
+                            type="button"
+                            onClick={() => setDraftPrefs((p) => ({ ...p, timeFormat: tf.id }))}
+                            className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              draftPrefs.timeFormat === tf.id
+                                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-normal)] border-white/[0.08]'
+                            }`}
+                          >
+                            {tf.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
 
-              {activeTab === 'streamer' && (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Streamer Mode</h2>
+              {activeTab === 'system' && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">System &amp; Keybinds</h2>
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
                     <ToggleRow
+                      label="Minimize Kord to System Tray"
+                      description="Keep Kord running in the tray when closing the desktop window."
+                      checked={draftPrefs.minimizeToTray}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, minimizeToTray: v }))}
+                    />
+                    <ToggleRow
+                      label="Enable Hardware Acceleration"
+                      description="Uses your GPU to make Kord animations smoother."
+                      checked={draftPrefs.hardwareAcceleration}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, hardwareAcceleration: v }))}
+                    />
+                    <ToggleRow
                       label="Enable Streamer Mode"
-                      description="Automatically masks emails, server invite codes, and desktop notifications."
+                      description="Automatically masks emails, invite codes, and desktop notifications."
                       checked={draftPrefs.streamerMode}
                       onChange={(v) => setDraftPrefs((p) => ({ ...p, streamerMode: v }))}
+                    />
+                  </div>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Keybinds
+                    </p>
+                    {[
+                      { key: 'quickSwitcher', label: 'Quick Switcher / Search' },
+                      { key: 'settings', label: 'Open User Settings' },
+                      { key: 'toggleMute', label: 'Toggle Microphone Mute' },
+                      { key: 'toggleDeafen', label: 'Toggle Audio Deafen' },
+                    ].map((kb) => (
+                      <div key={kb.key} className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-[var(--text-bright)]">{kb.label}</span>
+                        <input
+                          type="text"
+                          value={draftPrefs.keybinds?.[kb.key] || ''}
+                          onChange={(e) =>
+                            setDraftPrefs((p) => ({
+                              ...p,
+                              keybinds: { ...p.keybinds, [kb.key]: e.target.value },
+                            }))
+                          }
+                          className="w-36 px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-white/10 text-xs font-mono text-center text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'games' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Registered Games</h2>
+                  <div className="p-5 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] text-center space-y-1">
+                    <Gamepad2 className="h-8 w-8 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
+                    <p className="text-sm font-semibold text-[var(--text-bright)]">No game detected</p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Game detection is available in the Kord Desktop app.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'activity' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Activity Privacy</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Share my activity"
+                      description="Shows your online status and active huddles to friends."
+                      checked={draftPrefs.shareActivity}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, shareActivity: v }))}
+                    />
+                    <ToggleRow
+                      label="Share when I update my custom status"
+                      checked={draftPrefs.shareStatusActivity}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, shareStatusActivity: v }))}
+                    />
+                    <ToggleRow
+                      label="Allow friends to join my voice huddles"
+                      checked={draftPrefs.allowActivityJoining}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, allowActivityJoining: v }))}
                     />
                   </div>
                 </div>
@@ -1254,13 +1434,19 @@ export default function SettingsOverlay({
 
               {activeTab === 'advanced' && (
                 <div className="space-y-4">
-                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Advanced</h2>
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Developer</h2>
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
                     <ToggleRow
                       label="Developer Mode"
                       description="Enables Copy User ID / Channel ID / Message ID in context menus and profile viewers."
                       checked={draftPrefs.developerMode}
                       onChange={(v) => setDraftPrefs((p) => ({ ...p, developerMode: v }))}
+                    />
+                    <ToggleRow
+                      label="Application Test Mode"
+                      description="Enables local development and diagnostics overlays for Kord."
+                      checked={draftPrefs.applicationTestMode}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, applicationTestMode: v }))}
                     />
                   </div>
                 </div>
