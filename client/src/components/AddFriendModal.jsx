@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, Search, UserPlus, UserMinus, Check, XCircle, Clock, Users, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
@@ -175,7 +175,7 @@ export default function AddFriendModal({
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="friend-modal-tab"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                     className="absolute inset-0 bg-[var(--accent)] rounded-lg"
@@ -218,7 +218,7 @@ export default function AddFriendModal({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by username or email..."
                 autoFocus
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25 transition-colors"
               />
             </div>
 
@@ -261,7 +261,7 @@ export default function AddFriendModal({
                         <button
                           type="button"
                           onClick={() => onRemoveFriend?.(person)}
-                          className="px-3 py-1.5 rounded-[3px] bg-[#DA373C]/15 hover:bg-[#DA373C] text-[#F23F43] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                          className="px-3 py-1.5 rounded-[3px] bg-[var(--danger-hover)]/15 hover:bg-[var(--danger-hover)] text-[var(--danger)] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
                         >
                           <UserMinus className="h-3.5 w-3.5" />
                           <span>Remove</span>
@@ -286,7 +286,7 @@ export default function AddFriendModal({
                       )}
 
                       {relation === 'none' && (
-                        <motion.button
+                        <m.button
                           type="button"
                           whileTap={{ scale: 0.95 }}
                           disabled={isBusy}
@@ -295,7 +295,7 @@ export default function AddFriendModal({
                         >
                           <UserPlus className="h-3.5 w-3.5" />
                           <span>{isBusy ? 'Sending...' : 'Add Friend'}</span>
-                        </motion.button>
+                        </m.button>
                       )}
                     </li>
                   )
@@ -336,7 +336,7 @@ export default function AddFriendModal({
                   <button
                     type="button"
                     onClick={() => onRemoveFriend?.(friend)}
-                    className="px-3 py-1.5 rounded-[3px] bg-[#DA373C]/15 hover:bg-[#DA373C] text-[#F23F43] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-[3px] bg-[var(--danger-hover)]/15 hover:bg-[var(--danger-hover)] text-[var(--danger)] hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
                   >
                     <UserMinus className="h-3.5 w-3.5" />
                     <span>Remove</span>
@@ -372,7 +372,7 @@ export default function AddFriendModal({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <motion.button
+                    <m.button
                       type="button"
                       whileTap={{ scale: 0.94 }}
                       disabled={isBusy}
@@ -381,8 +381,8 @@ export default function AddFriendModal({
                     >
                       <Check className="h-3.5 w-3.5" />
                       <span>Accept</span>
-                    </motion.button>
-                    <motion.button
+                    </m.button>
+                    <m.button
                       type="button"
                       whileTap={{ scale: 0.94 }}
                       disabled={isBusy}
@@ -391,7 +391,7 @@ export default function AddFriendModal({
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       <span>Reject</span>
-                    </motion.button>
+                    </m.button>
                   </div>
                 </li>
               )

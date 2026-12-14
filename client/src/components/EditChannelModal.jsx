@@ -97,7 +97,7 @@ export default function EditChannelModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)]"
             />
           </div>
 
@@ -130,13 +130,13 @@ export default function EditChannelModal({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="w-full px-3 py-2 rounded-[3px] border border-[#F23F43]/40 text-[#F23F43] hover:bg-[#DA373C] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full px-3 py-2 rounded-[3px] border border-[var(--danger)]/40 text-[var(--danger)] hover:bg-[var(--danger-hover)] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete Channel</span>
               </button>
             ) : (
-              <div className="p-3 rounded-[4px] bg-[var(--bg-base)] border border-[#F23F43]/40 space-y-2.5">
+              <div className="p-3 rounded-[4px] bg-[var(--bg-base)] border border-[var(--danger)]/40 space-y-2.5">
                 <p className="text-xs text-[var(--text-normal)]">
                   Permanently delete <strong className="text-white">#{channel?.name}</strong> and all its messages?
                 </p>
@@ -152,7 +152,7 @@ export default function EditChannelModal({
                     type="button"
                     disabled={deleting}
                     onClick={handleDelete}
-                    className="px-3 py-1.5 rounded-[3px] bg-[#DA373C] hover:bg-[#A12828] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-[3px] bg-[var(--danger-hover)] hover:bg-[#A12828] text-white text-xs font-medium inline-flex items-center gap-1.5"
                   >
                     {deleting && <Loader2 className="h-3 w-3 animate-spin" />}
                     <span>Confirm Delete</span>

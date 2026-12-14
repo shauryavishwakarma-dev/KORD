@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { X, Trash2, Eye, ChevronUp, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
@@ -126,13 +126,16 @@ export default function StoryViewerModal({
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Story by ${isOwn ? 'you' : storyGroup.profile?.username || 'user'}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
       >
-        <motion.div
+        <m.div
           initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
@@ -307,8 +310,8 @@ export default function StoryViewerModal({
             )}
           </div>
         )}
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </AnimatePresence>
   )
 }

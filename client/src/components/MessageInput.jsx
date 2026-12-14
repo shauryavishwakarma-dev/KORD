@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import {
   Send,
   Plus,
@@ -516,7 +516,7 @@ export default function MessageInput({
         {/* Replying Bar */}
         <AnimatePresence initial={false}>
           {replyingTo && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -540,7 +540,7 @@ export default function MessageInput({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -549,7 +549,7 @@ export default function MessageInput({
         {/* Attachment Preview Bar */}
         <AnimatePresence initial={false}>
           {attachedFile && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -583,12 +583,12 @@ export default function MessageInput({
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
         {recording ? (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             className="px-5 py-3.5 flex items-center justify-between gap-3"
@@ -624,7 +624,7 @@ export default function MessageInput({
                 <span>Send</span>
               </button>
             </div>
-          </motion.div>
+          </m.div>
         ) : (
           <form
             onSubmit={(e) => {
@@ -678,7 +678,7 @@ export default function MessageInput({
                   ? `Slowmode active — wait ${cooldownLeft}s...`
                   : placeholder
               }
-              className="flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-normal)] placeholder-[var(--text-muted)] focus:outline-none resize-none max-h-32 overflow-y-auto leading-relaxed"
+              className="flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-normal)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] resize-none max-h-32 overflow-y-auto leading-relaxed"
             />
 
             {cooldownLeft > 0 && (

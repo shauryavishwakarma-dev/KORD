@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { BarChart3, Check } from 'lucide-react'
 
 export default function PollCard({
@@ -43,7 +43,7 @@ export default function PollCard({
                   : 'border-white/[0.08] bg-[var(--bg-base)] hover:border-white/20'
               }`}
             >
-              <motion.div
+              <m.div
                 initial={false}
                 animate={{ width: `${pct}%` }}
                 transition={{ type: 'spring', stiffness: 300, damping: 28 }}

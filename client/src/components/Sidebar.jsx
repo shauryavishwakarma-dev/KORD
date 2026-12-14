@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import {
   UserPlus,
   Search,
@@ -51,9 +51,9 @@ function hasDraft(key) {
 }
 
 const PRESENCE_OPTIONS = [
-  { id: 'online', label: 'Online', dot: 'bg-[#23A55A]' },
-  { id: 'idle', label: 'Idle', dot: 'bg-[#F0B232]' },
-  { id: 'dnd', label: 'Do Not Disturb', dot: 'bg-[#F23F43]' },
+  { id: 'online', label: 'Online', dot: 'bg-[var(--success)]' },
+  { id: 'idle', label: 'Idle', dot: 'bg-[var(--warning)]' },
+  { id: 'dnd', label: 'Do Not Disturb', dot: 'bg-[var(--danger)]' },
   { id: 'invisible', label: 'Invisible', dot: 'bg-[var(--text-muted)]' },
 ]
 
@@ -244,7 +244,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenDeleteServer?.(activeCommunity)
                     }}
-                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#F23F43] hover:bg-[#DA373C] hover:text-white flex items-center justify-between transition-colors"
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--danger-hover)] hover:text-white flex items-center justify-between transition-colors"
                   >
                     <span>Delete Server</span>
                     <Trash2 className="h-4 w-4" />
@@ -256,7 +256,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onLeaveServer?.(activeCommunity)
                     }}
-                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[#F23F43] hover:bg-[#DA373C] hover:text-white flex items-center justify-between transition-colors"
+                    className="w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--danger-hover)] hover:text-white flex items-center justify-between transition-colors"
                   >
                     <span>Leave Server</span>
                     <LogOut className="h-4 w-4" />
@@ -314,7 +314,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onOpenDeleteServer?.(activeCommunity)
                     }}
-                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#F23F43] active:bg-[#DA373C]/20 flex items-center justify-between"
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--danger)] active:bg-[var(--danger-hover)]/20 flex items-center justify-between"
                   >
                     <span>Delete Server</span>
                     <Trash2 className="h-4 w-4" />
@@ -326,7 +326,7 @@ export default function Sidebar({
                       setServerMenuOpen(false)
                       onLeaveServer?.(activeCommunity)
                     }}
-                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#F23F43] active:bg-[#DA373C]/20 flex items-center justify-between"
+                    className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--danger)] active:bg-[var(--danger-hover)]/20 flex items-center justify-between"
                   >
                     <span>Leave Server</span>
                     <LogOut className="h-4 w-4" />
@@ -489,7 +489,7 @@ export default function Sidebar({
                               )}
                               <span
                                 className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
-                                  isOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
+                                  isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
                                 }`}
                               />
                             </div>
@@ -674,7 +674,7 @@ export default function Sidebar({
                               </button>
                             )}
                             {cUnread > 0 && (
-                              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#F23F43] text-white text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0">
+                              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0">
                                 {cUnread}
                               </span>
                             )}
@@ -734,7 +734,7 @@ export default function Sidebar({
                             >
                               <Volume2
                                 className={`h-4 w-4 shrink-0 ${
-                                  inThisVoice ? 'text-[#23A55A]' : 'text-[var(--text-muted)]'
+                                  inThisVoice ? 'text-[var(--success)]' : 'text-[var(--text-muted)]'
                                 }`}
                               />
                               <span className="text-[14px] font-medium truncate">{vc.name}</span>
@@ -810,7 +810,7 @@ export default function Sidebar({
       <div className="hidden md:flex relative px-2.5 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-dock)] items-center justify-between gap-1.5">
         <AnimatePresence>
           {presenceMenuOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -839,7 +839,7 @@ export default function Sidebar({
                   </span>
                 </button>
               ))}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 

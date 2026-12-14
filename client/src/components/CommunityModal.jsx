@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, Plus, KeyRound, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
@@ -42,7 +42,7 @@ export default function CommunityModal({
           description: description.trim() || null,
           owner_id: currentUserId,
         })
-        .select('*')
+        .select('id, name, description, icon, owner_id, invite_code, created_at')
         .single()
 
       if (commErr) throw commErr
@@ -64,7 +64,7 @@ export default function CommunityModal({
           is_private: false,
           created_by: currentUserId,
         })
-        .select('*')
+        .select('id, type, community_id, name, description, is_private, created_by, created_at, channel_type, category, slowmode_seconds, disappearing_seconds')
         .single()
 
       if (chanErr) throw chanErr
@@ -95,7 +95,7 @@ export default function CommunityModal({
     try {
       const { data: comm, error: findErr } = await supabase
         .from('communities')
-        .select('*')
+        .select('id, name, description, icon, owner_id, invite_code, created_at')
         .eq('invite_code', code)
         .maybeSingle()
 
@@ -163,7 +163,7 @@ export default function CommunityModal({
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="comm-modal-tab"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                     className="absolute inset-0 bg-[var(--accent)] rounded-lg"
@@ -198,7 +198,7 @@ export default function CommunityModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Acme Engineering"
-                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
               />
             </div>
             <div>
@@ -210,10 +210,10 @@ export default function CommunityModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Team workspace & channels"
-                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
               />
             </div>
-            <motion.button
+            <m.button
               type="submit"
               whileTap={{ scale: 0.98 }}
               disabled={submitting || !name.trim()}
@@ -221,7 +221,7 @@ export default function CommunityModal({
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Create Community</span>
-            </motion.button>
+            </m.button>
           </form>
         ) : (
           <form onSubmit={handleJoin} className="space-y-4">
@@ -235,10 +235,10 @@ export default function CommunityModal({
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
                 placeholder="e.g. a1b2c3d4"
-                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25 font-mono"
+                className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25 font-mono"
               />
             </div>
-            <motion.button
+            <m.button
               type="submit"
               whileTap={{ scale: 0.98 }}
               disabled={submitting || !inviteCode.trim()}
@@ -246,7 +246,7 @@ export default function CommunityModal({
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Join Community</span>
-            </motion.button>
+            </m.button>
           </form>
         )}
       </div>

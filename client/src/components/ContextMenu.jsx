@@ -60,7 +60,7 @@ export default function ContextMenu({ isOpen, x = 0, y = 0, items = [], onClose 
             }}
             className={`w-full px-2 py-1.5 rounded-[3px] text-[13px] font-medium flex items-center justify-between gap-2 transition-colors ${
               item.danger
-                ? 'text-[#F23F43] hover:bg-[#DA373C] hover:text-white'
+                ? 'text-[var(--danger)] hover:bg-[var(--danger-hover)] hover:text-white'
                 : item.accent
                   ? 'text-[#949CF7] hover:bg-[var(--accent)] hover:text-white'
                   : 'text-[var(--text-normal)] hover:bg-[var(--accent)] hover:text-white'

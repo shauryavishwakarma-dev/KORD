@@ -24,6 +24,10 @@
   --text-secondary: #98a0b8;
   --text-muted: #7d859c;
   --text-link: #38bdf8;
+  --danger: #f23f43;
+  --danger-hover: #da373c;
+  --success: #23a55a;
+  --warning: #f0b232;
 }
 
 [data-theme='obsidian'] {

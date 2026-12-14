@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Download, Phone, Plus } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 
@@ -24,7 +24,7 @@ export default function NavRail({
         {/* Home / DMs */}
         <div className="relative w-full flex justify-center group">
           {activeView === 'home' && (
-            <motion.span
+            <m.span
               layoutId="nav-rail-pill"
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"
@@ -48,7 +48,7 @@ export default function NavRail({
               draggable={false}
             />
             {homeBadgeCount > 0 && (
-              <span className="absolute -bottom-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F23F43] text-white border-[3px] border-[var(--bg-base)] text-[10px] font-bold tabular-nums flex items-center justify-center">
+              <span className="absolute -bottom-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--danger)] text-white border-[3px] border-[var(--bg-base)] text-[10px] font-bold tabular-nums flex items-center justify-center">
                 {homeBadgeCount}
               </span>
             )}
@@ -70,7 +70,7 @@ export default function NavRail({
           return (
             <div key={comm.id} className="relative w-full flex justify-center shrink-0 group">
               {isActive && (
-                <motion.span
+                <m.span
                   layoutId="nav-rail-pill"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"
@@ -114,7 +114,7 @@ export default function NavRail({
           onClick={onOpenCommunityModal}
           title="Add a Server"
           aria-label="Add a Server"
-          className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[#23A55A] hover:text-white hover:bg-[#23A55A] flex items-center justify-center transition-all duration-150 shrink-0"
+          className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:text-white hover:bg-[var(--success)] flex items-center justify-center transition-all duration-150 shrink-0"
         >
           <Plus className="h-5 w-5" />
         </button>
@@ -128,14 +128,14 @@ export default function NavRail({
             onClick={onOpenDownloadModal}
             title="Download Kord Apps"
             aria-label="Download Kord Apps"
-            className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[#23A55A] hover:bg-[#23A55A] hover:text-white flex items-center justify-center transition-all duration-150"
+            className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:bg-[var(--success)] hover:text-white flex items-center justify-center transition-all duration-150"
           >
             <Download className="h-4.5 w-4.5" />
           </button>
         )}
         <div className="relative w-full flex justify-center">
           {activeView === 'calls' && (
-            <motion.span
+            <m.span
               layoutId="nav-rail-pill"
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"

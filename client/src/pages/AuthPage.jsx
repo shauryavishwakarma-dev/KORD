@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useMemo, useState } from 'react'
+import { m, AnimatePresence } from 'framer-motion'
 import {
   Loader2,
   ArrowRight,
@@ -43,6 +43,12 @@ export default function AuthPage() {
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [oauthBusy, setOauthBusy] = useState('')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
 
   const handleForgotPassword = async () => {
     setError('')
@@ -135,7 +141,7 @@ export default function AuthPage() {
         {/* Product Overview / Landing Preview */}
         <div className="space-y-5 text-center lg:text-left order-2 lg:order-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-muted)]">
-            <span className="h-2 w-2 rounded-full bg-[#23A55A]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
             <span>Real-time Chat · Voice · Video · Servers</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
@@ -145,26 +151,89 @@ export default function AuthPage() {
             Kord combines instant direct messaging, community channels, threaded discussions, polls, and WebRTC voice/video huddles across web and native desktop apps.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 max-w-md mx-auto lg:mx-0 text-left">
-            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
-              <Hash className="h-4 w-4 text-[var(--accent)]" />
-              <p className="text-xs font-semibold text-[var(--text-primary)]">Servers &amp; Threads</p>
-              <p className="text-[11px] text-[var(--text-muted)]">Channels, roles, pins, &amp; polls</p>
+          <div className="flex flex-wrap justify-center lg:justify-start gap-2 max-w-lg mx-auto lg:mx-0">
+            {[
+              { icon: Hash, label: 'Community Servers & Roles', color: 'text-[var(--accent)]' },
+              { icon: Lightbulb, label: 'Threaded Channels & Polls', color: 'text-[var(--warning)]' },
+              { icon: Phone, label: 'WebRTC Voice/Video Huddles', color: 'text-[var(--success)]' },
+              { icon: ShieldCheck, label: 'Stories & Bookmarks', color: 'text-[var(--text-link)]' },
+              { icon: Laptop, label: 'Desktop & Android Apps', color: 'text-[var(--text-normal)]' },
+            ].map((pill) => {
+              const PillIcon = pill.icon
+              return (
+                <span
+                  key={pill.label}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-normal)]"
+                >
+                  <PillIcon className={`h-3.5 w-3.5 ${pill.color}`} aria-hidden="true" />
+                  <span>{pill.label}</span>
+                </span>
+              )
+            })}
+          </div>
+
+          {/* Static/CSS-only Workspace Preview Mockup */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block max-w-lg mx-auto lg:mx-0 rounded-[10px] bg-[var(--bg-surface)] border border-white/[0.08] shadow-2xl overflow-hidden text-left"
+          >
+            <div className="flex items-center justify-between px-3 py-2 bg-[var(--bg-dock)] border-b border-white/[0.06]">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--danger)]/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--warning)]/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
+              </div>
+              <span className="text-[10px] font-mono text-[var(--text-muted)]">kord-chat.vercel.app</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)] text-[10px] font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+                Huddle Live
+              </span>
             </div>
-            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
-              <Phone className="h-4 w-4 text-[#23A55A]" />
-              <p className="text-xs font-semibold text-[var(--text-primary)]">Voice &amp; Video</p>
-              <p className="text-[11px] text-[var(--text-muted)]">1:1 calls &amp; channel huddles</p>
-            </div>
-            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
-              <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
-              <p className="text-xs font-semibold text-[var(--text-primary)]">Privacy First</p>
-              <p className="text-[11px] text-[var(--text-muted)]">Scoped RLS &amp; disappearing DMs</p>
-            </div>
-            <div className="p-3 rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] space-y-1">
-              <Laptop className="h-4 w-4 text-[var(--text-normal)]" />
-              <p className="text-xs font-semibold text-[var(--text-primary)]">Cross-Platform</p>
-              <p className="text-[11px] text-[var(--text-muted)]">Web, Windows, Linux &amp; PWA</p>
+            <div className="grid grid-cols-[44px_124px_1fr] h-44">
+              {/* Server Rail */}
+              <div className="bg-[var(--bg-base)] border-r border-white/[0.06] py-2.5 flex flex-col items-center gap-2">
+                <div className="h-7 w-7 rounded-[8px] bg-[var(--accent)] text-white text-[11px] font-bold flex items-center justify-center">K</div>
+                <div className="h-7 w-7 rounded-full bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] font-semibold flex items-center justify-center">DX</div>
+                <div className="h-7 w-7 rounded-full bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] font-semibold flex items-center justify-center">AI</div>
+              </div>
+              {/* Channel Sidebar */}
+              <div className="bg-[var(--bg-dock)] border-r border-white/[0.06] p-2 space-y-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">Engineering</p>
+                <div className="px-2 py-1 rounded bg-[var(--bg-row-active)] text-[var(--text-bright)] text-[11px] font-medium flex items-center gap-1">
+                  <Hash className="h-3 w-3 text-[var(--accent)]" />
+                  <span>releases</span>
+                </div>
+                <div className="px-2 py-1 rounded text-[var(--text-muted)] text-[11px] flex items-center gap-1">
+                  <Hash className="h-3 w-3" />
+                  <span>design-qa</span>
+                </div>
+                <div className="mt-2 px-2 py-1 rounded bg-[var(--success)]/10 border border-[var(--success)]/25 text-[var(--success)] text-[10px] font-medium flex items-center justify-between">
+                  <span>Voice Lounge</span>
+                  <span>3</span>
+                </div>
+              </div>
+              {/* Sample Messages */}
+              <div className="bg-[var(--bg-canvas)] p-2.5 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <span className="h-5 w-5 rounded-full bg-[var(--accent)]/25 text-[var(--accent)] text-[9px] font-bold flex items-center justify-center shrink-0">AR</span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">aria <span className="text-[9px] font-normal text-[var(--text-muted)]">10:42 AM</span></p>
+                      <p className="text-[11px] text-[var(--text-normal)] truncate">v2.4 shipped — WebRTC TURN is live.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="h-5 w-5 rounded-full bg-[var(--success)]/20 text-[var(--success)] text-[9px] font-bold flex items-center justify-center shrink-0">MK</span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">mika <span className="text-[9px] font-normal text-[var(--text-muted)]">10:43 AM</span></p>
+                      <p className="text-[11px] text-[var(--text-normal)] truncate">Joining the huddle now!</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="px-2.5 py-1.5 rounded-[4px] bg-[var(--surface-input)] border border-white/[0.06] text-[10px] text-[var(--text-muted)]">
+                  Message #releases
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -173,7 +242,7 @@ export default function AuthPage() {
         <div className="flex flex-col items-center order-1 lg:order-2">
           <InteractiveLamp isOn={isLampOn} onToggle={() => setIsLampOn((on) => !on)} />
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
@@ -207,17 +276,12 @@ export default function AuthPage() {
               key={tab.id}
               type="button"
               onClick={() => switchMode(tab.id)}
-              className={`relative py-2 text-xs font-medium rounded-lg transition-colors ${
-                mode === tab.id ? 'text-white' : 'text-[var(--text-normal)] hover:text-white'
+              className={`relative py-2 text-xs font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
+                mode === tab.id
+                  ? 'bg-[var(--accent)] text-white shadow-sm'
+                  : 'text-[var(--text-normal)] hover:text-white'
               }`}
             >
-              {mode === tab.id && (
-                <motion.span
-                  layoutId="auth-tab-pill"
-                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                  className="absolute inset-0 bg-[var(--accent)] rounded-lg shadow-sm"
-                />
-              )}
               <span className="relative z-10">{tab.label}</span>
             </button>
           ))}
@@ -225,7 +289,7 @@ export default function AuthPage() {
 
         <AnimatePresence mode="wait">
           {error && (
-            <motion.div
+            <m.div
               key={`err-${errorKey}`}
               initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
@@ -234,10 +298,10 @@ export default function AuthPage() {
               className="mb-4 px-3.5 py-2.5 rounded-xl bg-red-950/40 border border-red-900/60 text-red-300 text-xs leading-relaxed"
             >
               {error}
-            </motion.div>
+            </m.div>
           )}
           {notice && (
-            <motion.div
+            <m.div
               key="notice"
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
@@ -245,14 +309,14 @@ export default function AuthPage() {
               className="mb-4 px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-zinc-200 text-xs leading-relaxed"
             >
               {notice}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <AnimatePresence initial={false}>
             {mode === 'signup' && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
@@ -271,10 +335,10 @@ export default function AuthPage() {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="alex_dev"
                     autoComplete="username"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -291,7 +355,7 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
-                className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090c] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
+                className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090c] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/30 transition-colors"
               />
             </div>
           </div>
@@ -314,9 +378,9 @@ export default function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                className={`w-full pl-10 pr-10 py-2.5 rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none transition-all duration-300 ${
+                className={`w-full pl-10 pr-10 py-2.5 rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] transition-all duration-300 ${
                   isLampOn
-                    ? 'bg-[#232428] border border-white/35 shadow-[inset_0_0_24px_rgba(255,247,230,0.08)]'
+                    ? 'bg-[var(--bg-dock)] border border-white/35 shadow-[inset_0_0_24px_rgba(255,247,230,0.08)]'
                     : 'bg-[var(--bg-base)] border border-white/[0.08] focus:border-[var(--accent)]'
                 }`}
               />
@@ -356,7 +420,7 @@ export default function AuthPage() {
             )}
           </div>
 
-          <motion.button
+          <m.button
             type="submit"
             disabled={submitting}
             whileTap={{ scale: 0.98 }}
@@ -373,7 +437,7 @@ export default function AuthPage() {
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
-          </motion.button>
+          </m.button>
         </form>
 
         <div className="my-4 flex items-center gap-3">
@@ -422,7 +486,7 @@ export default function AuthPage() {
             <span>{oauthBusy === 'github' ? 'Redirecting...' : 'Continue with GitHub'}</span>
           </button>
         </div>
-      </motion.div>
+      </m.div>
         </div>
       </div>
     </div>

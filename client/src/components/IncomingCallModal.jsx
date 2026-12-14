@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { Phone, PhoneOff, Video } from 'lucide-react'
 import { useCall } from '../context/CallContext'
 
@@ -8,7 +8,10 @@ export default function IncomingCallModal() {
   return (
     <AnimatePresence>
       {incomingCall && (
-        <motion.div
+        <m.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Incoming ${incomingCall.callType === 'video' ? 'video' : 'voice'} call from ${incomingCall.caller?.username || 'caller'}`}
           initial={{ opacity: 0, y: -16, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.95 }}
@@ -42,26 +45,26 @@ export default function IncomingCallModal() {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={declineCall}
               className="pointer-events-auto py-2 px-3 rounded-xl bg-[#141418] border border-white/10 text-red-400 hover:bg-red-950/40 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
             >
-              <PhoneOff className="h-3.5 w-3.5" />
+              <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Decline</span>
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               type="button"
               whileTap={{ scale: 0.95 }}
               onClick={acceptCall}
               className="pointer-events-auto py-2 px-3 rounded-xl bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
             >
-              <Phone className="h-3.5 w-3.5" />
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Accept</span>
-            </motion.button>
+            </m.button>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

@@ -66,7 +66,7 @@ export default function ForwardModal({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people, groups, or channels..."
             autoFocus
-            className="w-full pl-8.5 pr-3 py-2 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
+            className="w-full pl-8.5 pr-3 py-2 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
           />
         </div>
 

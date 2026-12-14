@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import {
   MessageSquare,
   Hash,
@@ -32,7 +32,7 @@ import { formatDateDivider, formatRelativeTime } from '../lib/formatters'
 
 function TypingWaveBubble({ username }) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 4 }}
@@ -40,7 +40,7 @@ function TypingWaveBubble({ username }) {
     >
       <div className="flex items-center gap-1">
         {[0, 1, 2].map((i) => (
-          <motion.span
+          <m.span
             key={i}
             animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
             transition={{
@@ -56,7 +56,7 @@ function TypingWaveBubble({ username }) {
       <span>
         <strong className="text-zinc-200 font-medium">{username}</strong> is typing...
       </span>
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -219,7 +219,7 @@ export default function ChatWindow({
 
   if (!activeTarget) {
     return (
-      <main className="flex-1 h-full bg-[var(--bg-canvas)] obsidian-dot-grid obsidian-spotlight flex flex-col items-center justify-center p-8 text-center relative">
+      <main id="main-content" className="flex-1 h-full bg-[var(--bg-canvas)] obsidian-dot-grid obsidian-spotlight flex flex-col items-center justify-center p-8 text-center relative">
         {onToggleSidebar && (
           <button
             type="button"
@@ -230,7 +230,7 @@ export default function ChatWindow({
             <PanelLeft className="h-4 w-4" />
           </button>
         )}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
@@ -244,7 +244,7 @@ export default function ChatWindow({
             Select a friend, group, or community channel to start messaging in real time.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <motion.button
+            <m.button
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
@@ -255,7 +255,7 @@ export default function ChatWindow({
                 Ctrl+K
               </kbd>
               <span>Search</span>
-            </motion.button>
+            </m.button>
             <span className="px-3 py-1.5 rounded-xl bg-[#121216] border border-white/[0.07] text-xs text-zinc-400 flex items-center gap-1.5">
               <kbd className="px-1.5 py-0.5 rounded bg-[#08080a] border border-white/[0.08] text-[10px] font-mono">
                 Enter
@@ -269,7 +269,7 @@ export default function ChatWindow({
               <span>Paste Image</span>
             </span>
           </div>
-        </motion.div>
+        </m.div>
       </main>
     )
   }
@@ -280,6 +280,7 @@ export default function ChatWindow({
 
   return (
     <main
+      id="main-content"
       className="flex-1 h-full bg-[var(--bg-canvas)] flex flex-col min-w-0 relative"
       onTouchStart={(e) => {
         const t = e.touches?.[0]
@@ -318,7 +319,7 @@ export default function ChatWindow({
       {/* Drag-and-drop overlay */}
       <AnimatePresence>
         {dragging && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -327,7 +328,7 @@ export default function ChatWindow({
             <Upload className="h-8 w-8 text-white" />
             <p className="text-sm font-medium text-white">Drop file to attach</p>
             <p className="text-xs text-zinc-400">Images or documents up to 25 MB</p>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -370,7 +371,7 @@ export default function ChatWindow({
                 )}
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-canvas)] ${
-                    isFriendOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
+                    isFriendOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
                   }`}
                 />
               </div>
@@ -423,7 +424,7 @@ export default function ChatWindow({
         <div className="flex items-center gap-2 shrink-0">
           {isDM && (
             <>
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={() => startCall(friend, 'voice')}
@@ -432,8 +433,8 @@ export default function ChatWindow({
                 className="p-2 rounded-lg bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
               >
                 <Phone className="h-3.5 w-3.5" />
-              </motion.button>
-              <motion.button
+              </m.button>
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={() => startCall(friend, 'video')}
@@ -442,14 +443,14 @@ export default function ChatWindow({
                 className="p-2 rounded-lg bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
               >
                 <Video className="h-3.5 w-3.5" />
-              </motion.button>
+              </m.button>
               {onRemoveFriend && (
                 <button
                   type="button"
                   onClick={() => onRemoveFriend(friend)}
                   title="Remove Friend"
                   aria-label="Remove Friend"
-                  className="p-2 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[#F23F43] hover:border-[#F23F43]/40 transition-colors"
+                  className="p-2 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--danger)] hover:border-[var(--danger)]/40 transition-colors"
                 >
                   <UserMinus className="h-3.5 w-3.5" />
                 </button>
@@ -464,7 +465,7 @@ export default function ChatWindow({
                 const isActiveHuddle =
                   Boolean(activeHuddlesByConvId[conversation.id]) || inThisHuddle
                 return (
-                  <motion.button
+                  <m.button
                     type="button"
                     whileTap={{ scale: 0.95 }}
                     onClick={() =>
@@ -495,12 +496,12 @@ export default function ChatWindow({
                         ? 'Join Huddle'
                         : 'Huddle'}
                     </span>
-                  </motion.button>
+                  </m.button>
                 )
               })()}
 
               <div className="relative">
-                <motion.button
+                <m.button
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setPinsOpen((p) => !p)}
@@ -513,11 +514,11 @@ export default function ChatWindow({
                 >
                   <Pin className="h-3.5 w-3.5" />
                   <span>{pinnedMessages.length}</span>
-                </motion.button>
+                </m.button>
 
                 <AnimatePresence>
                   {pinsOpen && (
-                    <motion.div
+                    <m.div
                       initial={{ opacity: 0, scale: 0.95, y: -4 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95, y: -4 }}
@@ -557,14 +558,14 @@ export default function ChatWindow({
                           ))
                         )}
                       </div>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </div>
             </>
           )}
 
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={onOpenSearch}
@@ -573,14 +574,14 @@ export default function ChatWindow({
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden sm:inline text-[11px] font-mono">Ctrl+K</span>
-          </motion.button>
+          </m.button>
 
           {!isDM && conversation?.type === 'group' && onLeaveOrDeleteGroup && (
             <button
               type="button"
               onClick={() => onLeaveOrDeleteGroup(conversation)}
               title={conversation.created_by === currentUserId ? 'Delete Group' : 'Leave Group'}
-              className="px-2.5 py-1.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[#F23F43] hover:bg-[#DA373C] hover:text-white text-xs font-medium transition-colors"
+              className="px-2.5 py-1.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--danger)] hover:bg-[var(--danger-hover)] hover:text-white text-xs font-medium transition-colors"
             >
               {conversation.created_by === currentUserId ? 'Delete Group' : 'Leave Group'}
             </button>
@@ -766,7 +767,7 @@ export default function ChatWindow({
       {/* Floating "New messages ↓" pill */}
       <AnimatePresence>
         {showNewMessagesPill && (
-          <motion.button
+          <m.button
             type="button"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -776,7 +777,7 @@ export default function ChatWindow({
           >
             <span>New messages</span>
             <ArrowDown className="h-3.5 w-3.5" />
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
 
@@ -818,7 +819,7 @@ export default function ChatWindow({
       {/* Image Lightbox Modal */}
       <AnimatePresence>
         {lightboxMsg && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -852,7 +853,7 @@ export default function ChatWindow({
                 </button>
               </div>
             </div>
-            <motion.img
+            <m.img
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -862,7 +863,7 @@ export default function ChatWindow({
               onClick={(e) => e.stopPropagation()}
               className="max-h-[82vh] max-w-full rounded-xl object-contain border border-white/10 shadow-2xl"
             />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </main>

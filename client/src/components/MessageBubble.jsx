@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import {
   Check,
   CheckCheck,
@@ -239,7 +239,7 @@ function VoiceNoteEmbed({ src }) {
           setCurrentTime(0)
         }}
       />
-      <motion.button
+      <m.button
         type="button"
         whileTap={{ scale: 0.9 }}
         onClick={togglePlay}
@@ -247,7 +247,7 @@ function VoiceNoteEmbed({ src }) {
         className="h-8 w-8 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] flex items-center justify-center shrink-0 transition-colors"
       >
         {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
-      </motion.button>
+      </m.button>
 
       <div className="flex-1 min-w-0 space-y-1">
         <div className="h-1.5 w-full rounded-full overflow-hidden bg-zinc-800">
@@ -365,7 +365,7 @@ export default function MessageBubble({
     >
       <div className="flex items-center gap-0.5 px-1 py-0.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[#26272D] shadow-sm">
         {QUICK_REACTIONS.map((emoji) => (
-          <motion.button
+          <m.button
             key={emoji}
             type="button"
             whileTap={{ scale: 0.85 }}
@@ -374,10 +374,10 @@ export default function MessageBubble({
             title={`React with ${emoji}`}
           >
             {emoji}
-          </motion.button>
+          </m.button>
         ))}
 
-        <motion.button
+        <m.button
           ref={plusBtnRef}
           type="button"
           whileTap={{ scale: 0.85 }}
@@ -388,7 +388,7 @@ export default function MessageBubble({
           title="More emojis"
         >
           <Plus className="h-3.5 w-3.5" />
-        </motion.button>
+        </m.button>
 
         <EmojiPicker
           isOpen={reactionPickerOpen}
@@ -609,7 +609,7 @@ export default function MessageBubble({
                 }
               }}
               autoFocus
-              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-input)] border border-white/15 text-sm text-white focus:outline-none focus:border-white/30"
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-input)] border border-white/15 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/30"
             />
             <div className="flex items-center gap-2 text-[11px] text-zinc-400">
               <button
@@ -651,7 +651,7 @@ export default function MessageBubble({
           <button
             type="button"
             onClick={() => onOpenImage?.(message)}
-            className="mt-1.5 block rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-elevated)] focus:outline-none"
+            className="mt-1.5 block rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
           >
             <img
               src={message.attachment_url}
@@ -705,7 +705,7 @@ export default function MessageBubble({
         {(groupedReactions.length > 0 || (isChannel && !inThread && replyCount > 0)) && (
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             {groupedReactions.map((r) => (
-              <motion.button
+              <m.button
                 key={r.emoji}
                 type="button"
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -721,11 +721,11 @@ export default function MessageBubble({
               >
                 <span>{r.emoji}</span>
                 <span className="text-[11px] font-medium tabular-nums">{r.count}</span>
-              </motion.button>
+              </m.button>
             ))}
 
             {isChannel && !inThread && replyCount > 0 && onOpenThread && (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={() => onOpenThread(message)}
@@ -735,7 +735,7 @@ export default function MessageBubble({
                 <span>
                   {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
                 </span>
-              </motion.button>
+              </m.button>
             )}
           </div>
         )}
@@ -855,7 +855,7 @@ export default function MessageBubble({
                 setMobileSheetOpen(false)
                 onDeleteMessage(message)
               }}
-              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[#F23F43] active:bg-[#DA373C]/20 flex items-center gap-3"
+              className="w-full px-3 min-h-[44px] rounded-[4px] text-sm font-medium text-[var(--danger)] active:bg-[var(--danger-hover)]/20 flex items-center gap-3"
             >
               <Trash2 className="h-4 w-4" />
               <span>Delete Message</span>

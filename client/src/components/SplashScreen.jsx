@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 
 const KORD_TIPS = [
   'Press Ctrl+K anywhere to search messages, people, and channels.',
@@ -17,7 +17,7 @@ export default function SplashScreen({ isVisible }) {
   return (
     <AnimatePresence>
       {isVisible && (
-        <motion.div
+        <m.div
           key="kord-splash"
           initial={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.06 }}
@@ -26,14 +26,14 @@ export default function SplashScreen({ isVisible }) {
         >
           {/* Breathing Blurple Radial Glow */}
           <div className="relative flex items-center justify-center mb-8">
-            <motion.div
+            <m.div
               animate={{ scale: [0.92, 1.12, 0.92], opacity: [0.35, 0.6, 0.35] }}
               transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
               className="absolute w-44 h-44 rounded-full bg-[var(--accent)]/30 blur-3xl pointer-events-none"
             />
 
             {/* Bouncy Tilt-and-Float Kord Logo */}
-            <motion.div
+            <m.div
               animate={{
                 y: [0, -8, 0],
                 rotate: [0, -10, 10, -6, 0],
@@ -52,12 +52,12 @@ export default function SplashScreen({ isVisible }) {
                 className="h-full w-full object-cover"
                 draggable={false}
               />
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Sleek Animated Blurple-to-White Loading Bar */}
           <div className="w-40 h-1 rounded-full bg-white/[0.08] overflow-hidden mb-7">
-            <motion.div
+            <m.div
               animate={{ x: ['-100%', '160%'] }}
               transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
               className="w-1/2 h-full rounded-full bg-gradient-to-r from-[var(--accent)] via-white to-[var(--accent)]"
@@ -71,7 +71,7 @@ export default function SplashScreen({ isVisible }) {
             </p>
             <p className="text-xs text-zinc-400 leading-relaxed">{tip}</p>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

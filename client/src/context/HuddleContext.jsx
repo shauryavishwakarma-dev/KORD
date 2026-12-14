@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
-import { createManagedPeerConnection, stopMediaStream } from '../lib/webrtc'
+import { createManagedPeerConnection, getIceServers, stopMediaStream } from '../lib/webrtc'
 
 const HuddleContext = createContext(null)
 
@@ -29,6 +29,7 @@ export function HuddleProvider({ children }) {
   const screenStreamRef = useRef(null)
   const participantsRef = useRef([])
   const currentHuddleRef = useRef(null)
+  const iceServersRef = useRef(undefined)
 
   participantsRef.current = participants
   currentHuddleRef.current = currentHuddle
@@ -90,6 +91,7 @@ export function HuddleProvider({ children }) {
 
       const remote = new MediaStream()
       const managed = createManagedPeerConnection({
+        iceServers: iceServersRef.current,
         onIceCandidate: (candidate) => {
           channelRef.current?.send({
             type: 'broadcast',
@@ -164,6 +166,7 @@ export function HuddleProvider({ children }) {
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       localStreamRef.current = stream
+      iceServersRef.current = await getIceServers()
 
       await supabase.from('huddles').upsert(
         {

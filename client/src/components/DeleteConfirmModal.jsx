@@ -44,7 +44,7 @@ export default function DeleteConfirmModal({
       <form onSubmit={handleConfirm}>
         <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-[4px] bg-[#DA373C]/15 text-[#F23F43] flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-[4px] bg-[var(--danger-hover)]/15 text-[var(--danger)] flex items-center justify-center shrink-0">
               <AlertTriangle className="h-4 w-4" />
             </div>
             <h2 className="text-base font-semibold text-[var(--text-bright)]">{title}</h2>
@@ -72,7 +72,7 @@ export default function DeleteConfirmModal({
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 placeholder={requireTypedName}
-                className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+                className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)]"
               />
             </div>
           )}
@@ -89,7 +89,7 @@ export default function DeleteConfirmModal({
           <button
             type="submit"
             disabled={!canConfirm || submitting}
-            className="px-4 py-2 rounded-[3px] bg-[#DA373C] hover:bg-[#A12828] text-white text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2 rounded-[3px] bg-[var(--danger-hover)] hover:bg-[#A12828] text-white text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition-colors"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>{confirmLabel}</span>

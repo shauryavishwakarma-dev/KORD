@@ -59,14 +59,14 @@ export default function ChannelBookmarksBar({
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title"
             autoFocus
-            className="w-24 px-2 py-0.5 rounded bg-[var(--bg-base)] border border-white/15 text-[11px] text-white focus:outline-none"
+            className="w-24 px-2 py-0.5 rounded bg-[var(--bg-base)] border border-white/15 text-[11px] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
           />
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://..."
-            className="w-36 px-2 py-0.5 rounded bg-[var(--bg-base)] border border-white/15 text-[11px] text-white focus:outline-none"
+            className="w-36 px-2 py-0.5 rounded bg-[var(--bg-base)] border border-white/15 text-[11px] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
           />
           <button
             type="submit"

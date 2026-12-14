@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, Hash, Lock, Volume2, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
@@ -58,7 +58,7 @@ export default function CreateChannelModal({
           is_private: isPrivate,
           created_by: currentUserId,
         })
-        .select('*')
+        .select('id, type, community_id, name, description, is_private, created_by, created_at, channel_type, category, slowmode_seconds, disappearing_seconds')
         .single()
 
       if (chanErr) throw chanErr
@@ -146,7 +146,7 @@ export default function CreateChannelModal({
               onChange={(e) => setName(e.target.value)}
               placeholder={channelType === 'voice' ? 'Lounge' : 'announcements'}
               autoFocus
-              className="w-full pl-10 pr-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
             />
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function CreateChannelModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Channel topic or description"
-            className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+            className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
           />
         </div>
 
@@ -177,7 +177,7 @@ export default function CreateChannelModal({
           />
         </label>
 
-        <motion.button
+        <m.button
           type="submit"
           whileTap={{ scale: 0.98 }}
           disabled={submitting || !name.trim()}
@@ -185,7 +185,7 @@ export default function CreateChannelModal({
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Create {channelType === 'voice' ? 'Voice' : 'Text'} Channel</span>
-        </motion.button>
+        </m.button>
       </form>
     </MotionModal>
   )

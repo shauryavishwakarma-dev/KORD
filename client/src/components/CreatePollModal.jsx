@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, BarChart3, Plus, Trash2, Loader2 } from 'lucide-react'
 import MotionModal from './MotionModal'
 
@@ -77,7 +77,7 @@ export default function CreatePollModal({ isOpen, onClose, onCreatePoll }) {
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Where should we ship next?"
             autoFocus
-            className="w-full px-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+            className="w-full px-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
           />
         </div>
 
@@ -92,7 +92,7 @@ export default function CreatePollModal({ isOpen, onClose, onCreatePoll }) {
                   setOptions((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))
                 }
                 placeholder={`Option ${idx + 1}`}
-                className="flex-1 px-3 py-2 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+                className="flex-1 px-3 py-2 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
               />
               {options.length > 2 && (
                 <button
@@ -128,7 +128,7 @@ export default function CreatePollModal({ isOpen, onClose, onCreatePoll }) {
           />
         </label>
 
-        <motion.button
+        <m.button
           type="submit"
           whileTap={{ scale: 0.98 }}
           disabled={submitting}
@@ -136,7 +136,7 @@ export default function CreatePollModal({ isOpen, onClose, onCreatePoll }) {
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Post Poll</span>
-        </motion.button>
+        </m.button>
       </form>
     </MotionModal>
   )

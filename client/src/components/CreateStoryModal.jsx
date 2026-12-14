@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, Type, Image as ImageIcon, Upload, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
@@ -139,7 +139,7 @@ export default function CreateStoryModal({
                 }`}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="story-modal-tab"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                     className="absolute inset-0 bg-[var(--accent)] rounded-lg"
@@ -174,7 +174,7 @@ export default function CreateStoryModal({
                 placeholder="Share a thought..."
                 maxLength={280}
                 rows={4}
-                className="w-full bg-transparent text-center text-base font-medium text-white placeholder-zinc-400 resize-none focus:outline-none"
+                className="w-full bg-transparent text-center text-base font-medium text-white placeholder-zinc-400 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
               />
             </div>
 
@@ -246,12 +246,12 @@ export default function CreateStoryModal({
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Add a caption (optional)..."
               maxLength={180}
-              className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
+              className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
             />
           </>
         )}
 
-        <motion.button
+        <m.button
           type="submit"
           whileTap={{ scale: 0.98 }}
           disabled={submitting}
@@ -259,7 +259,7 @@ export default function CreateStoryModal({
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Share Story</span>
-        </motion.button>
+        </m.button>
       </form>
     </MotionModal>
   )

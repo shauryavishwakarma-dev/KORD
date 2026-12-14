@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Plus } from 'lucide-react'
 
 export default function StoriesBar({
@@ -38,7 +38,7 @@ export default function StoriesBar({
         {/* Your Story */}
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div className="relative">
-            <motion.button
+            <m.button
               type="button"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.94 }}
@@ -58,8 +58,8 @@ export default function StoriesBar({
               }`}
             >
               {profile?.username?.slice(0, 2) || 'ME'}
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               type="button"
               whileTap={{ scale: 0.88 }}
               onClick={(e) => {
@@ -71,14 +71,14 @@ export default function StoriesBar({
               className="absolute -bottom-0.5 -right-0.5 h-4.5 w-4.5 rounded-full bg-white text-black border-2 border-[#0c0c0f] flex items-center justify-center hover:bg-zinc-200"
             >
               <Plus className="h-2.5 w-2.5 stroke-[3]" />
-            </motion.button>
+            </m.button>
           </div>
           <span className="text-[10px] text-zinc-400 truncate max-w-[48px]">You</span>
         </div>
 
         {/* Friends' Stories */}
         {friendStoryGroups.map((group) => (
-          <motion.button
+          <m.button
             key={group.userId}
             type="button"
             whileHover={{ scale: 1.05 }}
@@ -103,7 +103,7 @@ export default function StoriesBar({
             >
               {group.profile?.username}
             </span>
-          </motion.button>
+          </m.button>
         ))}
       </div>
     </div>

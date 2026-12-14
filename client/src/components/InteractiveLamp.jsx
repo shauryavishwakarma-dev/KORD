@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useMotionValue,
   useTransform,
 } from 'framer-motion'
@@ -217,7 +217,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           {/* Conical Light Beam aligned EXACTLY to lampshade rim (84,78) -> (196,78) */}
           <AnimatePresence>
             {isOn && (
-              <motion.polygon
+              <m.polygon
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -240,7 +240,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           />
 
           {/* Pendant Lampshade + Bulb */}
-          <motion.g
+          <m.g
             style={{
               rotate: shadeRotate,
               y: shadeY,
@@ -286,10 +286,10 @@ export default function InteractiveLamp({ isOn, onToggle }) {
               fill={isOn ? '#fff7e6' : '#0c0c0f'}
               fillOpacity={isOn ? 0.4 : 0.95}
             />
-          </motion.g>
+          </m.g>
 
           {/* Dynamic Quadratic Bézier Pull-Cord on Right Edge */}
-          <motion.path
+          <m.path
             d={cordPath}
             fill="none"
             stroke="rgba(255,255,255,0.42)"
@@ -299,7 +299,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
         </svg>
 
         {/* Draggable / Clickable Metallic Pull-Bead (Pointer Events + Capture) */}
-        <motion.button
+        <m.button
           type="button"
           style={{
             x: pullX,
@@ -322,7 +322,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           whileHover={isDragging ? undefined : { scale: 1.15 }}
           aria-label={isOn ? 'Pull string to hide password' : 'Pull string to show password'}
           title={isOn ? 'Pull or click to turn lamp off' : 'Pull or click to reveal password'}
-          className={`absolute h-6 w-6 rounded-full flex items-center justify-center focus:outline-none z-20 select-none touch-none ${
+          className={`absolute h-6 w-6 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] z-20 select-none touch-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -333,12 +333,12 @@ export default function InteractiveLamp({ isOn, onToggle }) {
                 : 'bg-gradient-to-b from-zinc-300 to-zinc-600 border-white/30 shadow-md'
             }`}
           />
-        </motion.button>
+        </m.button>
 
         {/* Minimal "Pull string" hint cleanly beside the bead */}
         <AnimatePresence>
           {!isOn && !hasInteracted && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: -4 }}
               animate={{ opacity: 0.85, x: 0 }}
               exit={{ opacity: 0, x: 4 }}
@@ -346,14 +346,14 @@ export default function InteractiveLamp({ isOn, onToggle }) {
               style={{ left: '208px', top: '122px' }}
               className="absolute flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--text-muted)] pointer-events-none select-none"
             >
-              <motion.span
+              <m.span
                 animate={{ y: [0, 3, 0] }}
                 transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
               >
                 ↓
-              </motion.span>
+              </m.span>
               <span>Pull string</span>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

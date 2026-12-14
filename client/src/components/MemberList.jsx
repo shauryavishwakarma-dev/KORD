@@ -60,7 +60,7 @@ export default function MemberList({
                     )}
                     <span
                       className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
-                        m.isOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
+                        m.isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
                       }`}
                     />
                   </div>

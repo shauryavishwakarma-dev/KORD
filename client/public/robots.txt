@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://kord-chat.vercel.app/sitemap.xml

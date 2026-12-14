@@ -11,6 +11,7 @@ import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import {
   createManagedPeerConnection,
+  getIceServers,
   getSafeMediaStream,
   stopMediaStream,
 } from '../lib/webrtc'
@@ -150,8 +151,11 @@ export function CallProvider({ children }) {
       })
       roomChannelRef.current = roomChannel
 
+      const iceServers = await getIceServers()
+
       const { pc, setRemoteDescriptionAndFlush, addIceCandidateSafe } =
         createManagedPeerConnection({
+          iceServers,
           onIceCandidate: (candidate) => {
             roomChannel.send({
               type: 'broadcast',

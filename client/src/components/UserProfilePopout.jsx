@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { X, Crown, Send } from 'lucide-react'
 
 export default function UserProfilePopout({
@@ -35,14 +35,17 @@ export default function UserProfilePopout({
 
   return createPortal(
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[95] bg-black/60 flex items-end md:items-center justify-center p-0 md:p-4"
         onClick={onClose}
       >
-        <motion.div
+        <m.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${member.username}'s profile`}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
@@ -81,7 +84,7 @@ export default function UserProfilePopout({
               </div>
               <span
                 className={`absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full ring-3 ring-[var(--bg-elevated)] ${
-                  isOnline ? 'bg-[#23A55A]' : 'bg-[var(--text-muted)]'
+                  isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
                 }`}
               />
             </div>
@@ -129,7 +132,7 @@ export default function UserProfilePopout({
                       value={quickText}
                       onChange={(e) => setQuickText(e.target.value)}
                       placeholder={`Message @${member.username}`}
-                      className="flex-1 bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none"
+                      className="flex-1 bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
                     />
                     <button
                       type="submit"
@@ -144,8 +147,8 @@ export default function UserProfilePopout({
               )}
             </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </AnimatePresence>,
     document.body
   )

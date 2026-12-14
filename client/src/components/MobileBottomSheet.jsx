@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 
 /**
  * Reusable Discord Mobile bottom sheet (var(--bg-surface), rounded-t-[16px], drag handle pill).
@@ -18,7 +18,7 @@ export default function MobileBottomSheet({ isOpen, onClose, title, children }) 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -26,7 +26,7 @@ export default function MobileBottomSheet({ isOpen, onClose, title, children }) 
           className="fixed inset-0 z-[140] bg-black/60 flex items-end justify-center md:hidden"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -46,8 +46,8 @@ export default function MobileBottomSheet({ isOpen, onClose, title, children }) 
             )}
 
             <div className="overflow-y-auto flex-1">{children}</div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>,
     document.body

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { MonitorUp, PhoneOff, Signal } from 'lucide-react'
 import { useHuddle } from '../context/HuddleContext'
 
@@ -34,7 +34,7 @@ export default function HuddleBar() {
   const { conversation } = currentHuddle
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="px-3 py-2.5 border-t border-[var(--border-hairline)] bg-[#141519]/90 space-y-2"
@@ -55,7 +55,7 @@ export default function HuddleBar() {
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={toggleHuddleScreenShare}
@@ -67,9 +67,9 @@ export default function HuddleBar() {
             }`}
           >
             <MonitorUp className="h-3.5 w-3.5" />
-          </motion.button>
+          </m.button>
 
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={leaveHuddle}
@@ -77,9 +77,9 @@ export default function HuddleBar() {
             className="p-1.5 rounded-lg bg-red-600/90 hover:bg-red-500 text-white transition-colors"
           >
             <PhoneOff className="h-3.5 w-3.5" />
-          </motion.button>
+          </m.button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   )
 }

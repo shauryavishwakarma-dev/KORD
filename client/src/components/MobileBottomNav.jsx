@@ -29,7 +29,7 @@ export default function MobileBottomNav({
             <div className="relative">
               <Icon className="h-5 w-5" />
               {tab.badge > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F23F43] text-white text-[10px] font-bold tabular-nums flex items-center justify-center border-2 border-[var(--bg-base)]">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[10px] font-bold tabular-nums flex items-center justify-center border-2 border-[var(--bg-base)]">
                   {tab.badge > 99 ? '99+' : tab.badge}
                 </span>
               )}

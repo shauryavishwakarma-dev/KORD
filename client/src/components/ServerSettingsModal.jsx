@@ -15,7 +15,7 @@ import { supabase } from '../lib/supabase'
 import { useToast } from '../context/ToastContext'
 import DeleteConfirmModal from './DeleteConfirmModal'
 
-const ROLE_COLORS = ['var(--text-muted)', 'var(--text-bright)', '#23A55A', 'var(--accent)', '#F0B232', '#F23F43']
+const ROLE_COLORS = ['var(--text-muted)', 'var(--text-bright)', 'var(--success)', 'var(--accent)', 'var(--warning)', 'var(--danger)']
 const SLOWMODE_OPTIONS = [
   { label: 'Off', value: 0 },
   { label: '5s', value: 5 },
@@ -231,7 +231,7 @@ export default function ServerSettingsModal({
             <button
               type="button"
               onClick={() => setDeleteModalOpen(true)}
-              className="px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 bg-[#DA373C]/15 text-[#F23F43]"
+              className="px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 bg-[var(--danger-hover)]/15 text-[var(--danger)]"
             >
               Delete Server
             </button>
@@ -312,7 +312,7 @@ export default function ServerSettingsModal({
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(true)}
-                className="w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium text-[#F23F43] hover:bg-[#DA373C]/15 flex items-center justify-between transition-colors"
+                className="w-full px-2.5 py-1.5 rounded-[4px] text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-hover)]/15 flex items-center justify-between transition-colors"
               >
                 <span>Delete Server</span>
                 <Trash2 className="h-4 w-4 shrink-0" />
@@ -353,7 +353,7 @@ export default function ServerSettingsModal({
                     onChange={(e) => setServerName(e.target.value)}
                     disabled={!isOwner}
                     required
-                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -366,7 +366,7 @@ export default function ServerSettingsModal({
                     onChange={(e) => setServerIcon(e.target.value)}
                     disabled={!isOwner}
                     placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -397,7 +397,7 @@ export default function ServerSettingsModal({
                     value={roleName}
                     onChange={(e) => setRoleName(e.target.value)}
                     placeholder="Moderator"
-                    className="flex-1 px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus:border-[var(--accent)]"
+                    className="flex-1 px-3 py-2 rounded-[3px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)]"
                   />
                   <button
                     type="submit"
@@ -465,7 +465,7 @@ export default function ServerSettingsModal({
                       <select
                         value={m.custom_role_id || ''}
                         onChange={(e) => handleAssignRole(m.id, e.target.value)}
-                        className="bg-[var(--bg-base)] border border-white/[0.08] rounded-[3px] px-2 py-1 text-xs text-[var(--text-normal)] focus:outline-none"
+                        className="bg-[var(--bg-base)] border border-white/[0.08] rounded-[3px] px-2 py-1 text-xs text-[var(--text-normal)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
                       >
                         <option value="">No custom role</option>
                         {roles.map((r) => (
@@ -479,7 +479,7 @@ export default function ServerSettingsModal({
                           type="button"
                           onClick={() => handleKickMember(m.id, m.username)}
                           title="Kick Member"
-                          className="p-1.5 rounded-[3px] text-[#F23F43] hover:bg-[#DA373C]/15"
+                          className="p-1.5 rounded-[3px] text-[var(--danger)] hover:bg-[var(--danger-hover)]/15"
                         >
                           <UserMinus className="h-4 w-4" />
                         </button>

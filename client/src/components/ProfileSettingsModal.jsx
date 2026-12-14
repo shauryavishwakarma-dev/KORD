@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, Camera, Plus, Volume2, VolumeX, Bell, Loader2, Check, LogOut } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
@@ -195,7 +195,7 @@ export default function ProfileSettingsModal({
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+            className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
           />
         </div>
 
@@ -249,7 +249,7 @@ export default function ProfileSettingsModal({
               onChange={(e) => setStatusText(e.target.value)}
               placeholder="What's your status?"
               maxLength={60}
-              className="flex-1 bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none"
+              className="flex-1 bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
             />
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function ProfileSettingsModal({
               onChange={(e) => setBio(e.target.value)}
               placeholder="Building cool things..."
               maxLength={140}
-              className="w-full px-3.5 py-2 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/25"
+              className="w-full px-3.5 py-2 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
             />
           </div>
           <div>
@@ -393,7 +393,7 @@ export default function ProfileSettingsModal({
               <span>Sign Out</span>
             </button>
           )}
-          <motion.button
+          <m.button
             type="submit"
             whileTap={{ scale: 0.98 }}
             disabled={saving}
@@ -401,7 +401,7 @@ export default function ProfileSettingsModal({
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             <span>Save Changes</span>
-          </motion.button>
+          </m.button>
         </div>
       </form>
     </MotionModal>

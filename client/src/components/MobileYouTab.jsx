@@ -6,9 +6,9 @@ const isNativeOrPwa =
   (isTauri() || window.matchMedia?.('(display-mode: standalone)')?.matches)
 
 const PRESENCE_OPTIONS = [
-  { id: 'online', label: 'Online', color: '#23A55A' },
-  { id: 'idle', label: 'Idle', color: '#F0B232' },
-  { id: 'dnd', label: 'Do Not Disturb', color: '#F23F43' },
+  { id: 'online', label: 'Online', color: 'var(--success)' },
+  { id: 'idle', label: 'Idle', color: 'var(--warning)' },
+  { id: 'dnd', label: 'Do Not Disturb', color: 'var(--danger)' },
   { id: 'invisible', label: 'Invisible', color: 'var(--text-muted)' },
 ]
 
@@ -118,7 +118,7 @@ export default function MobileYouTab({
           <button
             type="button"
             onClick={onOpenDownloadModal}
-            className="w-full py-2.5 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-white/[0.06] text-[#23A55A] text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-white/[0.06] text-[var(--success)] text-sm font-medium flex items-center justify-center gap-2"
           >
             <Download className="h-4 w-4" />
             <span>Download Kord Apps</span>

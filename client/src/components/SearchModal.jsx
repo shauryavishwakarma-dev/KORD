@@ -144,7 +144,7 @@ export default function SearchModal({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search messages, people, groups, channels..."
           autoFocus
-          className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+          className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
         />
         <button
           type="button"

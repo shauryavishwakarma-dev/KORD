@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { WifiOff, Wifi } from 'lucide-react'
 
 export default function ConnectionBanner({ realtimeStatus }) {
@@ -44,7 +44,7 @@ export default function ConnectionBanner({ realtimeStatus }) {
   return (
     <AnimatePresence>
       {(disconnected || showBackOnline) && (
-        <motion.div
+        <m.div
           initial={{ y: -28, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -28, opacity: 0 }}
@@ -52,7 +52,7 @@ export default function ConnectionBanner({ realtimeStatus }) {
           className={`fixed top-0 inset-x-0 z-[80] h-7 flex items-center justify-center gap-2 text-[11px] font-medium border-b ${
             disconnected
               ? 'bg-[#111214] border-white/[0.08] text-[var(--text-normal)]'
-              : 'bg-[#1A2E22] border-[#23A55A]/40 text-[#23A55A]'
+              : 'bg-[#1A2E22] border-[var(--success)]/40 text-[var(--success)]'
           }`}
         >
           {disconnected ? (
@@ -62,11 +62,11 @@ export default function ConnectionBanner({ realtimeStatus }) {
             </>
           ) : (
             <>
-              <Wifi className="h-3 w-3 text-[#23A55A]" />
+              <Wifi className="h-3 w-3 text-[var(--success)]" />
               <span>Back online</span>
             </>
           )}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

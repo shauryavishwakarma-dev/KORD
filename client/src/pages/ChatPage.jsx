@@ -246,7 +246,10 @@ function ChatPageContent() {
   const fetchConversationsAndReads = useCallback(async () => {
     if (!user?.id) return
     const [convRes, readsRes, chanMsgsRes] = await Promise.all([
-      supabase.from('conversations').select('*').order('created_at', { ascending: true }),
+      supabase
+        .from('conversations')
+        .select('id, type, community_id, name, description, is_private, created_by, created_at, channel_type, category, slowmode_seconds, disappearing_seconds')
+        .order('created_at', { ascending: true }),
       supabase
         .from('conversation_reads')
         .select('conversation_id, last_read_at')
@@ -339,7 +342,7 @@ function ChatPageContent() {
     }
     const { data, error } = await supabase
       .from('server_roles')
-      .select('*')
+      .select('id, community_id, name, color, can_manage_channels, can_kick, created_at')
       .eq('community_id', communityId)
     if (!error && data) setServerRoles(data)
   }, [])
@@ -506,7 +509,7 @@ function ChatPageContent() {
       setBookmarks([])
       const { data: dmPolls } = await supabase
         .from('polls')
-        .select('*')
+        .select('id, conversation_id, dm_peer_id, creator_id, question, options, allow_multiple, expires_at, created_at')
         .or(
           `and(creator_id.eq.${user.id},dm_peer_id.eq.${friend.id}),and(creator_id.eq.${friend.id},dm_peer_id.eq.${user.id})`
         )
@@ -515,7 +518,7 @@ function ChatPageContent() {
       if (dmPolls?.length) {
         const { data: votes } = await supabase
           .from('poll_votes')
-          .select('*')
+          .select('poll_id, user_id, option_id, created_at')
           .in(
             'poll_id',
             dmPolls.map((p) => p.id)
@@ -566,12 +569,12 @@ function ChatPageContent() {
               .eq('conversation_id', conv.id),
         supabase
           .from('channel_bookmarks')
-          .select('*')
+          .select('id, conversation_id, title, url, created_by, created_at')
           .eq('conversation_id', conv.id)
           .order('created_at', { ascending: true }),
         supabase
           .from('polls')
-          .select('*')
+          .select('id, conversation_id, dm_peer_id, creator_id, question, options, allow_multiple, expires_at, created_at')
           .eq('conversation_id', conv.id)
           .order('created_at', { ascending: true }),
       ])
@@ -621,7 +624,7 @@ function ChatPageContent() {
       if (pollRes.data?.length) {
         const { data: votes } = await supabase
           .from('poll_votes')
-          .select('*')
+          .select('poll_id, user_id, option_id, created_at')
           .in(
             'poll_id',
             pollRes.data.map((p) => p.id)
@@ -1484,7 +1487,11 @@ function ChatPageContent() {
           ? { creator_id: user.id, dm_peer_id: activeTarget.friend.id, question, options, allow_multiple }
           : { creator_id: user.id, conversation_id: activeTarget.conversation.id, question, options, allow_multiple }
 
-      const { data, error } = await supabase.from('polls').insert(payload).select('*').single()
+      const { data, error } = await supabase
+        .from('polls')
+        .insert(payload)
+        .select('id, conversation_id, dm_peer_id, creator_id, question, options, allow_multiple, expires_at, created_at')
+        .single()
       if (error) throw error
       if (data) setPolls((prev) => [...prev, data])
       toast.success('Poll posted')
@@ -1540,7 +1547,7 @@ function ChatPageContent() {
           url,
           created_by: user.id,
         })
-        .select('*')
+        .select('id, conversation_id, title, url, created_by, created_at')
         .single()
       if (!error && data) {
         setBookmarks((prev) => [...prev, data])
@@ -1829,6 +1836,12 @@ function ChatPageContent() {
 
   return (
     <div className="h-[100dvh] w-screen overflow-hidden bg-[var(--bg-base)] text-zinc-100 flex flex-col md:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-3 focus:py-2 focus:rounded-[4px] focus:bg-[var(--accent)] focus:text-white focus:text-xs focus:font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        Skip to main content
+      </a>
       <ConnectionBanner realtimeStatus={realtimeStatus} />
 
       <div className="flex-1 min-h-0 flex w-full overflow-hidden">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import {
   Mic,
   MicOff,
@@ -31,6 +31,8 @@ export default function ActiveCallModal() {
   } = useCall()
 
   const [elapsed, setElapsed] = useState(0)
+  const [pipOffset, setPipOffset] = useState({ x: 0, y: 0 })
+  const pipDragRef = useRef(null)
   const localVideoRef = useRef(null)
   const remoteVideoRef = useRef(null)
   const remoteAudioRef = useRef(null)
@@ -73,13 +75,29 @@ export default function ActiveCallModal() {
           ref={constraintsRef}
           className="fixed inset-4 pointer-events-none z-50"
         />
-        <motion.div
-          drag
-          dragConstraints={constraintsRef}
-          dragElastic={0.08}
+        <m.div
+          role="dialog"
+          aria-modal="false"
+          aria-label={`Active call with ${activeCall.peer?.username || 'peer'}`}
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="fixed bottom-5 right-5 z-50 w-72 obsidian-elevated backdrop-blur-xl rounded-2xl p-3 space-y-2.5 cursor-grab active:cursor-grabbing"
+          style={{ transform: `translate3d(${pipOffset.x}px, ${pipOffset.y}px, 0)` }}
+          onPointerDown={(e) => {
+            if (e.target.closest('button')) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            pipDragRef.current = { startX: e.clientX - pipOffset.x, startY: e.clientY - pipOffset.y }
+          }}
+          onPointerMove={(e) => {
+            if (!pipDragRef.current) return
+            setPipOffset({ x: e.clientX - pipDragRef.current.startX, y: e.clientY - pipDragRef.current.startY })
+          }}
+          onPointerUp={() => {
+            pipDragRef.current = null
+          }}
+          onPointerCancel={() => {
+            pipDragRef.current = null
+          }}
+          className="fixed bottom-5 right-5 z-50 w-72 obsidian-elevated backdrop-blur-xl rounded-2xl p-3 space-y-2.5 cursor-grab active:cursor-grabbing touch-none"
         >
           <audio ref={remoteAudioRef} autoPlay playsInline />
           <div className="flex items-center justify-between gap-2">
@@ -98,46 +116,52 @@ export default function ActiveCallModal() {
                 </p>
               </div>
             </div>
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsMinimized(false)}
               title="Expand call"
+              aria-label="Expand call"
               className="p-1.5 rounded-lg bg-[#18181d] border border-white/[0.08] text-zinc-300 hover:text-white"
             >
-              <Maximize2 className="h-3.5 w-3.5" />
-            </motion.button>
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </m.button>
           </div>
 
           <div className="flex items-center justify-center gap-2">
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
               className={`p-2 rounded-xl border ${
                 isMuted
                   ? 'bg-white text-black border-white'
                   : 'bg-[#141418] text-zinc-200 border-white/[0.08]'
               }`}
             >
-              {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </motion.button>
-            <motion.button
+              {isMuted ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+            </m.button>
+            <m.button
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={endCall}
+              aria-label="End call"
               className="p-2 rounded-xl bg-red-600 text-white hover:bg-red-500"
             >
-              <PhoneOff className="h-4 w-4" />
-            </motion.button>
+              <PhoneOff className="h-4 w-4" aria-hidden="true" />
+            </m.button>
           </div>
-        </motion.div>
+        </m.div>
       </>
     )
   }
 
   return (
-    <motion.div
+    <m.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Call with ${activeCall.peer?.username || 'peer'}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="fixed inset-0 z-50 bg-[#050507]/95 backdrop-blur-xl flex flex-col justify-between p-6"
@@ -154,16 +178,17 @@ export default function ActiveCallModal() {
             {activeCall.status === 'ringing' ? 'Ringing...' : formatDuration(elapsed)}
           </p>
         </div>
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsMinimized(true)}
           title="Minimize to PiP"
+          aria-label="Minimize call to picture-in-picture"
           className="px-3 py-1.5 rounded-xl bg-[#111115] border border-white/[0.08] text-xs text-zinc-300 hover:text-white flex items-center gap-1.5"
         >
-          <Minimize2 className="h-3.5 w-3.5" />
+          <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Minimize</span>
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Main Stage */}
@@ -203,62 +228,66 @@ export default function ActiveCallModal() {
       {/* Floating Glassmorphic Controls Pill */}
       <div className="flex items-center justify-center pb-[env(safe-area-inset-bottom)]">
         <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] shadow-2xl">
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.92 }}
           onClick={toggleMute}
           title={isMuted ? 'Unmute' : 'Mute'}
+          aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
           className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
             isMuted
               ? 'bg-white text-black border-white'
               : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
-          {isMuted ? <MicOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Mic className="h-5 w-5 md:h-4.5 md:w-4.5" />}
-        </motion.button>
+          {isMuted ? <MicOff className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" /> : <Mic className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" />}
+        </m.button>
 
         {activeCall.callType === 'video' && (
-          <motion.button
+          <m.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={toggleCamera}
             title={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
+            aria-label={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
             className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
               isCameraOff
                 ? 'bg-white text-black border-white'
                 : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
             }`}
           >
-            {isCameraOff ? <VideoOff className="h-5 w-5 md:h-4.5 md:w-4.5" /> : <Video className="h-5 w-5 md:h-4.5 md:w-4.5" />}
-          </motion.button>
+            {isCameraOff ? <VideoOff className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" /> : <Video className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" />}
+          </m.button>
         )}
 
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.92 }}
           onClick={toggleScreenShare}
           title={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
+          aria-label={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
           className={`hidden md:flex h-11 w-11 rounded-[8px] border items-center justify-center transition-colors ${
             isScreenSharing
               ? 'bg-white text-black border-white'
               : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
-          <MonitorUp className="h-4.5 w-4.5" />
-        </motion.button>
+          <MonitorUp className="h-4.5 w-4.5" aria-hidden="true" />
+        </m.button>
 
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={endCall}
           title="End call"
-          className="h-14 w-14 md:h-11 md:w-auto md:px-5 rounded-full md:rounded-[8px] bg-[#DA373C] hover:bg-[#A12828] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
+          aria-label="End call"
+          className="h-14 w-14 md:h-11 md:w-auto md:px-5 rounded-full md:rounded-[8px] bg-[var(--danger-hover)] hover:bg-[#A12828] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
         >
-          <PhoneOff className="h-5 w-5 md:h-4 md:w-4" />
+          <PhoneOff className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />
           <span className="hidden md:inline">End</span>
-        </motion.button>
+        </m.button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   )
 }

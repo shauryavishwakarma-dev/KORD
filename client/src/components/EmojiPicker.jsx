@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Search } from 'lucide-react'
 
 const EMOJI_CATEGORIES = [
@@ -200,7 +200,7 @@ export default function EmojiPicker({
   if (!isOpen) return null
 
   return createPortal(
-    <motion.div
+    <m.div
       ref={pickerRef}
       initial={{ opacity: 0, scale: 0.95, y: 4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -224,7 +224,7 @@ export default function EmojiPicker({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search emoji..."
           autoFocus
-          className="w-full pl-8 pr-2.5 py-1.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
+          className="w-full pl-8 pr-2.5 py-1.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
         />
       </div>
 
@@ -268,7 +268,7 @@ export default function EmojiPicker({
           ))
         )}
       </div>
-    </motion.div>,
+    </m.div>,
     document.body
   )
 }

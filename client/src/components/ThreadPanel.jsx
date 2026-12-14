@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { X, MessageSquare } from 'lucide-react'
 import MessageBubble from './MessageBubble'
 import MessageInput from './MessageInput'
@@ -31,7 +31,7 @@ export default function ThreadPanel({
         onClick={onClose}
         className="md:hidden fixed inset-0 z-40 bg-black/60"
       />
-      <motion.aside
+      <m.aside
         initial={{ x: 40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 40, opacity: 0 }}
@@ -44,7 +44,7 @@ export default function ThreadPanel({
           <MessageSquare className="h-4 w-4 text-zinc-400" />
           <h3 className="text-sm font-semibold text-white">Thread</h3>
         </div>
-        <motion.button
+        <m.button
           type="button"
           whileTap={{ scale: 0.9 }}
           onClick={onClose}
@@ -52,7 +52,7 @@ export default function ThreadPanel({
           className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
         >
           <X className="h-4 w-4" />
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Parent + Replies */}
@@ -106,7 +106,7 @@ export default function ThreadPanel({
           placeholder="Reply in thread..."
           mentionCandidates={mentionCandidates}
         />
-      </motion.aside>
+      </m.aside>
     </>
   )
 }
