@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import {
   User,
@@ -25,12 +25,13 @@ import { supabase } from '../../lib/supabase'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { SettingsTabSkeleton } from './SettingsControls'
+import { lazyWithRetry } from '../../lib/lazyWithRetry'
 
-const AccountSettingsTab = lazy(() => import('./AccountSettingsTab'))
-const ProfileCosmeticsTab = lazy(() => import('./ProfileCosmeticsTab'))
-const VoiceVideoSettingsTab = lazy(() => import('./VoiceVideoSettingsTab'))
-const AppearanceA11yTab = lazy(() => import('./AppearanceA11yTab'))
-const KeybindsPrivacyTab = lazy(() => import('./KeybindsPrivacyTab'))
+const AccountSettingsTab = lazyWithRetry(() => import('./AccountSettingsTab'))
+const ProfileCosmeticsTab = lazyWithRetry(() => import('./ProfileCosmeticsTab'))
+const VoiceVideoSettingsTab = lazyWithRetry(() => import('./VoiceVideoSettingsTab'))
+const AppearanceA11yTab = lazyWithRetry(() => import('./AppearanceA11yTab'))
+const KeybindsPrivacyTab = lazyWithRetry(() => import('./KeybindsPrivacyTab'))
 
 const SECTIONS = [
   {
