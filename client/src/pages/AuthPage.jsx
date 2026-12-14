@@ -8,9 +8,6 @@ import {
   Lock,
   Lightbulb,
   Hash,
-  Phone,
-  ShieldCheck,
-  Laptop,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import InteractiveLamp from '../components/InteractiveLamp'
@@ -142,7 +139,7 @@ export default function AuthPage() {
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         {/* Product Overview / Landing Preview */}
         <div className="space-y-5 text-center lg:text-left order-2 lg:order-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-muted)]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-muted)]">
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
             <span>Real-time Chat · Voice · Video · Servers</span>
           </div>
@@ -152,27 +149,6 @@ export default function AuthPage() {
           <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto lg:mx-0 leading-relaxed">
             Direct messages, community channels, threaded discussions, polls, and WebRTC voice/video huddles on web and desktop.
           </p>
-
-          <div className="flex flex-wrap justify-center lg:justify-start gap-2 max-w-lg mx-auto lg:mx-0">
-            {[
-              { icon: Hash, label: 'Community Servers & Roles', color: 'text-[var(--accent)]' },
-              { icon: Lightbulb, label: 'Threaded Channels & Polls', color: 'text-[var(--warning)]' },
-              { icon: Phone, label: 'WebRTC Voice/Video Huddles', color: 'text-[var(--success)]' },
-              { icon: ShieldCheck, label: 'Stories & Bookmarks', color: 'text-[var(--text-link)]' },
-              { icon: Laptop, label: 'Desktop & Android Apps', color: 'text-[var(--text-normal)]' },
-            ].map((pill) => {
-              const PillIcon = pill.icon
-              return (
-                <span
-                  key={pill.label}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-normal)]"
-                >
-                  <PillIcon className={`h-3.5 w-3.5 ${pill.color}`} aria-hidden="true" />
-                  <span>{pill.label}</span>
-                </span>
-              )
-            })}
-          </div>
 
           {/* Static/CSS-only Workspace Preview Mockup */}
           <div
@@ -186,7 +162,7 @@ export default function AuthPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
               </div>
               <span className="text-[10px] font-mono text-[var(--text-muted)]">kord-chat.vercel.app</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)] text-[10px] font-semibold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)] text-[10px] font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Huddle Live
               </span>

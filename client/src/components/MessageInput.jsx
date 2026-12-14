@@ -618,7 +618,7 @@ export default function MessageInput({
                 type="button"
                 onClick={sendRecording}
                 disabled={sending}
-                className="px-3.5 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-medium flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-md bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] text-xs font-medium flex items-center gap-1.5"
               >
                 {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                 <span>Send</span>

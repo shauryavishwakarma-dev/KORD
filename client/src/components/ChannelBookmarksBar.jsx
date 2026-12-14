@@ -70,7 +70,7 @@ export default function ChannelBookmarksBar({
           />
           <button
             type="submit"
-            className="px-2 py-0.5 rounded bg-white text-black text-[10px] font-semibold"
+            className="px-2 py-0.5 rounded bg-[var(--accent)] text-white text-[10px] font-semibold"
           >
             Add
           </button>
