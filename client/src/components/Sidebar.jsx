@@ -36,6 +36,8 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { features } from '../config/brand'
+import ProBadge from './icons/ProBadge'
+import { isProUser } from '../lib/pro'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
 import MobileBottomSheet from './MobileBottomSheet'
@@ -1187,9 +1189,12 @@ export default function Sidebar({
             ringBgClass="ring-[var(--bg-base)]"
           />
           <div className="min-w-0 flex-1">
-            <p className={`text-xs font-semibold text-white truncate ${getNameplateCssClass(profile?.nameplate_style)}`}>
-              {profile?.username || 'You'}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className={`text-xs font-semibold text-white truncate ${getNameplateCssClass(profile?.nameplate_style)}`}>
+                {profile?.username || 'You'}
+              </p>
+              {isProUser(profile) && <ProBadge />}
+            </div>
             <p className="text-[10px] text-zinc-400 truncate">
               {activitiesByUserId[profile?.id]?.name ? (
                 <span className="text-[var(--success)] font-medium">

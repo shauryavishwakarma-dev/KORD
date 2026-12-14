@@ -275,7 +275,18 @@
   .kord-np-neon-horizon,
   .kord-np-sunset-blaze,
   .kord-np-emerald-pulse,
-  .kord-np-royal-gold {
+  .kord-np-royal-gold,
+  .kord-banner-animated {
     animation: none !important;
   }
+}
+
+@keyframes kordBannerShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.kord-banner-animated {
+  background-size: 240% 240%;
+  animation: kordBannerShift 9s ease infinite;
 }

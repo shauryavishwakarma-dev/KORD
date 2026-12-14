@@ -252,7 +252,7 @@ test.describe('Kord Smoke Suite', () => {
     const friendDmBtn = page.getByText('friend1').first()
     await expect(friendDmBtn).toBeVisible({ timeout: 8_000 })
     await friendDmBtn.click()
-    await expect(page.getByText('hello virtualized dm')).toBeVisible({ timeout: 5_000 })
+    await expect(page.locator('#msg-msg-1').getByText('hello virtualized dm')).toBeVisible({ timeout: 5_000 })
 
     // Navigate to Quests and confirm daily reset countdown is visible
     const questsBtn = page.getByRole('button', { name: /^Quests$/i })

@@ -21,6 +21,8 @@ import { supabase } from '../lib/supabase'
 import { usePreferences } from '../context/PreferencesContext'
 import { useToast } from '../context/ToastContext'
 import { brand } from '../config/brand'
+import ProBadge from './icons/ProBadge'
+import { isProUser } from '../lib/pro'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
 import {
@@ -339,6 +341,7 @@ export default function UserProfileModal({
                   <h2 id={titleId} className={`text-xl font-bold text-[var(--text-bright)] ${getNameplateCssClass(member.nameplate_style)}`}>
                     {member.username}
                   </h2>
+                  {isProUser(member) && <ProBadge />}
                   {member.pronouns && (
                     <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--bg-base)] text-[var(--text-muted)]">
                       {member.pronouns}

@@ -4,6 +4,8 @@ import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import DecoratedAvatar from '../DecoratedAvatar'
 import ProfileEffectOverlay from '../ProfileEffectOverlay'
+import { isProUser, PRO_ANIMATED_BANNERS } from '../../lib/pro'
+import ProBadge from '../icons/ProBadge'
 import {
   COSMETIC_BADGES,
   COSMETIC_DECORATIONS,
@@ -253,9 +255,52 @@ export default function ProfileCosmeticsTab({
             <input
               type="color"
               value={draftProfile.banner_color || '#18181b'}
-              onChange={(e) => setDraftProfile((p) => ({ ...p, banner_color: e.target.value, banner_url: '' }))}
+              onChange={(e) => setDraftProfile((p) => ({ ...p, banner_color: e.target.value, banner_url: '', equipped_banner: '' }))}
               className="h-9 w-16 rounded-md cursor-pointer bg-transparent border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             />
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Animated Banners
+              </label>
+              <ProBadge />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setDraftProfile((p) => ({ ...p, equipped_banner: '' }))}
+                className={`px-2.5 py-1.5 rounded-md border text-xs font-medium ${
+                  !draftProfile.equipped_banner
+                    ? 'bg-[var(--bg-row-active)] border-[var(--accent)] text-[var(--text-bright)]'
+                    : 'bg-[var(--bg-base)] border-white/[0.08] text-[var(--text-muted)]'
+                }`}
+              >
+                None
+              </button>
+              {PRO_ANIMATED_BANNERS.map((b) => {
+                const locked = !isProUser(profile)
+                const active = draftProfile.equipped_banner === b.id
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => setDraftProfile((p) => ({ ...p, equipped_banner: b.id, banner_url: '' }))}
+                    title={locked ? 'Requires Pro membership' : b.name}
+                    className={`px-2.5 py-1.5 rounded-md border text-xs font-medium inline-flex items-center gap-2 transition-colors ${
+                      active
+                        ? 'bg-[var(--bg-row-active)] border-[var(--accent)] text-[var(--text-bright)]'
+                        : 'bg-[var(--bg-base)] border-white/[0.08] text-[var(--text-normal)]'
+                    } ${locked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <span className="h-3 w-3 rounded-sm shrink-0" style={{ backgroundImage: b.gradient }} />
+                    <span>{b.name}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -318,7 +363,7 @@ export default function ProfileCosmeticsTab({
           <ProfileEffectOverlay effectId={draftProfile.profile_effect} />
           <div
             className="h-20"
-            style={getBannerStyle(profile?.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
+            style={getBannerStyle(draftProfile.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
           />
           <div className="px-4 pb-4 relative z-20">
             <div className="-mt-8 mb-2 inline-block">

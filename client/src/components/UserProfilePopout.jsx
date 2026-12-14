@@ -4,6 +4,8 @@ import { AnimatePresence, m } from 'framer-motion'
 import { X, Crown, Send, Maximize2 } from 'lucide-react'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
+import ProBadge from './icons/ProBadge'
+import { isProUser } from '../lib/pro'
 import GameActivityCard from './GameActivityCard'
 import { getBannerStyle, getNameplateCssClass } from '../lib/cosmetics'
 
@@ -109,6 +111,7 @@ export default function UserProfilePopout({
                   >
                     {member.username}
                   </h3>
+                  {isProUser(member) && <ProBadge />}
                   {(member.role === 'owner' || member.role === 'admin') && (
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold uppercase inline-flex items-center gap-1">
                       <Crown className="h-2.5 w-2.5" aria-hidden="true" />

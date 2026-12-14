@@ -4,6 +4,8 @@ import { X, Type, Image as ImageIcon, Upload, Loader2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
+import { getMaxUploadBytes, getMaxUploadMb } from '../lib/pro'
 
 const STORY_BACKGROUNDS = [
   '#18181b',
@@ -21,6 +23,9 @@ export default function CreateStoryModal({
   onStoryCreated,
 }) {
   const { toast } = useToast()
+  const { profile } = useAuth()
+  const maxUploadBytes = getMaxUploadBytes(profile)
+  const maxUploadMb = getMaxUploadMb(profile)
   const [tab, setTab] = useState('text') // 'text' | 'media'
   const [caption, setCaption] = useState('')
   const [bgColor, setBgColor] = useState(STORY_BACKGROUNDS[1])
@@ -40,8 +45,8 @@ export default function CreateStoryModal({
 
   const handleFileChange = (file) => {
     if (!file) return
-    if (file.size > 25 * 1024 * 1024) {
-      setError('Media must be 25 MB or less.')
+    if (file.size > maxUploadBytes) {
+      setError(`Media must be ${maxUploadMb} MB or less.`)
       return
     }
     setError('')
@@ -230,7 +235,7 @@ export default function CreateStoryModal({
                 <span className="text-xs font-medium text-zinc-300">
                   Click to upload image or short video
                 </span>
-                <span className="text-[11px] text-zinc-500">Max 25 MB</span>
+                <span className="text-[11px] text-zinc-500">Max {maxUploadMb} MB</span>
                 <input
                   type="file"
                   accept="image/*,video/*"

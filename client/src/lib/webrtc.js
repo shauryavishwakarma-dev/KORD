@@ -86,23 +86,30 @@ export function stopMediaStream(stream) {
  * Safely acquires a MediaStream with graceful fallback when a webcam or
  * microphone is busy (e.g. two tabs on the same laptop) or unavailable.
  */
-export async function getSafeMediaStream(callType = 'voice') {
+export async function getSafeMediaStream(callType = 'voice', { hd = false } = {}) {
   if (!navigator?.mediaDevices?.getUserMedia) {
     return { stream: new MediaStream(), fallbackReason: 'Media devices unavailable' }
   }
 
+  const audioConstraint = hd
+    ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 }
+    : true
+  const videoConstraint = hd
+    ? { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
+    : true
+
   if (callType === 'video') {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
+        video: videoConstraint,
+        audio: audioConstraint,
       })
       return { stream, fallbackReason: null }
     } catch {
       try {
         const audioStream = await navigator.mediaDevices.getUserMedia({
           video: false,
-          audio: true,
+          audio: audioConstraint,
         })
         return {
           stream: audioStream,
@@ -119,7 +126,7 @@ export async function getSafeMediaStream(callType = 'voice') {
 
   try {
     const audioStream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      audio: audioConstraint,
       video: false,
     })
     return { stream: audioStream, fallbackReason: null }

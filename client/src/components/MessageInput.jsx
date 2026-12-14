@@ -15,9 +15,9 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { classifyAttachmentType, formatDuration, formatFileSize } from '../lib/formatters'
+import { useAuth } from '../context/AuthContext'
+import { getMaxUploadBytes, getMaxUploadMb } from '../lib/pro'
 import EmojiPicker from './EmojiPicker'
-
-const MAX_FILE_BYTES = 25 * 1024 * 1024
 
 const SLASH_COMMANDS = [
   { cmd: '/poll', desc: 'Create an interactive poll' },
@@ -49,6 +49,9 @@ export default function MessageInput({
   droppedFile = null,
   onClearDroppedFile,
 }) {
+  const { profile } = useAuth()
+  const maxFileBytes = getMaxUploadBytes(profile)
+  const maxFileMb = getMaxUploadMb(profile)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -108,8 +111,8 @@ export default function MessageInput({
   const handleSelectFile = (file) => {
     if (!file) return
     setUploadError('')
-    if (file.size > MAX_FILE_BYTES) {
-      setUploadError('File exceeds 25 MB limit.')
+    if (file.size > maxFileBytes) {
+      setUploadError(`File exceeds ${maxFileMb} MB limit.`)
       return
     }
     setAttachedFile(file)
@@ -645,7 +648,7 @@ export default function MessageInput({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={sending || disabled}
-              title="Attach file or image (max 25 MB)"
+              title={`Attach file or image (max ${maxFileMb} MB)`}
               aria-label="Attach file"
               className="h-8 w-8 rounded-full bg-white/10 text-zinc-300 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors shrink-0 mb-0.5"
             >

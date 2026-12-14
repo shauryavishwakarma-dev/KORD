@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Check, CreditCard, ShieldCheck } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { brand, currency } from '../../config/brand'
+import { isProUser } from '../../lib/pro'
 import OrbIcon from '../icons/OrbIcon'
 
 const PRO_BENEFITS = [
@@ -13,12 +15,35 @@ const PRO_BENEFITS = [
 ]
 
 export default function BillingSettingsTab({ profile, isDemo = false }) {
+  const { refreshProfile } = useAuth()
   const { toast } = useToast()
   const [provider, setProvider] = useState('stripe')
   const [busySku, setBusySku] = useState(null)
+  const [claimingStipend, setClaimingStipend] = useState(false)
 
   const planTier = profile?.plan_tier || 'free'
-  const isPro = planTier === 'pro' || planTier === 'enterprise'
+  const isPro = isProUser(profile)
+
+  const lastStipendMs = profile?.last_stipend_at ? new Date(profile.last_stipend_at).getTime() : 0
+  const canClaimStipend = isPro && (!lastStipendMs || Date.now() - lastStipendMs > 30 * 86400 * 1000)
+
+  const handleClaimStipend = async () => {
+    if (isDemo) {
+      toast.info(`Preview Mode: Pro accounts receive +500 ${currency.name} every 30 days.`)
+      return
+    }
+    setClaimingStipend(true)
+    try {
+      const { data, error } = await supabase.rpc('claim_pro_monthly_stipend')
+      if (error) throw error
+      await refreshProfile?.()
+      toast.success(`Claimed +${data?.amount ?? 500} monthly ${currency.name}`)
+    } catch (err) {
+      toast.error(err?.message || 'Could not claim monthly stipend')
+    } finally {
+      setClaimingStipend(false)
+    }
+  }
 
   const handleCheckout = async (sku) => {
     if (isDemo) {
@@ -95,9 +120,26 @@ export default function BillingSettingsTab({ profile, isDemo = false }) {
             </p>
           )}
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--bg-surface)] border border-white/[0.08] text-xs font-semibold tabular-nums text-[var(--text-bright)]">
-          <OrbIcon className="w-4 h-4" />
-          <span>{profile?.orbs_balance ?? 0} {currency.name}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isPro && (
+            <button
+              type="button"
+              disabled={!canClaimStipend || claimingStipend}
+              onClick={handleClaimStipend}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                canClaimStipend
+                  ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white'
+                  : 'bg-[var(--bg-surface)] border border-white/[0.08] text-[var(--text-muted)] cursor-not-allowed'
+              }`}
+            >
+              <OrbIcon className="w-3.5 h-3.5" />
+              <span>{claimingStipend ? 'Claiming...' : canClaimStipend ? `Claim +500 Monthly ${currency.name}` : 'Monthly Stipend Claimed'}</span>
+            </button>
+          )}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--bg-surface)] border border-white/[0.08] text-xs font-semibold tabular-nums text-[var(--text-bright)]">
+            <OrbIcon className="w-4 h-4" />
+            <span>{profile?.orbs_balance ?? 0} {currency.name}</span>
+          </div>
         </div>
       </div>
 

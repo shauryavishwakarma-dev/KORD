@@ -66,7 +66,7 @@ export default function AccountSettingsTab({
       <div className="rounded-lg overflow-hidden bg-[var(--bg-base)] border border-white/[0.06]">
         <div
           className="h-24"
-          style={getBannerStyle(profile?.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
+          style={getBannerStyle(draftProfile.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
         />
         <div className="px-5 pb-5">
           <div className="flex items-end justify-between -mt-8 mb-4">

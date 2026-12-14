@@ -15,6 +15,7 @@ import {
   getSafeMediaStream,
   stopMediaStream,
 } from '../lib/webrtc'
+import { isProUser } from '../lib/pro'
 
 const CallContext = createContext(null)
 
@@ -294,7 +295,7 @@ export function CallProvider({ children }) {
       setCallError('')
 
       try {
-        const { stream, fallbackReason } = await getSafeMediaStream(callType)
+        const { stream, fallbackReason } = await getSafeMediaStream(callType, { hd: isProUser(profile) })
         if (fallbackReason) toast.info(fallbackReason)
         setLocalStream(stream)
 
@@ -380,7 +381,7 @@ export function CallProvider({ children }) {
         startedAt: Date.now(),
       })
 
-      const { stream, fallbackReason } = await getSafeMediaStream(callType)
+      const { stream, fallbackReason } = await getSafeMediaStream(callType, { hd: isProUser(profile) })
       if (fallbackReason) toast.info(fallbackReason)
       setLocalStream(stream)
 

@@ -9,6 +9,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import { createManagedPeerConnection, getIceServers, stopMediaStream } from '../lib/webrtc'
+import { isProUser } from '../lib/pro'
 
 const HuddleContext = createContext(null)
 
@@ -164,7 +165,12 @@ export function HuddleProvider({ children }) {
         await leaveHuddle()
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const hdAudio = isProUser(profile)
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: hdAudio
+          ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 }
+          : true,
+      })
       stream.getAudioTracks().forEach((t) => {
         t.enabled = !isMuted
       })

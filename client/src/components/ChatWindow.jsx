@@ -29,6 +29,8 @@ import { MessageListSkeleton } from './SkeletonLoaders'
 import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/AuthContext'
+import { getMaxUploadMb } from '../lib/pro'
 import { formatDateDivider, formatRelativeTime } from '../lib/formatters'
 import { brand } from '../config/brand'
 
@@ -123,6 +125,8 @@ export default function ChatWindow({
   const prevMsgCountRef = useRef(0)
   const prevTargetKeyRef = useRef('')
 
+  const { profile } = useAuth()
+  const maxUploadMb = getMaxUploadMb(profile)
   const [pinsOpen, setPinsOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [droppedFile, setDroppedFile] = useState(null)
@@ -394,7 +398,7 @@ export default function ChatWindow({
           >
             <Upload className="h-8 w-8 text-white" />
             <p className="text-sm font-medium text-white">Drop file to attach</p>
-            <p className="text-xs text-zinc-400">Images or documents up to 25 MB</p>
+            <p className="text-xs text-zinc-400">Images or documents up to {maxUploadMb} MB</p>
           </m.div>
         )}
       </AnimatePresence>

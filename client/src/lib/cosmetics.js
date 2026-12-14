@@ -6,6 +6,8 @@ export const RARITY_META = {
   mythic: { label: 'Mythic', color: 'var(--danger)', bg: 'rgba(242,63,67,0.16)' },
 }
 
+import { PRO_ANIMATED_BANNERS } from './pro'
+
 export const COSMETIC_DECORATIONS = [
   { id: 'dec-pulse-ring', category: 'avatar_decoration', name: 'Pulse Ring', rarity: 'common', price: 150, cssClass: 'kord-dec-pulse-ring' },
   { id: 'dec-frost-crown', category: 'avatar_decoration', name: 'Frost Crown', rarity: 'common', price: 200, cssClass: 'kord-dec-frost-crown' },
@@ -77,12 +79,20 @@ export function getBadgeMeta(id) {
   return COSMETIC_BADGES.find((b) => b.id === id) || null
 }
 
-export function getBannerStyle(_bannerId, fallbackColor = '#18181b', bannerUrl = null) {
+export function getBannerStyle(bannerId, fallbackColor = '#18181b', bannerUrl = null) {
   if (bannerUrl) {
     return {
       backgroundImage: `url(${bannerUrl})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
+    }
+  }
+  const proBanner = PRO_ANIMATED_BANNERS.find((b) => b.id === bannerId)
+  if (proBanner) {
+    return {
+      backgroundImage: proBanner.gradient,
+      backgroundSize: '240% 240%',
+      animation: 'kordBannerShift 9s ease infinite',
     }
   }
   return { backgroundColor: fallbackColor || '#18181b' }
