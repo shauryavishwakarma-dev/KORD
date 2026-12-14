@@ -239,15 +239,14 @@ function VoiceNoteEmbed({ src }) {
           setCurrentTime(0)
         }}
       />
-      <m.button
+      <button
         type="button"
-        whileTap={{ scale: 0.9 }}
         onClick={togglePlay}
         aria-label={playing ? 'Pause voice note' : 'Play voice note'}
-        className="h-8 w-8 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] flex items-center justify-center shrink-0 transition-colors"
+        className="h-8 w-8 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:opacity-90 flex items-center justify-center shrink-0 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       >
-        {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
-      </m.button>
+        {playing ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />}
+      </button>
 
       <div className="flex-1 min-w-0 space-y-1">
         <div className="h-1.5 w-full rounded-full overflow-hidden bg-zinc-800">
@@ -365,30 +364,28 @@ export default function MessageBubble({
     >
       <div className="flex items-center gap-0.5 px-1 py-0.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[#26272D] shadow-sm">
         {QUICK_REACTIONS.map((emoji) => (
-          <m.button
+          <button
             key={emoji}
             type="button"
-            whileTap={{ scale: 0.85 }}
             onClick={() => onToggleReaction?.(message.id, emoji)}
-            className="h-6 w-6 rounded hover:bg-white/10 text-xs flex items-center justify-center transition-colors"
+            className="h-6 w-6 rounded hover:bg-white/10 active:opacity-90 text-xs flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             title={`React with ${emoji}`}
           >
             {emoji}
-          </m.button>
+          </button>
         ))}
 
-        <m.button
+        <button
           ref={plusBtnRef}
           type="button"
-          whileTap={{ scale: 0.85 }}
           onClick={() => setReactionPickerOpen((o) => !o)}
-          className={`h-6 w-6 rounded hover:bg-white/10 flex items-center justify-center transition-colors ${
+          className={`h-6 w-6 rounded hover:bg-white/10 active:opacity-90 flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
             reactionPickerOpen ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'
           }`}
           title="More emojis"
         >
-          <Plus className="h-3.5 w-3.5" />
-        </m.button>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
 
         <EmojiPicker
           isOpen={reactionPickerOpen}
@@ -711,12 +708,11 @@ export default function MessageBubble({
               <m.button
                 key={r.emoji}
                 type="button"
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 26 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.14 }}
                 onClick={() => onToggleReaction?.(message.id, r.emoji)}
-                className={`px-2 py-0.5 rounded-md text-xs flex items-center gap-1 border transition-colors ${
+                className={`px-2 py-0.5 rounded-md text-xs flex items-center gap-1 border active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   r.reactedByMe
                     ? 'bg-[var(--accent)]/20 border-[var(--accent)] text-white'
                     : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-zinc-400 hover:border-white/20'
@@ -728,17 +724,16 @@ export default function MessageBubble({
             ))}
 
             {isChannel && !inThread && replyCount > 0 && onOpenThread && (
-              <m.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.95 }}
                 onClick={() => onOpenThread(message)}
-                className="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-zinc-300 hover:text-white hover:border-white/25 flex items-center gap-1 transition-colors tabular-nums"
+                className="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-zinc-300 hover:text-white hover:border-white/25 active:opacity-90 flex items-center gap-1 transition-colors duration-150 tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                <MessageSquare className="h-3 w-3" />
+                <MessageSquare className="h-3 w-3" aria-hidden="true" />
                 <span>
                   {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
                 </span>
-              </m.button>
+              </button>
             )}
           </div>
         )}

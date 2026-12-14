@@ -12,11 +12,11 @@ export default function IncomingCallModal() {
           role="dialog"
           aria-modal="true"
           aria-label={`Incoming ${incomingCall.callType === 'video' ? 'video' : 'voice'} call from ${incomingCall.caller?.username || 'caller'}`}
-          initial={{ opacity: 0, y: -16, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -12, scale: 0.95 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          className="fixed top-5 right-5 z-[100] pointer-events-auto w-80 obsidian-elevated backdrop-blur-xl rounded-2xl p-4"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.14 }}
+          className="fixed top-5 right-5 z-[100] pointer-events-auto w-80 bg-[var(--bg-elevated)] border border-white/[0.1] shadow-xl rounded-xl p-4"
         >
           <div className="flex items-center gap-3.5 mb-4">
             <div className="relative h-12 w-12 flex items-center justify-center shrink-0">
@@ -45,24 +45,22 @@ export default function IncomingCallModal() {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <m.button
+            <button
               type="button"
-              whileTap={{ scale: 0.95 }}
               onClick={declineCall}
-              className="pointer-events-auto py-2 px-3 rounded-xl bg-[#141418] border border-white/10 text-red-400 hover:bg-red-950/40 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+              className="pointer-events-auto py-2 px-3 rounded-md bg-[var(--bg-base)] border border-white/10 text-[var(--danger)] hover:bg-[var(--danger)]/15 active:opacity-90 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Decline</span>
-            </m.button>
-            <m.button
+            </button>
+            <button
               type="button"
-              whileTap={{ scale: 0.95 }}
               onClick={acceptCall}
-              className="pointer-events-auto py-2 px-3 rounded-xl bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              className="pointer-events-auto py-2 px-3 rounded-md bg-[var(--success)] text-white hover:opacity-90 active:opacity-90 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Accept</span>
-            </m.button>
+            </button>
           </div>
         </m.div>
       )}

@@ -133,14 +133,15 @@ export default function StoryViewerModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
+        transition={{ duration: 0.14 }}
+        className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
       >
         <m.div
-          initial={{ scale: 0.94, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.95, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-          className="relative w-full max-w-md h-[84vh] max-h-[760px] rounded-2xl overflow-hidden border border-white/10 bg-[#0c0c0f] flex flex-col select-none shadow-2xl"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 6 }}
+          transition={{ duration: 0.14 }}
+          className="relative w-full max-w-md h-[84vh] max-h-[760px] rounded-xl overflow-hidden border border-white/10 bg-[var(--bg-base)] flex flex-col select-none shadow-2xl"
         onMouseDown={() => setPaused(true)}
         onMouseUp={() => setPaused(false)}
         onMouseLeave={() => setPaused(false)}

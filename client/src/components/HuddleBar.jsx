@@ -55,29 +55,29 @@ export default function HuddleBar() {
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <m.button
+          <button
             type="button"
-            whileTap={{ scale: 0.92 }}
             onClick={toggleHuddleScreenShare}
             title={isScreenSharing ? 'Stop screen share' : 'Share screen'}
-            className={`p-1.5 rounded-lg border transition-colors ${
+            aria-label={isScreenSharing ? 'Stop screen share' : 'Share screen'}
+            className={`p-1.5 rounded-md border transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               isScreenSharing
                 ? 'bg-white text-black border-white'
                 : 'bg-[var(--bg-base)] text-zinc-300 border-white/[0.08] hover:text-white'
             }`}
           >
-            <MonitorUp className="h-3.5 w-3.5" />
-          </m.button>
+            <MonitorUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
 
-          <m.button
+          <button
             type="button"
-            whileTap={{ scale: 0.92 }}
             onClick={leaveHuddle}
             title="Disconnect from voice"
-            className="p-1.5 rounded-lg bg-red-600/90 hover:bg-red-500 text-white transition-colors"
+            aria-label="Disconnect from voice"
+            className="p-1.5 rounded-md bg-[var(--danger)] hover:bg-[var(--danger-hover)] text-white transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <PhoneOff className="h-3.5 w-3.5" />
-          </m.button>
+            <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </m.div>

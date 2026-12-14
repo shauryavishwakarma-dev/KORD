@@ -202,17 +202,17 @@ export default function EmojiPicker({
   return createPortal(
     <m.div
       ref={pickerRef}
-      initial={{ opacity: 0, scale: 0.95, y: 4 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95, y: 4 }}
-      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 4 }}
+      transition={{ duration: 0.14 }}
       style={{
         position: 'fixed',
         top: coords.top,
         left: coords.left,
         width: PICKER_WIDTH,
       }}
-      className="z-[90] obsidian-elevated backdrop-blur-xl rounded-2xl p-3 shadow-2xl select-none"
+      className="z-[90] bg-[var(--bg-elevated)] border border-white/[0.08] rounded-lg p-3 shadow-xl select-none"
       onMouseDown={(e) => e.stopPropagation()}
     >
       {/* Search */}

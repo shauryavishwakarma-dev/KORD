@@ -319,7 +319,6 @@ export default function InteractiveLamp({ isOn, onToggle }) {
               triggerToggle()
             }
           }}
-          whileHover={isDragging ? undefined : { scale: 1.15 }}
           aria-label={isOn ? 'Pull string to hide password' : 'Pull string to show password'}
           title={isOn ? 'Pull or click to turn lamp off' : 'Pull or click to reveal password'}
           className={`absolute h-6 w-6 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] z-20 select-none touch-none ${
@@ -329,7 +328,7 @@ export default function InteractiveLamp({ isOn, onToggle }) {
           <span
             className={`h-3.5 w-3.5 rounded-full border transition-all pointer-events-none ${
               isOn
-                ? 'bg-gradient-to-b from-white to-amber-100 border-white shadow-[0_0_12px_rgba(255,247,230,0.85)]'
+                ? 'bg-gradient-to-b from-white to-amber-100 border-white shadow-md'
                 : 'bg-gradient-to-b from-zinc-300 to-zinc-600 border-white/30 shadow-md'
             }`}
           />

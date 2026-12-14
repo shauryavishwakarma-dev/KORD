@@ -177,15 +177,14 @@ export default function CreateChannelModal({
           />
         </label>
 
-        <m.button
+        <button
           type="submit"
-          whileTap={{ scale: 0.98 }}
           disabled={submitting || !name.trim()}
-          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Create {channelType === 'voice' ? 'Voice' : 'Text'} Channel</span>
-        </m.button>
+        </button>
       </form>
     </MotionModal>
   )

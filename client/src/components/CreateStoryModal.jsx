@@ -165,7 +165,7 @@ export default function CreateStoryModal({
         {tab === 'text' ? (
           <>
             <div
-              className="h-52 rounded-2xl border border-white/[0.08] p-5 flex items-center justify-center"
+              className="h-52 rounded-xl border border-white/[0.08] p-5 flex items-center justify-center"
               style={{ background: bgColor }}
             >
               <textarea
@@ -185,10 +185,10 @@ export default function CreateStoryModal({
                   type="button"
                   onClick={() => setBgColor(bg)}
                   style={{ background: bg }}
-                  className={`h-7 w-7 rounded-full border transition-transform ${
+                  className={`h-7 w-7 rounded-full border transition-colors ${
                     bgColor === bg
-                      ? 'border-white scale-110'
-                      : 'border-white/15 hover:scale-105'
+                      ? 'border-white ring-2 ring-white/40'
+                      : 'border-white/15 hover:border-white/40'
                   }`}
                   aria-label="Select background"
                 />
@@ -198,7 +198,7 @@ export default function CreateStoryModal({
         ) : (
           <>
             {mediaPreview ? (
-              <div className="relative h-52 rounded-2xl overflow-hidden border border-white/[0.08] bg-black flex items-center justify-center">
+              <div className="relative h-52 rounded-xl overflow-hidden border border-white/[0.08] bg-black flex items-center justify-center">
                 {mediaFile?.type.startsWith('video/') ? (
                   <video
                     src={mediaPreview}
@@ -225,7 +225,7 @@ export default function CreateStoryModal({
                 </button>
               </div>
             ) : (
-              <label className="h-44 rounded-2xl border border-dashed border-white/15 bg-[#0c0c0f] hover:bg-white/[0.03] flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors">
+              <label className="h-44 rounded-xl border border-dashed border-white/15 bg-[#0c0c0f] hover:bg-white/[0.03] flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors">
                 <Upload className="h-6 w-6 text-zinc-400" />
                 <span className="text-xs font-medium text-zinc-300">
                   Click to upload image or short video
@@ -251,15 +251,14 @@ export default function CreateStoryModal({
           </>
         )}
 
-        <m.button
+        <button
           type="submit"
-          whileTap={{ scale: 0.98 }}
           disabled={submitting}
-          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>Share Story</span>
-        </m.button>
+        </button>
       </form>
     </MotionModal>
   )

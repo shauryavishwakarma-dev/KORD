@@ -213,15 +213,14 @@ export default function CommunityModal({
                 className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25"
               />
             </div>
-            <m.button
+            <button
               type="submit"
-              whileTap={{ scale: 0.98 }}
               disabled={submitting || !name.trim()}
-              className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Create Community</span>
-            </m.button>
+            </button>
           </form>
         ) : (
           <form onSubmit={handleJoin} className="space-y-4">
@@ -238,15 +237,14 @@ export default function CommunityModal({
                 className="w-full px-3.5 py-2.5 bg-[#0c0c0f] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/25 font-mono"
               />
             </div>
-            <m.button
+            <button
               type="submit"
-              whileTap={{ scale: 0.98 }}
               disabled={submitting || !inviteCode.trim()}
-              className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Join Community</span>
-            </m.button>
+            </button>
           </form>
         )}
       </div>

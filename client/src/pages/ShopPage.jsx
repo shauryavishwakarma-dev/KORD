@@ -225,7 +225,7 @@ export default function ShopPage({
                       <div key={tx.id} className="py-2 flex items-center justify-between gap-2 text-xs">
                         <span className="text-[var(--text-normal)] truncate">{tx.reason}</span>
                         <span
-                          className={`font-mono font-bold shrink-0 ${
+                          className={`font-mono font-semibold tabular-nums shrink-0 ${
                             tx.amount >= 0 ? 'text-[var(--success)]' : 'text-[var(--danger)]'
                           }`}
                         >
@@ -306,12 +306,11 @@ export default function ShopPage({
             return (
               <m.div
                 key={item.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.25) }}
-                whileHover={{ y: -3 }}
+                transition={{ duration: 0.14, delay: Math.min(idx * 0.02, 0.16) }}
                 onClick={() => setPreviewItem(item)}
-                className="cursor-pointer rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.08] hover:border-[var(--accent)]/60 transition-colors p-4 flex flex-col justify-between gap-3"
+                className="cursor-pointer rounded-lg bg-[var(--bg-surface)] border border-white/[0.08] hover:border-[var(--accent)]/60 transition-colors duration-150 p-4 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-3">
                   {/* Live GPU CSS Preview */}

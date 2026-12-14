@@ -286,16 +286,15 @@ export default function AddFriendModal({
                       )}
 
                       {relation === 'none' && (
-                        <m.button
+                        <button
                           type="button"
-                          whileTap={{ scale: 0.95 }}
                           disabled={isBusy}
                           onClick={() => handleSendRequest(person.id)}
-                          className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0"
+                          className="px-3 py-1.5 rounded-md bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:opacity-90 disabled:opacity-50 text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         >
-                          <UserPlus className="h-3.5 w-3.5" />
+                          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{isBusy ? 'Sending...' : 'Add Friend'}</span>
-                        </m.button>
+                        </button>
                       )}
                     </li>
                   )
@@ -372,26 +371,24 @@ export default function AddFriendModal({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <m.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.94 }}
                       disabled={isBusy}
                       onClick={() => handleRespondRequest(req.id, 'accepted')}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors"
+                      className="px-3 py-1.5 rounded-md bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:opacity-90 disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Accept</span>
-                    </m.button>
-                    <m.button
+                    </button>
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.94 }}
                       disabled={isBusy}
                       onClick={() => handleRespondRequest(req.id, 'rejected')}
-                      className="px-3 py-1.5 rounded-lg bg-[#141418] border border-white/10 text-zinc-300 hover:bg-white/10 disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors"
+                      className="px-3 py-1.5 rounded-md bg-[var(--bg-surface)] border border-white/10 text-zinc-300 hover:bg-white/10 active:opacity-90 disabled:opacity-50 text-xs font-medium flex items-center gap-1 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
-                      <XCircle className="h-3.5 w-3.5" />
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Reject</span>
-                    </m.button>
+                    </button>
                   </div>
                 </li>
               )

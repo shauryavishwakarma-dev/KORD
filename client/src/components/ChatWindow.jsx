@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   MessageSquare,
   Hash,
@@ -116,7 +117,6 @@ export default function ChatWindow({
   } = useHuddle()
 
   const scrollContainerRef = useRef(null)
-  const messagesEndRef = useRef(null)
   const swipeStartRef = useRef(null)
   const isAtBottomRef = useRef(true)
   const prevMsgCountRef = useRef(0)
@@ -127,6 +127,7 @@ export default function ChatWindow({
   const [droppedFile, setDroppedFile] = useState(null)
   const [lightboxMsg, setLightboxMsg] = useState(null)
   const [showNewMessagesPill, setShowNewMessagesPill] = useState(false)
+  const [unreadWhileScrolledUp, setUnreadWhileScrolledUp] = useState(0)
   const [forceEditMessageId, setForceEditMessageId] = useState(null)
   const [replyingTo, setReplyingTo] = useState(null)
   const [highlightedId, setHighlightedId] = useState(null)
@@ -141,19 +142,12 @@ export default function ChatWindow({
     setPinsOpen(false)
     setLightboxMsg(null)
     setShowNewMessagesPill(false)
+    setUnreadWhileScrolledUp(0)
     setForceEditMessageId(null)
     setReplyingTo(null)
     isAtBottomRef.current = true
     prevMsgCountRef.current = 0
   }, [targetKey])
-
-  const handleJumpToMessage = (msgId) => {
-    const el = document.getElementById(`msg-${msgId}`)
-    if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    setHighlightedId(msgId)
-    setTimeout(() => setHighlightedId(null), 1600)
-  }
 
   const visibleMessages = useMemo(() => {
     const now = Date.now()
@@ -166,9 +160,79 @@ export default function ChatWindow({
     return map
   }, [visibleMessages])
 
+  const virtualItems = useMemo(() => {
+    const items = []
+    for (let idx = 0; idx < visibleMessages.length; idx += 1) {
+      const msg = visibleMessages[idx]
+      const prev = idx > 0 ? visibleMessages[idx - 1] : null
+      const prevDay = prev ? new Date(prev.created_at).toDateString() : null
+      const currDay = new Date(msg.created_at).toDateString()
+      const showDateDivider = !prev || prevDay !== currDay
+
+      const within5Min =
+        prev &&
+        new Date(msg.created_at).getTime() - new Date(prev.created_at).getTime() <
+          5 * 60 * 1000
+      const isGroupedWithPrev = Boolean(
+        !showDateDivider && prev && prev.sender_id === msg.sender_id && within5Min
+      )
+
+      if (showDateDivider) {
+        items.push({ type: 'date', id: `date-${currDay}-${msg.id}`, date: msg.created_at })
+      }
+      items.push({ type: 'message', id: msg.id, msg, idx, isGroupedWithPrev })
+    }
+    for (const poll of polls) {
+      items.push({ type: 'poll', id: `poll-${poll.id}`, poll })
+    }
+    if (isFriendTyping) {
+      items.push({ type: 'typing', id: 'typing-wave', username: friend?.username })
+    }
+    return items
+  }, [visibleMessages, polls, isFriendTyping, friend?.username])
+
+  const rowVirtualizer = useVirtualizer({
+    count: virtualItems.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: (i) => {
+      const item = virtualItems[i]
+      if (!item) return 68
+      if (item.type === 'date') return 40
+      if (item.type === 'typing') return 32
+      if (item.type === 'poll') return 180
+      return 68
+    },
+    overscan: 8,
+    getItemKey: (i) => virtualItems[i]?.id ?? i,
+  })
+
+  const handleJumpToMessage = (msgId) => {
+    const vIdx = virtualItems.findIndex((it) => it.type === 'message' && it.msg.id === msgId)
+    if (vIdx >= 0) {
+      rowVirtualizer.scrollToIndex(vIdx, { align: 'center', behavior: 'smooth' })
+    } else {
+      const el = document.getElementById(`msg-${msgId}`)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    setHighlightedId(msgId)
+    setTimeout(() => setHighlightedId(null), 1600)
+  }
+
   const scrollToBottom = (behavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior })
+    if (virtualItems.length > 0) {
+      rowVirtualizer.scrollToIndex(virtualItems.length - 1, {
+        align: 'end',
+        behavior: behavior === 'auto' ? 'auto' : 'smooth',
+      })
+    }
+    requestAnimationFrame(() => {
+      const el = scrollContainerRef.current
+      if (el) {
+        el.scrollTop = el.scrollHeight
+      }
+    })
     setShowNewMessagesPill(false)
+    setUnreadWhileScrolledUp(0)
     isAtBottomRef.current = true
   }
 
@@ -183,10 +247,12 @@ export default function ChatWindow({
     }
 
     if (messages.length > prevMsgCountRef.current) {
+      const delta = messages.length - prevMsgCountRef.current
       if (isAtBottomRef.current) {
         scrollToBottom('smooth')
       } else {
         setShowNewMessagesPill(true)
+        setUnreadWhileScrolledUp((c) => c + delta)
       }
     }
     prevMsgCountRef.current = messages.length
@@ -198,7 +264,10 @@ export default function ChatWindow({
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
     const atBottom = distanceFromBottom < 80
     isAtBottomRef.current = atBottom
-    if (atBottom) setShowNewMessagesPill(false)
+    if (atBottom) {
+      setShowNewMessagesPill(false)
+      setUnreadWhileScrolledUp(0)
+    }
 
     if (el.scrollTop < 60 && hasMoreMessages && !loadingOlder && onLoadOlder) {
       const prevScrollHeight = el.scrollHeight
@@ -231,31 +300,29 @@ export default function ChatWindow({
           </button>
         )}
         <m.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.14 }}
           className="flex flex-col items-center"
         >
-          <div className="h-14 w-14 rounded-2xl obsidian-elevated flex items-center justify-center text-zinc-300 mb-4">
+          <div className="h-14 w-14 rounded-xl bg-[var(--bg-elevated)] border border-white/[0.06] flex items-center justify-center text-zinc-300 mb-4">
             <MessageSquare className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-semibold tracking-tight text-white">Kord</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">Kord</h2>
           <p className="text-sm text-zinc-500 mt-1.5 max-w-sm">
             Select a friend, group, or community channel to start messaging in real time.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <m.button
+            <button
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
               onClick={onOpenSearch}
-              className="px-3 py-1.5 rounded-xl bg-[#121216] border border-white/[0.07] text-xs text-zinc-300 hover:text-white hover:border-white/20 flex items-center gap-1.5 transition-colors"
+              className="px-3 py-1.5 rounded-md bg-[#121216] border border-white/[0.07] text-xs text-zinc-300 hover:text-white hover:border-white/20 active:opacity-90 flex items-center gap-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <kbd className="px-1.5 py-0.5 rounded bg-[#08080a] border border-white/[0.08] text-[10px] font-mono">
                 Ctrl+K
               </kbd>
               <span>Search</span>
-            </m.button>
+            </button>
             <span className="px-3 py-1.5 rounded-xl bg-[#121216] border border-white/[0.07] text-xs text-zinc-400 flex items-center gap-1.5">
               <kbd className="px-1.5 py-0.5 rounded bg-[#08080a] border border-white/[0.08] text-[10px] font-mono">
                 Enter
@@ -323,7 +390,7 @@ export default function ChatWindow({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-40 bg-black/80 backdrop-blur-xl border-2 border-dashed border-white/25 m-3 rounded-2xl flex flex-col items-center justify-center gap-2 pointer-events-none"
+            className="absolute inset-0 z-40 bg-black/80 border-2 border-dashed border-white/25 m-3 rounded-xl flex flex-col items-center justify-center gap-2 pointer-events-none"
           >
             <Upload className="h-8 w-8 text-white" />
             <p className="text-sm font-medium text-white">Drop file to attach</p>
@@ -424,26 +491,24 @@ export default function ChatWindow({
         <div className="flex items-center gap-2 shrink-0">
           {isDM && (
             <>
-              <m.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
                 onClick={() => startCall(friend, 'voice')}
                 title="Voice Call"
                 aria-label="Voice Call"
-                className="p-2 rounded-lg bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
+                className="p-2 rounded-md bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                <Phone className="h-3.5 w-3.5" />
-              </m.button>
-              <m.button
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
                 onClick={() => startCall(friend, 'video')}
                 title="Video Call"
                 aria-label="Video Call"
-                className="p-2 rounded-lg bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
+                className="p-2 rounded-md bg-[#141418] border border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20 active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                <Video className="h-3.5 w-3.5" />
-              </m.button>
+                <Video className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
               {onRemoveFriend && (
                 <button
                   type="button"
@@ -465,14 +530,13 @@ export default function ChatWindow({
                 const isActiveHuddle =
                   Boolean(activeHuddlesByConvId[conversation.id]) || inThisHuddle
                 return (
-                  <m.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.95 }}
                     onClick={() =>
                       inThisHuddle ? leaveHuddle() : joinHuddle(conversation)
                     }
                     title={inThisHuddle ? 'Leave Huddle' : 'Join Huddle'}
-                    className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-md border text-xs flex items-center gap-1.5 active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       inThisHuddle
                         ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400'
                         : isActiveHuddle
@@ -487,7 +551,7 @@ export default function ChatWindow({
                         <span className="w-0.5 h-full bg-emerald-400 rounded-full origin-bottom eq-bar-3" />
                       </div>
                     ) : (
-                      <Headphones className="h-3.5 w-3.5" />
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                     <span className="tabular-nums">
                       {inThisHuddle
@@ -496,34 +560,33 @@ export default function ChatWindow({
                         ? 'Join Huddle'
                         : 'Huddle'}
                     </span>
-                  </m.button>
+                  </button>
                 )
               })()}
 
               <div className="relative">
-                <m.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => setPinsOpen((p) => !p)}
                   title="Pinned messages"
-                  className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors tabular-nums ${
+                  className={`px-2.5 py-1.5 rounded-md border text-xs flex items-center gap-1.5 active:opacity-90 transition-colors duration-150 tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                     pinsOpen
                       ? 'bg-white/15 border-white/25 text-white'
                       : 'bg-[#141418] border-white/[0.08] text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Pin className="h-3.5 w-3.5" />
+                  <Pin className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{pinnedMessages.length}</span>
-                </m.button>
+                </button>
 
                 <AnimatePresence>
                   {pinsOpen && (
                     <m.div
-                      initial={{ opacity: 0, scale: 0.95, y: -4 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95, y: -4 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                      className="absolute right-0 mt-2 w-80 obsidian-elevated rounded-2xl backdrop-blur-xl z-30 overflow-hidden"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute right-0 mt-2 w-80 bg-[var(--bg-elevated)] border border-white/[0.08] rounded-lg shadow-xl z-30 overflow-hidden"
                     >
                       <div className="px-4 py-2.5 border-b border-white/[0.08] text-xs font-semibold text-white">
                         Pinned Messages
@@ -565,16 +628,15 @@ export default function ChatWindow({
             </>
           )}
 
-          <m.button
+          <button
             type="button"
-            whileTap={{ scale: 0.95 }}
             onClick={onOpenSearch}
             title="Search (Ctrl+K)"
-            className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-zinc-400 hover:text-white text-xs flex items-center gap-1.5 transition-colors"
+            className="px-2.5 py-1.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-zinc-400 hover:text-white text-xs flex items-center gap-1.5 active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline text-[11px] font-mono">Ctrl+K</span>
-          </m.button>
+          </button>
 
           {!isDM && conversation?.type === 'group' && onLeaveOrDeleteGroup && (
             <button
@@ -681,102 +743,113 @@ export default function ChatWindow({
             )}
           </div>
         ) : (
-          <div className="flex flex-col">
-            {visibleMessages.map((msg, idx) => {
-              const prev = idx > 0 ? visibleMessages[idx - 1] : null
-              const prevDay = prev ? new Date(prev.created_at).toDateString() : null
-              const currDay = new Date(msg.created_at).toDateString()
-              const showDateDivider = !prev || prevDay !== currDay
-
-              const within5Min =
-                prev &&
-                new Date(msg.created_at).getTime() - new Date(prev.created_at).getTime() <
-                  5 * 60 * 1000
-              const isGroupedWithPrev = Boolean(
-                !showDateDivider && prev && prev.sender_id === msg.sender_id && within5Min
-              )
-              const replyMsg = msg.reply_to_id ? messagesById[msg.reply_to_id] : null
-
+          <div
+            className="relative w-full"
+            style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+          >
+            {rowVirtualizer.getVirtualItems().map((vRow) => {
+              const item = virtualItems[vRow.index]
+              if (!item) return null
               return (
-                <div key={msg.id} className="flex flex-col">
-                  {showDateDivider && (
-                    <div className="sticky top-2 z-10 flex justify-center my-3 pointer-events-none">
-                      <span className="px-3 py-1 rounded-full bg-[#121216]/90 backdrop-blur-md border border-white/[0.07] text-[10px] font-medium text-zinc-400 shadow-sm">
-                        {formatDateDivider(msg.created_at)}
+                <div
+                  key={vRow.key}
+                  data-index={vRow.index}
+                  ref={rowVirtualizer.measureElement}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    transform: `translateY(${vRow.start}px)`,
+                  }}
+                >
+                  {item.type === 'date' && (
+                    <div className="flex justify-center my-3 pointer-events-none">
+                      <span className="px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.07] text-[10px] font-medium tabular-nums text-zinc-400 shadow-sm">
+                        {formatDateDivider(item.date)}
                       </span>
                     </div>
                   )}
-                  <MessageBubble
-                    message={msg}
-                    isOwn={msg.sender_id === currentUserId}
-                    currentUserId={currentUserId}
-                    isChannel={!isDM}
-                    isGroupedWithPrev={isGroupedWithPrev}
-                    isFirstMessage={idx === 0}
-                    chatLayout={chatLayout}
-                    isHighlighted={highlightedId === msg.id}
-                    replyToMessage={replyMsg}
-                    replyToSenderName={
-                      replyMsg ? profilesById[replyMsg.sender_id]?.username : ''
-                    }
-                    forceEditMessageId={forceEditMessageId}
-                    onClearForceEdit={() => setForceEditMessageId(null)}
-                    senderProfile={profilesById[msg.sender_id]}
-                    senderName={profilesById[msg.sender_id]?.username}
-                    roleColor={roleColorsByUserId[msg.sender_id]}
-                    reactions={reactionsByMessageId[msg.id] || []}
-                    replyCount={replyCountsByMessageId[msg.id] || 0}
-                    onToggleReaction={onToggleReaction}
-                    onOpenThread={!isDM ? onOpenThread : undefined}
-                    onTogglePin={!isDM ? onTogglePin : undefined}
-                    onEditMessage={!isDM ? onEditMessage : undefined}
-                    onDeleteMessage={!isDM ? onDeleteMessage : undefined}
-                    onRetryMessage={onRetryMessage}
-                    onReplyMessage={(m) => setReplyingTo(m)}
-                    onForwardMessage={onForwardMessage}
-                    onJumpToMessage={handleJumpToMessage}
-                    onOpenImage={(m) => setLightboxMsg(m)}
-                    onOpenProfile={onOpenProfile}
-                    onContextMenu={onMessageContextMenu}
-                  />
+
+                  {item.type === 'message' && (() => {
+                    const { msg, idx, isGroupedWithPrev } = item
+                    const replyMsg = msg.reply_to_id ? messagesById[msg.reply_to_id] : null
+                    return (
+                      <MessageBubble
+                        message={msg}
+                        isOwn={msg.sender_id === currentUserId}
+                        currentUserId={currentUserId}
+                        isChannel={!isDM}
+                        isGroupedWithPrev={isGroupedWithPrev}
+                        isFirstMessage={idx === 0}
+                        chatLayout={chatLayout}
+                        isHighlighted={highlightedId === msg.id}
+                        replyToMessage={replyMsg}
+                        replyToSenderName={
+                          replyMsg ? profilesById[replyMsg.sender_id]?.username : ''
+                        }
+                        forceEditMessageId={forceEditMessageId}
+                        onClearForceEdit={() => setForceEditMessageId(null)}
+                        senderProfile={profilesById[msg.sender_id]}
+                        senderName={profilesById[msg.sender_id]?.username}
+                        roleColor={roleColorsByUserId[msg.sender_id]}
+                        reactions={reactionsByMessageId[msg.id] || []}
+                        replyCount={replyCountsByMessageId[msg.id] || 0}
+                        onToggleReaction={onToggleReaction}
+                        onOpenThread={!isDM ? onOpenThread : undefined}
+                        onTogglePin={!isDM ? onTogglePin : undefined}
+                        onEditMessage={!isDM ? onEditMessage : undefined}
+                        onDeleteMessage={!isDM ? onDeleteMessage : undefined}
+                        onRetryMessage={onRetryMessage}
+                        onReplyMessage={(m) => setReplyingTo(m)}
+                        onForwardMessage={onForwardMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onOpenImage={(m) => setLightboxMsg(m)}
+                        onOpenProfile={onOpenProfile}
+                        onContextMenu={onMessageContextMenu}
+                      />
+                    )
+                  })()}
+
+                  {item.type === 'poll' && (
+                    <PollCard
+                      poll={item.poll}
+                      votes={pollVotesByPollId[item.poll.id] || []}
+                      currentUserId={currentUserId}
+                      creatorName={profilesById[item.poll.creator_id]?.username}
+                      onToggleVote={onTogglePollVote}
+                    />
+                  )}
+
+                  {item.type === 'typing' && (
+                    <TypingWaveBubble username={item.username} />
+                  )}
                 </div>
               )
             })}
-
-            {/* Inline Polls */}
-            {polls.map((poll) => (
-              <PollCard
-                key={poll.id}
-                poll={poll}
-                votes={pollVotesByPollId[poll.id] || []}
-                currentUserId={currentUserId}
-                creatorName={profilesById[poll.creator_id]?.username}
-                onToggleVote={onTogglePollVote}
-              />
-            ))}
-
-            <AnimatePresence>
-              {isFriendTyping && <TypingWaveBubble username={friend?.username} />}
-            </AnimatePresence>
           </div>
         )}
-        <div ref={messagesEndRef} />
         </div>
       </div>
 
-      {/* Floating "New messages ↓" pill */}
+      {/* Floating "Jump to latest" pill */}
       <AnimatePresence>
-        {showNewMessagesPill && (
+        {(showNewMessagesPill || unreadWhileScrolledUp > 0) && (
           <m.button
             type="button"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.14 }}
             onClick={() => scrollToBottom('smooth')}
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold shadow-2xl flex items-center gap-1.5 hover:bg-zinc-200"
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold tabular-nums shadow-lg flex items-center gap-1.5 hover:bg-zinc-200 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <span>New messages</span>
-            <ArrowDown className="h-3.5 w-3.5" />
+            <span>
+              {unreadWhileScrolledUp > 0
+                ? `Jump to latest (${unreadWhileScrolledUp})`
+                : 'Jump to latest'}
+            </span>
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           </m.button>
         )}
       </AnimatePresence>
@@ -823,7 +896,7 @@ export default function ChatWindow({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-6"
+            className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-6"
             onClick={() => setLightboxMsg(null)}
           >
             <div

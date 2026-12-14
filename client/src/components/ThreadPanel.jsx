@@ -44,15 +44,14 @@ export default function ThreadPanel({
           <MessageSquare className="h-4 w-4 text-zinc-400" />
           <h3 className="text-sm font-semibold text-white">Thread</h3>
         </div>
-        <m.button
+        <button
           type="button"
-          whileTap={{ scale: 0.9 }}
           onClick={onClose}
           aria-label="Close thread"
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+          className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <X className="h-4 w-4" />
-        </m.button>
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Parent + Replies */}

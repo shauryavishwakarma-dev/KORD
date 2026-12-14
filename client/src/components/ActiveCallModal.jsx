@@ -97,7 +97,7 @@ export default function ActiveCallModal() {
           onPointerCancel={() => {
             pipDragRef.current = null
           }}
-          className="fixed bottom-5 right-5 z-50 w-72 obsidian-elevated backdrop-blur-xl rounded-2xl p-3 space-y-2.5 cursor-grab active:cursor-grabbing touch-none"
+          className="fixed bottom-5 right-5 z-50 w-72 bg-[var(--bg-elevated)] border border-white/[0.08] shadow-xl rounded-xl p-3 space-y-2.5 cursor-grab active:cursor-grabbing touch-none"
         >
           <audio ref={remoteAudioRef} autoPlay playsInline />
           <div className="flex items-center justify-between gap-2">
@@ -116,41 +116,38 @@ export default function ActiveCallModal() {
                 </p>
               </div>
             </div>
-            <m.button
+            <button
               type="button"
-              whileTap={{ scale: 0.9 }}
               onClick={() => setIsMinimized(false)}
               title="Expand call"
               aria-label="Expand call"
-              className="p-1.5 rounded-lg bg-[#18181d] border border-white/[0.08] text-zinc-300 hover:text-white"
+              className="p-1.5 rounded-md bg-[var(--bg-base)] border border-white/[0.08] text-zinc-300 hover:text-white active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            </m.button>
+            </button>
           </div>
 
           <div className="flex items-center justify-center gap-2">
-            <m.button
+            <button
               type="button"
-              whileTap={{ scale: 0.92 }}
               onClick={toggleMute}
               aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-              className={`p-2 rounded-xl border ${
+              className={`p-2 rounded-md border active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 isMuted
                   ? 'bg-white text-black border-white'
-                  : 'bg-[#141418] text-zinc-200 border-white/[0.08]'
+                  : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08]'
               }`}
             >
               {isMuted ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
-            </m.button>
-            <m.button
+            </button>
+            <button
               type="button"
-              whileTap={{ scale: 0.92 }}
               onClick={endCall}
               aria-label="End call"
-              className="p-2 rounded-xl bg-red-600 text-white hover:bg-red-500"
+              className="p-2 rounded-md bg-[var(--danger)] text-white hover:bg-[var(--danger-hover)] active:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <PhoneOff className="h-4 w-4" aria-hidden="true" />
-            </m.button>
+            </button>
           </div>
         </m.div>
       </>
@@ -164,7 +161,8 @@ export default function ActiveCallModal() {
       aria-label={`Call with ${activeCall.peer?.username || 'peer'}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 bg-[#050507]/95 backdrop-blur-xl flex flex-col justify-between p-6"
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 flex flex-col justify-between p-6"
     >
       <audio ref={remoteAudioRef} autoPlay playsInline />
 
@@ -178,21 +176,20 @@ export default function ActiveCallModal() {
             {activeCall.status === 'ringing' ? 'Ringing...' : formatDuration(elapsed)}
           </p>
         </div>
-        <m.button
+        <button
           type="button"
-          whileTap={{ scale: 0.95 }}
           onClick={() => setIsMinimized(true)}
           title="Minimize to PiP"
           aria-label="Minimize call to picture-in-picture"
-          className="px-3 py-1.5 rounded-xl bg-[#111115] border border-white/[0.08] text-xs text-zinc-300 hover:text-white flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-md bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-zinc-300 hover:text-white active:opacity-90 flex items-center gap-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Minimize</span>
-        </m.button>
+        </button>
       </div>
 
       {/* Main Stage */}
-      <div className="flex-1 flex items-center justify-center relative my-4 overflow-hidden rounded-2xl bg-[#0c0c0f] obsidian-spotlight border border-white/[0.08]">
+      <div className="flex-1 flex items-center justify-center relative my-4 overflow-hidden rounded-xl bg-[var(--bg-canvas)] border border-white/[0.08]">
         {isVideo ? (
           <>
             <video
@@ -227,65 +224,61 @@ export default function ActiveCallModal() {
 
       {/* Floating Glassmorphic Controls Pill */}
       <div className="flex items-center justify-center pb-[env(safe-area-inset-bottom)]">
-        <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.06] shadow-2xl">
-        <m.button
+        <div className="inline-flex items-center gap-3 md:gap-2.5 px-4 py-3 md:py-2.5 rounded-full md:rounded-lg bg-[var(--bg-surface)] border border-white/[0.06] shadow-xl">
+        <button
           type="button"
-          whileTap={{ scale: 0.92 }}
           onClick={toggleMute}
           title={isMuted ? 'Unmute' : 'Mute'}
           aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-          className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
+          className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-lg border flex items-center justify-center transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
             isMuted
               ? 'bg-white text-black border-white'
               : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
           {isMuted ? <MicOff className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" /> : <Mic className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" />}
-        </m.button>
+        </button>
 
         {activeCall.callType === 'video' && (
-          <m.button
+          <button
             type="button"
-            whileTap={{ scale: 0.92 }}
             onClick={toggleCamera}
             title={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
             aria-label={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
-            className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-[8px] border flex items-center justify-center transition-colors ${
+            className={`h-14 w-14 md:h-11 md:w-11 rounded-full md:rounded-lg border flex items-center justify-center transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               isCameraOff
                 ? 'bg-white text-black border-white'
                 : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
             }`}
           >
             {isCameraOff ? <VideoOff className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" /> : <Video className="h-5 w-5 md:h-4.5 md:w-4.5" aria-hidden="true" />}
-          </m.button>
+          </button>
         )}
 
-        <m.button
+        <button
           type="button"
-          whileTap={{ scale: 0.92 }}
           onClick={toggleScreenShare}
           title={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
           aria-label={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
-          className={`hidden md:flex h-11 w-11 rounded-[8px] border items-center justify-center transition-colors ${
+          className={`hidden md:flex h-11 w-11 rounded-lg border items-center justify-center transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
             isScreenSharing
               ? 'bg-white text-black border-white'
               : 'bg-[var(--bg-base)] text-zinc-200 border-white/[0.08] hover:bg-zinc-800'
           }`}
         >
           <MonitorUp className="h-4.5 w-4.5" aria-hidden="true" />
-        </m.button>
+        </button>
 
-        <m.button
+        <button
           type="button"
-          whileTap={{ scale: 0.95 }}
           onClick={endCall}
           title="End call"
           aria-label="End call"
-          className="h-14 w-14 md:h-11 md:w-auto md:px-5 rounded-full md:rounded-[8px] bg-[var(--danger-hover)] hover:bg-[#A12828] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
+          className="h-14 w-14 md:h-11 md:w-auto md:px-5 rounded-full md:rounded-lg bg-[var(--danger-hover)] hover:bg-[var(--danger)] active:opacity-90 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <PhoneOff className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />
           <span className="hidden md:inline">End</span>
-        </m.button>
+        </button>
         </div>
       </div>
     </m.div>

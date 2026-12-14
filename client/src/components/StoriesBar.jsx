@@ -38,10 +38,8 @@ export default function StoriesBar({
         {/* Your Story */}
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div className="relative">
-            <m.button
+            <button
               type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.94 }}
               onClick={() =>
                 myStories.length > 0
                   ? onOpenStoryGroup({
@@ -51,40 +49,37 @@ export default function StoriesBar({
                     })
                   : onOpenCreateStory()
               }
-              className={`h-11 w-11 rounded-full flex items-center justify-center text-xs font-bold uppercase ${
+              className={`h-11 w-11 rounded-full flex items-center justify-center text-xs font-bold uppercase transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 myStories.length > 0
                   ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0c0c0f] bg-[#1a1a20] text-white'
                   : 'bg-[#141418] border border-white/15 text-zinc-300'
               }`}
             >
               {profile?.username?.slice(0, 2) || 'ME'}
-            </m.button>
-            <m.button
+            </button>
+            <button
               type="button"
-              whileTap={{ scale: 0.88 }}
               onClick={(e) => {
                 e.stopPropagation()
                 onOpenCreateStory()
               }}
               title="Add to your story"
               aria-label="Add to your story"
-              className="absolute -bottom-0.5 -right-0.5 h-4.5 w-4.5 rounded-full bg-white text-black border-2 border-[#0c0c0f] flex items-center justify-center hover:bg-zinc-200"
+              className="absolute -bottom-0.5 -right-0.5 h-4.5 w-4.5 rounded-full bg-white text-black border-2 border-[#0c0c0f] flex items-center justify-center hover:bg-zinc-200 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <Plus className="h-2.5 w-2.5 stroke-[3]" />
-            </m.button>
+            </button>
           </div>
           <span className="text-[10px] text-zinc-400 truncate max-w-[48px]">You</span>
         </div>
 
         {/* Friends' Stories */}
         {friendStoryGroups.map((group) => (
-          <m.button
+          <button
             key={group.userId}
             type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
             onClick={() => onOpenStoryGroup(group)}
-            className="flex flex-col items-center gap-1 shrink-0 group"
+            className="flex flex-col items-center gap-1 shrink-0 group active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-md"
           >
             <div className="relative h-12 w-12 flex items-center justify-center">
               {group.hasUnseen ? (
@@ -103,7 +98,7 @@ export default function StoriesBar({
             >
               {group.profile?.username}
             </span>
-          </m.button>
+          </button>
         ))}
       </div>
     </div>

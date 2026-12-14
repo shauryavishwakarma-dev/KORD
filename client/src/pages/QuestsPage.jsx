@@ -168,14 +168,14 @@ export default function QuestsPage({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--bg-base)] border border-[var(--warning)]/35 text-[var(--warning)] text-sm font-bold tabular-nums">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--bg-base)] border border-[var(--warning)]/35 text-[var(--warning)] text-sm font-semibold tabular-nums">
               <Coins className="h-4 w-4" aria-hidden="true" />
               <span>{profile?.orbs_balance ?? 0} Orbs</span>
             </div>
             <button
               type="button"
               onClick={onOpenShop}
-              className="px-4 py-2 rounded-[6px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="px-4 py-2 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>Open Shop</span>
@@ -185,7 +185,7 @@ export default function QuestsPage({
         </div>
 
         {/* Daily Master Bonus Banner */}
-        <div className="rounded-[8px] bg-[var(--bg-surface)] border border-[var(--warning)]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--warning)]/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
               <Gift className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
@@ -203,7 +203,7 @@ export default function QuestsPage({
                 />
               ))}
             </div>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-[var(--text-muted)] tabular-nums">
               {Math.min(3, claimedTodayCount)} / 3 Daily Quests Claimed Today
             </p>
           </div>
@@ -212,7 +212,7 @@ export default function QuestsPage({
             type="button"
             disabled={dailyBonusClaimed || claimedTodayCount < 3 || busyId === 'daily-bonus'}
             onClick={handleClaimBonus}
-            className={`px-4 py-2 rounded-[4px] text-xs font-semibold shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+            className={`px-4 py-2 rounded-md text-xs font-semibold shrink-0 transition-colors duration-150 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               dailyBonusClaimed
                 ? 'bg-[var(--bg-base)] text-[var(--success)] border border-[var(--success)]/30'
                 : claimedTodayCount >= 3
@@ -221,7 +221,7 @@ export default function QuestsPage({
             }`}
           >
             {dailyBonusClaimed
-              ? 'Bonus Claimed ✓'
+              ? 'Bonus Claimed'
               : busyId === 'daily-bonus'
                 ? 'Claiming...'
                 : 'Claim +200 Orbs'}
@@ -269,11 +269,10 @@ export default function QuestsPage({
             return (
               <m.div
                 key={q.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: Math.min(idx * 0.04, 0.24) }}
-                whileHover={{ y: -2 }}
-                className="rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.08] hover:border-white/20 transition-colors overflow-hidden flex flex-col justify-between"
+                transition={{ duration: 0.14, delay: Math.min(idx * 0.03, 0.18) }}
+                className="rounded-lg bg-[var(--bg-surface)] border border-white/[0.08] hover:border-white/20 transition-colors duration-150 overflow-hidden flex flex-col justify-between"
               >
                 <div className="h-1.5 w-full" style={{ backgroundColor: q.accent_token || 'var(--accent)' }} />
                 <div className="p-5 space-y-4">
@@ -291,7 +290,7 @@ export default function QuestsPage({
                       </div>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] text-[11px] font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] text-[11px] font-semibold tabular-nums shrink-0">
                       <Coins className="h-3 w-3" aria-hidden="true" />
                       +{q.orb_reward}
                     </span>
@@ -335,9 +334,9 @@ export default function QuestsPage({
                         {busyId === q.id ? 'Claiming...' : `Claim +${q.orb_reward} Orbs`}
                       </button>
                     ) : isClaimed ? (
-                      <div className="w-full py-2 rounded-[4px] bg-[var(--bg-base)] border border-[var(--success)]/30 text-[var(--success)] text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <div className="w-full py-2 rounded-md bg-[var(--bg-base)] border border-[var(--success)]/30 text-[var(--success)] text-xs font-semibold flex items-center justify-center gap-1.5">
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Claimed ✓</span>
+                        <span>Claimed</span>
                       </div>
                     ) : (
                       <div className="w-full py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.06] text-center text-xs font-medium text-[var(--text-muted)]">

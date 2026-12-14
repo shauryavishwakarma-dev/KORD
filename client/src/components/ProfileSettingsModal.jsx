@@ -393,15 +393,14 @@ export default function ProfileSettingsModal({
               <span>Sign Out</span>
             </button>
           )}
-          <m.button
+          <button
             type="submit"
-            whileTap={{ scale: 0.98 }}
             disabled={saving}
-            className="flex-1 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-medium text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 flex items-center justify-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             <span>Save Changes</span>
-          </m.button>
+          </button>
         </div>
       </form>
     </MotionModal>

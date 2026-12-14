@@ -137,16 +137,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-[100dvh] w-full bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center px-4 py-6 overflow-y-auto overflow-x-hidden relative">
-      {/* Subtle Ambient Animated Orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[var(--accent)]/20 blur-3xl kord-ambient-orb"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[var(--success)]/15 blur-3xl kord-ambient-orb"
-        style={{ animationDelay: '-5s' }}
-      />
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         {/* Product Overview / Landing Preview */}
         <div className="space-y-5 text-center lg:text-left order-2 lg:order-1">
@@ -154,11 +144,11 @@ export default function AuthPage() {
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
             <span>Real-time Chat · Voice · Video · Servers</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-            One fast workspace for DMs, servers, and live calls.
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
+            DMs, servers, and live calls in one workspace.
           </h1>
           <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto lg:mx-0 leading-relaxed">
-            Kord combines instant direct messaging, community channels, threaded discussions, polls, and WebRTC voice/video huddles across web and native desktop apps.
+            Direct messages, community channels, threaded discussions, polls, and WebRTC voice/video huddles on web and desktop.
           </p>
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-2 max-w-lg mx-auto lg:mx-0">
@@ -185,7 +175,7 @@ export default function AuthPage() {
           {/* Static/CSS-only Workspace Preview Mockup */}
           <div
             aria-hidden="true"
-            className="hidden sm:block max-w-lg mx-auto lg:mx-0 rounded-[10px] bg-[var(--bg-surface)] border border-white/[0.08] shadow-2xl overflow-hidden text-left"
+            className="hidden sm:block max-w-lg mx-auto lg:mx-0 rounded-lg bg-[var(--bg-surface)] border border-white/[0.08] shadow-xl overflow-hidden text-left"
           >
             <div className="flex items-center justify-between px-3 py-2 bg-[var(--bg-dock)] border-b border-white/[0.06]">
               <div className="flex items-center gap-1.5">
@@ -219,7 +209,7 @@ export default function AuthPage() {
                 </div>
                 <div className="mt-2 px-2 py-1 rounded bg-[var(--success)]/10 border border-[var(--success)]/25 text-[var(--success)] text-[10px] font-medium flex items-center justify-between">
                   <span>Voice Lounge</span>
-                  <span>3</span>
+                  <span className="tabular-nums">3</span>
                 </div>
               </div>
               {/* Sample Messages */}
@@ -228,15 +218,15 @@ export default function AuthPage() {
                   <div className="flex items-start gap-2">
                     <span className="h-5 w-5 rounded-full bg-[var(--accent)]/25 text-[var(--accent)] text-[9px] font-bold flex items-center justify-center shrink-0">AR</span>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">aria <span className="text-[9px] font-normal text-[var(--text-muted)]">10:42 AM</span></p>
-                      <p className="text-[11px] text-[var(--text-normal)] truncate">v2.4 shipped — WebRTC TURN is live.</p>
+                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">aria <span className="text-[9px] font-normal tabular-nums text-[var(--text-muted)]">10:42 AM</span></p>
+                      <p className="text-[11px] text-[var(--text-normal)] truncate">Deploy finished — TURN relay checks passed.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="h-5 w-5 rounded-full bg-[var(--success)]/20 text-[var(--success)] text-[9px] font-bold flex items-center justify-center shrink-0">MK</span>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">mika <span className="text-[9px] font-normal text-[var(--text-muted)]">10:43 AM</span></p>
-                      <p className="text-[11px] text-[var(--text-normal)] truncate">Joining the huddle now!</p>
+                      <p className="text-[10px] font-semibold text-[var(--text-bright)]">mika <span className="text-[9px] font-normal tabular-nums text-[var(--text-muted)]">10:43 AM</span></p>
+                      <p className="text-[11px] text-[var(--text-normal)] truncate">Joining the huddle now.</p>
                     </div>
                   </div>
                 </div>
@@ -253,11 +243,11 @@ export default function AuthPage() {
           <InteractiveLamp isOn={isLampOn} onToggle={() => setIsLampOn((on) => !on)} />
 
           <m.div
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14 }}
             onMouseMove={handleCardMouseMove}
-            className={`spotlight-card relative z-10 w-full max-w-md bg-[var(--bg-surface)] rounded-[8px] p-5 sm:p-7 transition-all duration-300 ${
+            className={`spotlight-card relative z-10 w-full max-w-md bg-[var(--bg-surface)] rounded-xl p-5 sm:p-7 transition-colors duration-150 ${
               isLampOn
                 ? 'border border-white/25 border-t-white/40 shadow-[inset_0_1px_0_rgba(255,247,230,0.18),0_20px_50px_rgba(0,0,0,0.5)]'
                 : 'border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
@@ -277,7 +267,7 @@ export default function AuthPage() {
         </div>
 
         {/* Segmented Control */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-base)] border border-white/[0.06] rounded-xl mb-5">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-base)] border border-white/[0.06] rounded-lg mb-5">
           {[
             { id: 'signin', label: 'Sign In' },
             { id: 'signup', label: 'Create Account' },
@@ -286,7 +276,7 @@ export default function AuthPage() {
               key={tab.id}
               type="button"
               onClick={() => switchMode(tab.id)}
-              className={`relative py-2 text-xs font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
+              className={`relative py-2 text-xs font-medium rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                 mode === tab.id
                   ? 'bg-[var(--accent)] text-white shadow-sm'
                   : 'text-[var(--text-normal)] hover:text-white'
@@ -345,7 +335,7 @@ export default function AuthPage() {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="alex_dev"
                     autoComplete="username"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-md text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] transition-colors duration-150"
                   />
                 </div>
               </m.div>
@@ -365,7 +355,7 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
-                className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090c] border border-white/[0.08] rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-white/30 transition-colors"
+                className="w-full pl-10 pr-3.5 py-2.5 bg-[var(--bg-base)] border border-white/[0.08] rounded-md text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] focus:border-[var(--accent)] transition-colors duration-150"
               />
             </div>
           </div>
@@ -388,7 +378,7 @@ export default function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                className={`w-full pl-10 pr-10 py-2.5 rounded-xl text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] transition-all duration-300 ${
+                className={`w-full pl-10 pr-10 py-2.5 rounded-md text-sm text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] transition-colors duration-150 ${
                   isLampOn
                     ? 'bg-[var(--bg-dock)] border border-white/35 shadow-[inset_0_0_24px_rgba(255,247,230,0.08)]'
                     : 'bg-[var(--bg-base)] border border-white/[0.08] focus:border-[var(--accent)]'
@@ -409,7 +399,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+                  className="text-[11px] font-medium text-[var(--accent)] hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   Forgot password?
                 </button>
@@ -430,11 +420,10 @@ export default function AuthPage() {
             )}
           </div>
 
-          <m.button
+          <button
             type="submit"
             disabled={submitting}
-            whileTap={{ scale: 0.98 }}
-            className="w-full mt-2 py-2.5 px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] text-white font-medium text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 shadow-sm"
+            className="w-full mt-2 py-2.5 px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white font-medium text-sm rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]"
           >
             {submitting ? (
               <>
@@ -447,7 +436,7 @@ export default function AuthPage() {
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
-          </m.button>
+          </button>
         </form>
 
         <div className="my-4 flex items-center gap-3">
@@ -461,7 +450,7 @@ export default function AuthPage() {
             type="button"
             disabled={Boolean(oauthBusy)}
             onClick={() => handleOAuth('google')}
-            className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-3 rounded-md bg-[var(--bg-base)] hover:bg-[var(--surface-input)] active:opacity-90 border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors duration-150 flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -488,7 +477,7 @@ export default function AuthPage() {
             type="button"
             disabled={Boolean(oauthBusy)}
             onClick={() => handleOAuth('github')}
-            className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-base)] hover:bg-[var(--surface-input)] border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-3 rounded-md bg-[var(--bg-base)] hover:bg-[var(--surface-input)] active:opacity-90 border border-white/[0.08] text-xs font-medium text-[var(--text-primary)] disabled:opacity-50 transition-colors duration-150 flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />

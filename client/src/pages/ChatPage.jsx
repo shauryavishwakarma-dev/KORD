@@ -39,7 +39,6 @@ const ServerSettingsModal = lazy(() => import('../components/ServerSettingsModal
 const EditChannelModal = lazy(() => import('../components/EditChannelModal'))
 const DeleteConfirmModal = lazy(() => import('../components/DeleteConfirmModal'))
 const DownloadAppModal = lazy(() => import('../components/DownloadAppModal'))
-const QuestsModal = lazy(() => import('../components/QuestsModal'))
 const IncomingCallModal = lazy(() => import('../components/IncomingCallModal'))
 const ActiveCallModal = lazy(() => import('../components/ActiveCallModal'))
 
@@ -92,7 +91,6 @@ function ChatPageContent() {
   const [isCreateStoryOpen, setIsCreateStoryOpen] = useState(false)
   const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false)
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false)
-  const [isQuestsModalOpen, setIsQuestsModalOpen] = useState(false)
   const [isInboxOpen, setIsInboxOpen] = useState(false)
   const [fullProfileMember, setFullProfileMember] = useState(null)
   const [dailyQuests, setDailyQuests] = useState([])
@@ -1963,36 +1961,6 @@ function ChatPageContent() {
     }
   }, [currentHuddle?.conversation?.id, incrementDailyQuest])
 
-  const questStats = useMemo(() => {
-    const uid = user?.id
-    const ownDmCount = dmMessages.filter((m) => m.sender_id === uid).length
-    const ownChCount = channelMessages.filter((m) => m.sender_id === uid).length
-    const ownLastDmCount = Object.values(lastMessages).filter((m) => m?.sender_id === uid).length
-    const ownLastConvCount = Object.values(convLastMessages).filter((m) => m?.sender_id === uid).length
-    const sentCount = Math.max(ownDmCount + ownChCount, ownLastDmCount + ownLastConvCount)
-    const ownStoriesCount = stories.filter((s) => s.user_id === uid).length
-    const hasUsedVoice = Boolean(activeCall || currentHuddle || callLogs?.length > 0)
-    return {
-      sentCount,
-      friendsCount: friends.length,
-      communitiesCount: communities.length,
-      ownStoriesCount,
-      hasUsedVoice,
-    }
-  }, [
-    user?.id,
-    dmMessages,
-    channelMessages,
-    lastMessages,
-    convLastMessages,
-    stories,
-    activeCall,
-    currentHuddle,
-    callLogs,
-    friends.length,
-    communities.length,
-  ])
-
   const claimableQuestsCount = useMemo(() => {
     return userDailyQuests.filter((uq) => uq.status === 'completed').length
   }, [userDailyQuests])
@@ -2040,8 +2008,6 @@ function ChatPageContent() {
             }}
             onOpenCommunityModal={() => setIsCommunityModalOpen(true)}
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
-            onOpenQuestsModal={() => setIsQuestsModalOpen(true)}
-            claimableQuestsCount={claimableQuestsCount}
             onServerContextMenu={handleServerContextMenu}
             homeBadgeCount={totalHomeBadge}
           />
@@ -2052,7 +2018,12 @@ function ChatPageContent() {
             profile={profile}
             onChangePresence={handleChangePresence}
             onOpenSettings={() => setIsProfileSettingsOpen(true)}
-            onOpenQuestsModal={() => setIsQuestsModalOpen(true)}
+            onOpenQuests={() => {
+              setActiveView('home')
+              setActiveTarget(null)
+              setHomeSection('quests')
+              setMobileTab('messages')
+            }}
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
           />
         ) : (
@@ -2539,12 +2510,6 @@ function ChatPageContent() {
       <DownloadAppModal
         isOpen={isDownloadModalOpen}
         onClose={() => setIsDownloadModalOpen(false)}
-      />
-
-      <QuestsModal
-        isOpen={isQuestsModalOpen}
-        onClose={() => setIsQuestsModalOpen(false)}
-        questStats={questStats}
       />
 
       <StoryViewerModal
