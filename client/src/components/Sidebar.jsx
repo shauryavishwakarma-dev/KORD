@@ -40,6 +40,7 @@ import HuddleBar from './HuddleBar'
 import MobileBottomSheet from './MobileBottomSheet'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
+import GameActivityCard from './GameActivityCard'
 import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useToast } from '../context/ToastContext'
@@ -982,6 +983,8 @@ export default function Sidebar({
                       })}
                   </div>
                 </div>
+
+                <GameActivityCard activity={activitiesByUserId[profile?.id]} />
 
                 {/* Amp up your profile promo card */}
                 {!promoDismissed && (
