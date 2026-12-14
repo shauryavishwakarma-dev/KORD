@@ -22,9 +22,9 @@ const DEMO_PROFILE = {
   quest_streak: 4,
   plan_tier: 'pro',
   is_admin: true,
-  avatar_decoration: 'pulse-ring',
-  equipped_badges: ['badge-pioneer'],
-  unlocked_cosmetics: ['pulse-ring', 'aurora-glow', 'badge-pioneer'],
+  avatar_decoration: 'dec-pulse-ring',
+  equipped_badges: ['badge-orb-hunter'],
+  unlocked_cosmetics: ['dec-pulse-ring', 'fx-aurora-glow', 'badge-orb-hunter'],
 }
 
 const DEMO_QUESTS = [

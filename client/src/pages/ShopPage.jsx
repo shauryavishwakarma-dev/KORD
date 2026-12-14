@@ -22,6 +22,17 @@ import {
   getBannerStyle,
 } from '../lib/cosmetics'
 
+const LEGACY_COSMETIC_ALIASES = {
+  'pulse-ring': 'dec-pulse-ring',
+  'frame-pulse': 'dec-pulse-ring',
+  'aurora-glow': 'fx-aurora-glow',
+  'cyber-grid': 'dec-cyber-grid',
+  'solar-flare': 'dec-solar-flare',
+  pioneer: 'badge-orb-hunter',
+  'badge-pioneer': 'badge-orb-hunter',
+  'decision-maker': 'badge-streak-master',
+}
+
 export default function ShopPage({
   shopItems = [],
   unlockedCosmetics = [],
@@ -51,13 +62,24 @@ export default function ShopPage({
   }, [shopItems])
 
   const ownedSet = useMemo(() => {
-    const s = new Set(profile?.unlocked_cosmetics || [])
+    const s = new Set()
+    const addId = (raw) => {
+      if (!raw) return
+      s.add(raw)
+      if (LEGACY_COSMETIC_ALIASES[raw]) s.add(LEGACY_COSMETIC_ALIASES[raw])
+    }
+    for (const id of profile?.unlocked_cosmetics || []) addId(id)
     for (const c of unlockedCosmetics) {
-      if (c.cosmetic_id) s.add(c.cosmetic_id)
-      if (c.item_id) s.add(c.item_id)
+      addId(c.cosmetic_id)
+      addId(c.item_id)
     }
     return s
   }, [profile?.unlocked_cosmetics, unlockedCosmetics])
+
+  const ownedCatalogCount = useMemo(
+    () => catalog.filter((item) => ownedSet.has(item.id)).length,
+    [catalog, ownedSet]
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -236,7 +258,7 @@ export default function ShopPage({
               { id: 'profile_effect', label: 'Profile Effects' },
               { id: 'nameplate', label: 'Nameplates' },
               { id: 'badge', label: 'Badges' },
-              { id: 'owned', label: `Owned (${ownedSet.size})` },
+              { id: 'owned', label: `Owned (${ownedCatalogCount})` },
             ].map((t) => (
               <button
                 key={t.id}
@@ -377,6 +399,19 @@ export default function ShopPage({
               </m.div>
             )
           })}
+
+          {filtered.length === 0 && (
+            <div className="col-span-full rounded-lg bg-[var(--bg-surface)] border border-white/[0.08] p-10 text-center space-y-2">
+              <p className="text-sm font-medium text-[var(--text-bright)]">
+                {category === 'owned' ? 'No owned cosmetics yet' : 'No cosmetics match this filter'}
+              </p>
+              <p className="text-xs text-[var(--text-muted)]">
+                {category === 'owned'
+                  ? 'Complete Daily Quests to earn Orbs and unlock items in the Shop.'
+                  : 'Try clearing your search or switching rarity filters.'}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
