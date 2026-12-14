@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -78,6 +79,8 @@ function ChatPageContent() {
   const [convUnreadCounts, setConvUnreadCounts] = useState({})
   const [convLastMessages, setConvLastMessages] = useState({})
   const [onlineUserIds, setOnlineUserIds] = useState(() => new Set())
+  const [activitiesByUserId, setActivitiesByUserId] = useState({})
+  const [detectedGame, setDetectedGame] = useState('')
   const [isFriendTyping, setIsFriendTyping] = useState(false)
 
   // Modals
@@ -888,6 +891,32 @@ function ChatPageContent() {
     }
   }, [user?.id])
 
+  // Desktop auto-detect running games every 10s
+  useEffect(() => {
+    if (!isTauri() || !preferences.shareActivity) {
+      setDetectedGame('')
+      return
+    }
+    let cancelled = false
+    const poll = () => {
+      invoke('detect_running_game')
+        .then((game) => {
+          if (!cancelled) setDetectedGame(game || '')
+        })
+        .catch(() => {})
+    }
+    poll()
+    const timer = setInterval(poll, 10000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [preferences.shareActivity])
+
+  const activeGameName = preferences.shareActivity
+    ? detectedGame || preferences.currentActivity || ''
+    : ''
+
   // Realtime: Presence ('online-users')
   useEffect(() => {
     if (!user?.id) return
@@ -900,13 +929,21 @@ function ChatPageContent() {
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState()
         const visibleIds = new Set()
+        const nextActivities = {}
         for (const [uid, entries] of Object.entries(state)) {
           const latest = entries?.[0]
           if (latest?.presence_status !== 'invisible') {
             visibleIds.add(uid)
+            if (latest?.activity) {
+              nextActivities[uid] = {
+                name: latest.activity,
+                startedAt: latest.activity_started_at || latest.online_at,
+              }
+            }
           }
         }
         setOnlineUserIds(visibleIds)
+        setActivitiesByUserId(nextActivities)
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -914,6 +951,8 @@ function ChatPageContent() {
             user_id: user.id,
             presence_status: profile?.presence_status || 'online',
             online_at: new Date().toISOString(),
+            activity: activeGameName || null,
+            activity_started_at: activeGameName ? new Date().toISOString() : null,
           })
         }
       })
@@ -931,7 +970,7 @@ function ChatPageContent() {
       supabase.removeChannel(channel)
       supabase.removeChannel(notifyChannel)
     }
-  }, [user?.id, profile?.presence_status])
+  }, [user?.id, profile?.presence_status, activeGameName])
 
   // Realtime: DM messages
   useEffect(() => {
@@ -2055,6 +2094,7 @@ function ChatPageContent() {
             onOpenStoryGroup={(group) => setActiveStoryGroup(group)}
             onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
             onOpenSelfFullProfile={() => setFullProfileMember(profile)}
+            activitiesByUserId={activitiesByUserId}
             homeSection={homeSection}
             onSelectHomeSection={(sec) => {
               setActiveView('home')
@@ -2092,6 +2132,7 @@ function ChatPageContent() {
                   friends={friends}
                   friendRequests={friendRequests}
                   onlineUserIds={onlineUserIds}
+                  activitiesByUserId={activitiesByUserId}
                   profilesById={profilesById}
                   onSelectFriend={handleSelectFriend}
                   onStartCall={(friend, type) => startCall(friend, type)}
@@ -2199,6 +2240,7 @@ function ChatPageContent() {
             <MemberList
               members={activeMembers}
               onlineUserIds={onlineUserIds}
+              activitiesByUserId={activitiesByUserId}
               onSelectMember={(member) => setPopoutMember(member)}
               onClose={() => setShowMemberList(false)}
             />
@@ -2218,6 +2260,7 @@ function ChatPageContent() {
         <UserProfilePopout
           member={popoutMember}
           isOnline={popoutMember ? onlineUserIds.has(popoutMember.id) : false}
+          activity={popoutMember ? activitiesByUserId[popoutMember.id] : null}
           isSelf={popoutMember?.id === user?.id}
           onClose={() => setPopoutMember(null)}
           onOpenFullProfile={(member) => {
@@ -2432,6 +2475,7 @@ function ChatPageContent() {
         isOpen={Boolean(fullProfileMember)}
         member={fullProfileMember}
         isOnline={fullProfileMember ? onlineUserIds.has(fullProfileMember.id) : false}
+        activity={fullProfileMember ? activitiesByUserId[fullProfileMember.id] : null}
         isSelf={fullProfileMember?.id === user?.id}
         isFriend={friends.some((f) => f.id === fullProfileMember?.id)}
         isPending={friendRequests.some(

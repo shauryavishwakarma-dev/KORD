@@ -1,10 +1,11 @@
-import { Crown, X } from 'lucide-react'
+import { Crown, Gamepad2, X } from 'lucide-react'
 import DecoratedAvatar from './DecoratedAvatar'
 import { getNameplateCssClass } from '../lib/cosmetics'
 
 export default function MemberList({
   members = [], // [{ id, username, avatar, status_emoji, status_text, bio, banner_color, role, role_color }]
   onlineUserIds,
+  activitiesByUserId = {},
   onSelectMember,
   isOpen = true,
   onClose,
@@ -73,8 +74,15 @@ export default function MemberList({
                         <Crown className="h-3 w-3 text-amber-400 shrink-0" />
                       )}
                     </div>
-                    {statusLine && (
-                      <p className="text-[10px] text-zinc-400 truncate">{statusLine}</p>
+                    {activitiesByUserId[m.id]?.name ? (
+                      <p className="text-[10px] text-[var(--success)] font-medium truncate inline-flex items-center gap-1">
+                        <Gamepad2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">Playing {activitiesByUserId[m.id].name}</span>
+                      </p>
+                    ) : (
+                      statusLine && (
+                        <p className="text-[10px] text-zinc-400 truncate">{statusLine}</p>
+                      )
                     )}
                   </div>
                 </button>

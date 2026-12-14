@@ -15,6 +15,7 @@ import {
   Copy,
   Ban,
   Sparkles,
+  Gamepad2,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { usePreferences } from '../context/PreferencesContext'
@@ -34,6 +35,7 @@ export default function UserProfileModal({
   isOpen,
   member,
   isOnline,
+  activity = null,
   isSelf,
   isFriend,
   isPending,
@@ -372,9 +374,16 @@ export default function UserProfileModal({
 
             {/* Live Activity Card */}
             <div className="mb-4 px-3.5 py-2.5 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between text-xs">
-              <span className="text-[var(--text-normal)] font-medium">
-                {isOnline ? 'Online on Kord' : 'Offline'}
-              </span>
+              {activity?.name ? (
+                <span className="inline-flex items-center gap-2 text-[var(--success)] font-semibold">
+                  <Gamepad2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Playing {activity.name}</span>
+                </span>
+              ) : (
+                <span className="text-[var(--text-normal)] font-medium">
+                  {isOnline ? 'Online on Kord' : 'Offline'}
+                </span>
+              )}
               <span className="text-[11px] text-[var(--text-muted)]">
                 Member since {member.created_at ? new Date(member.created_at).toLocaleDateString() : '2026'}
               </span>

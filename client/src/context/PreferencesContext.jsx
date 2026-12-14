@@ -67,6 +67,8 @@ export const DEFAULT_PREFERENCES = {
   shareActivity: true,
   shareStatusActivity: true,
   allowActivityJoining: true,
+  currentActivity: '',
+  registeredGames: [],
 }
 
 function readCachedPreferences() {

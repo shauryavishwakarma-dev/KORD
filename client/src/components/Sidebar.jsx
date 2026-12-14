@@ -33,6 +33,7 @@ import {
   Award,
   User,
   PlusCircle,
+  Gamepad2,
 } from 'lucide-react'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
@@ -104,6 +105,7 @@ export default function Sidebar({
   onOpenStoryGroup,
   onOpenProfileSettings,
   onOpenSelfFullProfile,
+  activitiesByUserId = {},
   homeSection = null,
   onSelectHomeSection,
   onOpenInbox,
@@ -534,9 +536,12 @@ export default function Sidebar({
                       const isOnline = onlineUserIds.has(friend.id)
                       const unread = unreadCounts[friend.id] || 0
                       const lastMsg = lastMessages[friend.id]
-                      const statusLabel = friend.status_text
-                        ? `${friend.status_emoji || ''} ${friend.status_text}`.trim()
-                        : null
+                      const friendActivity = activitiesByUserId[friend.id]?.name
+                      const statusLabel = friendActivity
+                        ? `Playing ${friendActivity}`
+                        : friend.status_text
+                          ? `${friend.status_emoji || ''} ${friend.status_text}`.trim()
+                          : null
 
                       return (
                         <li key={friend.id} className="relative">
@@ -1175,9 +1180,15 @@ export default function Sidebar({
               {profile?.username || 'You'}
             </p>
             <p className="text-[10px] text-zinc-400 truncate">
-              {profile?.status_text
-                ? `${profile.status_emoji || ''} ${profile.status_text}`.trim()
-                : 'Online'}
+              {activitiesByUserId[profile?.id]?.name ? (
+                <span className="text-[var(--success)] font-medium">
+                  Playing {activitiesByUserId[profile.id].name}
+                </span>
+              ) : profile?.status_text ? (
+                `${profile.status_emoji || ''} ${profile.status_text}`.trim()
+              ) : (
+                'Online'
+              )}
             </p>
           </div>
         </button>

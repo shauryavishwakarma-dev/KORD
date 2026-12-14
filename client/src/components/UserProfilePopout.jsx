@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
-import { X, Crown, Send, Maximize2 } from 'lucide-react'
+import { X, Crown, Send, Maximize2, Gamepad2 } from 'lucide-react'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
 import { getBannerStyle, getNameplateCssClass } from '../lib/cosmetics'
@@ -9,6 +9,7 @@ import { getBannerStyle, getNameplateCssClass } from '../lib/cosmetics'
 export default function UserProfilePopout({
   member,
   isOnline,
+  activity = null,
   isSelf,
   onClose,
   onQuickMessage,
@@ -125,6 +126,22 @@ export default function UserProfilePopout({
               </div>
 
               <div className="h-px bg-white/[0.06]" />
+
+              {activity?.name && (
+                <div className="p-2.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--success)]/30 flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-[6px] bg-[var(--success)]/15 text-[var(--success)] flex items-center justify-center shrink-0">
+                    <Gamepad2 className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Playing a Game
+                    </p>
+                    <p className="text-xs font-semibold text-[var(--text-bright)] truncate">
+                      {activity.name}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">

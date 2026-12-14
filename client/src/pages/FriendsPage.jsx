@@ -17,6 +17,7 @@ export default function FriendsPage({
   friends = [],
   friendRequests = [],
   onlineUserIds = new Set(),
+  activitiesByUserId = {},
   profilesById = {},
   onSelectFriend,
   onStartCall,
@@ -271,7 +272,13 @@ export default function FriendsPage({
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[var(--text-bright)] truncate">{f.username}</p>
                           <p className="text-xs text-[var(--text-muted)] truncate">
-                            {f.status_text || (isOnline ? 'Online' : 'Offline')}
+                            {activitiesByUserId[f.id]?.name ? (
+                              <span className="text-[var(--success)] font-medium">
+                                Playing {activitiesByUserId[f.id].name}
+                              </span>
+                            ) : (
+                              f.status_text || (isOnline ? 'Online' : 'Offline')
+                            )}
                           </p>
                         </div>
                       </button>
@@ -334,7 +341,9 @@ export default function FriendsPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[var(--text-bright)] truncate">{f.username}</p>
-                  <p className="text-[11px] text-[var(--success)] truncate">Online on Kord</p>
+                  <p className="text-[11px] text-[var(--success)] truncate">
+                    {activitiesByUserId[f.id]?.name ? `Playing ${activitiesByUserId[f.id].name}` : 'Online on Kord'}
+                  </p>
                 </div>
               </button>
             ))}

@@ -143,6 +143,7 @@ export default function SettingsOverlay({
 
   // Account security state
   const [newPassword, setNewPassword] = useState('')
+  const [customGameInput, setCustomGameInput] = useState('')
   const [updatingPassword, setUpdatingPassword] = useState(false)
   const [identities, setIdentities] = useState([])
 
@@ -1394,14 +1395,123 @@ export default function SettingsOverlay({
               )}
 
               {activeTab === 'games' && (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <h2 className="text-xl font-bold text-[var(--text-bright)]">Registered Games</h2>
-                  <div className="p-5 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] text-center space-y-1">
-                    <Gamepad2 className="h-8 w-8 text-[var(--text-muted)] mx-auto" aria-hidden="true" />
-                    <p className="text-sm font-semibold text-[var(--text-bright)]">No game detected</p>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      Game detection is available in the Kord Desktop app.
+
+                  {/* Current Game Card */}
+                  <div
+                    className={`p-4 rounded-[8px] border flex items-center justify-between gap-4 ${
+                      draftPrefs.currentActivity
+                        ? 'bg-[var(--success)]/15 border-[var(--success)]/40'
+                        : 'bg-[var(--bg-base)] border-white/[0.06]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`h-10 w-10 rounded-[8px] flex items-center justify-center shrink-0 ${
+                          draftPrefs.currentActivity
+                            ? 'bg-[var(--success)] text-white'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[var(--text-bright)] truncate">
+                          {draftPrefs.currentActivity
+                            ? `Playing ${draftPrefs.currentActivity}`
+                            : 'No game active'}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          {draftPrefs.currentActivity
+                            ? 'Visible to your friends & server members when Share Activity is on'
+                            : 'Auto-detected on Kord Desktop, or pick a game below on Web'}
+                        </p>
+                      </div>
+                    </div>
+                    {draftPrefs.currentActivity && (
+                      <button
+                        type="button"
+                        onClick={() => setDraftPrefs((p) => ({ ...p, currentActivity: '' }))}
+                        className="px-3 py-1.5 rounded-[4px] bg-[var(--bg-base)] border border-white/10 text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Add / Set Custom Game */}
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Connect a Game or App
                     </p>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={customGameInput}
+                        onChange={(e) => setCustomGameInput(e.target.value)}
+                        placeholder="Enter game name (e.g. Valorant, Minecraft, GTA V)"
+                        className="flex-1 px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      />
+                      <button
+                        type="button"
+                        disabled={!customGameInput.trim()}
+                        onClick={() => {
+                          const g = customGameInput.trim()
+                          if (!g) return
+                          setDraftPrefs((p) => ({
+                            ...p,
+                            currentActivity: g,
+                            registeredGames: Array.from(new Set([...(p.registeredGames || []), g])),
+                          }))
+                          setCustomGameInput('')
+                        }}
+                        className="px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        Set Playing
+                      </button>
+                    </div>
+
+                    <div className="pt-1">
+                      <p className="text-[11px] font-semibold text-[var(--text-muted)] mb-2">
+                        Quick Pick Popular Games
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          'Minecraft',
+                          'Valorant',
+                          'Counter-Strike 2',
+                          'Grand Theft Auto V',
+                          'Roblox',
+                          'League of Legends',
+                          'Fortnite',
+                          'Apex Legends',
+                          'Elden Ring',
+                          'Spotify',
+                        ].map((g) => {
+                          const active = draftPrefs.currentActivity === g
+                          return (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() =>
+                                setDraftPrefs((p) => ({
+                                  ...p,
+                                  currentActivity: active ? '' : g,
+                                }))
+                              }
+                              className={`px-2.5 py-1 rounded-[4px] text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                                active
+                                  ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                                  : 'bg-[var(--bg-surface)] text-[var(--text-normal)] border-white/[0.08] hover:text-white'
+                              }`}
+                            >
+                              {g}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
