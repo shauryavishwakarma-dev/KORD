@@ -137,6 +137,9 @@ export default function ChatWindow({
       ? `dm:${activeTarget.friend.id}`
       : `conv:${activeTarget.conversation.id}`
     : ''
+  const isDM = activeTarget?.kind === 'dm'
+  const friend = isDM ? activeTarget.friend : null
+  const conversation = !isDM && activeTarget ? activeTarget.conversation : null
 
   useEffect(() => {
     setPinsOpen(false)
@@ -340,10 +343,6 @@ export default function ChatWindow({
       </main>
     )
   }
-
-  const isDM = activeTarget.kind === 'dm'
-  const friend = isDM ? activeTarget.friend : null
-  const conversation = !isDM ? activeTarget.conversation : null
 
   return (
     <main

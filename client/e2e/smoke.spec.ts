@@ -71,7 +71,7 @@ async function setupMockSupabase(page) {
       })
     }
 
-    if (url.includes('/rest/v1/profiles')) {
+    if (url.includes('/rest/v1/profiles') || url.includes('/rest/v1/public_profiles')) {
       if (method === 'PATCH') {
         return route.fulfill({
           status: 200,
@@ -79,11 +79,47 @@ async function setupMockSupabase(page) {
           body: JSON.stringify([MOCK_PROFILE]),
         })
       }
+      const friendProfile = {
+        ...MOCK_PROFILE,
+        id: '00000000-0000-4000-8000-000000000002',
+        username: 'friend1',
+      }
       const isSingle = route.request().headers().accept?.includes('application/vnd.pgrst.object+json')
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(isSingle ? MOCK_PROFILE : [MOCK_PROFILE]),
+        body: JSON.stringify(isSingle ? MOCK_PROFILE : [MOCK_PROFILE, friendProfile]),
+      })
+    }
+
+    if (url.includes('/rest/v1/friend_requests')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'fr-1',
+            sender_id: MOCK_USER_ID,
+            receiver_id: '00000000-0000-4000-8000-000000000002',
+            status: 'accepted',
+          },
+        ]),
+      })
+    }
+
+    if (url.includes('/rest/v1/messages')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'msg-1',
+            sender_id: '00000000-0000-4000-8000-000000000002',
+            receiver_id: MOCK_USER_ID,
+            text: 'hello virtualized dm',
+            created_at: new Date().toISOString(),
+          },
+        ]),
       })
     }
 
@@ -211,6 +247,12 @@ test.describe('Kord Smoke Suite', () => {
     // Verify authenticated workspace loads (Skip to main content + Friends view)
     const skipLink = page.getByRole('link', { name: /Skip to main content/i })
     await expect(skipLink).toBeAttached({ timeout: 10_000 })
+
+    // Open a DM conversation and verify virtualized ChatWindow renders cleanly
+    const friendDmBtn = page.getByText('friend1').first()
+    await expect(friendDmBtn).toBeVisible({ timeout: 8_000 })
+    await friendDmBtn.click()
+    await expect(page.getByText('hello virtualized dm')).toBeVisible({ timeout: 5_000 })
 
     // Navigate to Quests and confirm daily reset countdown is visible
     const questsBtn = page.getByRole('button', { name: /^Quests$/i })
