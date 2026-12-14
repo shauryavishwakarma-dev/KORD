@@ -318,9 +318,17 @@ test.describe('Kord Smoke Suite', () => {
     await page.getByRole('button', { name: /^Quests$/i }).click()
     await expect(page.getByRole('heading', { name: /Daily Quests/i })).toBeVisible({ timeout: 5_000 })
 
-    // Navigate to Shop
+    // Navigate to Shop and verify zero horizontal overflow at 1280px and 1440px
     await page.getByRole('button', { name: /\bShop\b/i }).first().click()
     await expect(page.getByText(/Pulse Ring/i).first()).toBeVisible({ timeout: 5_000 })
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      const overflow = await page.evaluate(() => {
+        const main = document.getElementById('main-content')
+        return main ? main.scrollWidth > main.clientWidth : false
+      })
+      expect(overflow, `ShopPage horizontal overflow at ${width}px`).toBe(false)
+    }
 
     // Navigate to Admin Console
     await page.getByRole('button', { name: /Admin Console/i }).click()

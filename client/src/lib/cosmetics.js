@@ -40,12 +40,12 @@ export const COSMETIC_NAMEPLATES = [
 ]
 
 export const COSMETIC_BADGES = [
-  { id: 'badge-orb-hunter', category: 'badge', name: 'Orb Hunter', rarity: 'common', price: 150, icon: 'Award', color: 'var(--warning)' },
-  { id: 'badge-night-owl', category: 'badge', name: 'Night Owl', rarity: 'common', price: 200, icon: 'Moon', color: 'var(--text-link)' },
-  { id: 'badge-huddle-legend', category: 'badge', name: 'Huddle Legend', rarity: 'rare', price: 350, icon: 'Headphones', color: 'var(--success)' },
-  { id: 'badge-streak-master', category: 'badge', name: 'Streak Master', rarity: 'epic', price: 500, icon: 'Flame', color: 'var(--warning)' },
-  { id: 'badge-void-walker', category: 'badge', name: 'Void Walker', rarity: 'legendary', price: 750, icon: 'Orbit', color: 'var(--accent)' },
-  { id: 'badge-kord-sovereign', category: 'badge', name: 'Sovereign Crown', rarity: 'mythic', price: 1200, icon: 'Crown', color: 'var(--danger)' },
+  { id: 'badge-orb-hunter', category: 'badge', name: 'Orb Hunter', rarity: 'common', price: 150, icon: 'Award', color: 'var(--warning)', description: 'Earned from your first Orb milestones.' },
+  { id: 'badge-night-owl', category: 'badge', name: 'Night Owl', rarity: 'common', price: 200, icon: 'Moon', color: 'var(--text-link)', description: 'For late-night builders and voice regulars.' },
+  { id: 'badge-huddle-legend', category: 'badge', name: 'Huddle Legend', rarity: 'rare', price: 350, icon: 'Headphones', color: 'var(--success)', description: 'Awarded to frequent voice & video hosts.' },
+  { id: 'badge-streak-master', category: 'badge', name: 'Streak Master', rarity: 'epic', price: 500, icon: 'Flame', color: 'var(--warning)', description: 'Unlocked by keeping a daily quest streak.' },
+  { id: 'badge-void-walker', category: 'badge', name: 'Void Walker', rarity: 'legendary', price: 750, icon: 'Orbit', color: 'var(--accent)', description: 'Rare obsidian crest for top collectors.' },
+  { id: 'badge-kord-sovereign', category: 'badge', name: 'Kord Sovereign', rarity: 'mythic', price: 1200, icon: 'Crown', color: 'var(--danger)', description: 'Highest-tier profile crest on the platform.' },
 ]
 
 export const ALL_SHOP_CATALOG = [

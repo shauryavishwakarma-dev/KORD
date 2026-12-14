@@ -22,6 +22,15 @@ import {
   getBannerStyle,
 } from '../lib/cosmetics'
 
+const BADGE_DESCRIPTIONS = {
+  'badge-orb-hunter': 'Earned from your first Orb milestones.',
+  'badge-night-owl': 'For late-night builders and voice regulars.',
+  'badge-huddle-legend': 'Awarded to frequent voice & video hosts.',
+  'badge-streak-master': 'Unlocked by keeping a daily quest streak.',
+  'badge-void-walker': 'Rare obsidian crest for top collectors.',
+  'badge-kord-sovereign': 'Highest-tier profile crest on the platform.',
+}
+
 const LEGACY_COSMETIC_ALIASES = {
   'pulse-ring': 'dec-pulse-ring',
   'frame-pulse': 'dec-pulse-ring',
@@ -171,11 +180,11 @@ export default function ShopPage({
   }
 
   return (
-    <main id="main-content" className="flex-1 h-full bg-[var(--bg-canvas)] overflow-y-auto p-6">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <main id="main-content" className="flex-1 w-full min-w-0 h-full bg-[var(--bg-canvas)] overflow-y-auto overflow-x-hidden py-6">
+      <div className="max-w-6xl mx-auto px-6 space-y-6">
         {/* Top Shop Header */}
         <div className="rounded-[10px] bg-[var(--bg-surface)] border border-white/[0.08] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning)]">
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>{brand.name} Cosmetics Shop · {catalog.length} Items</span>
@@ -184,7 +193,7 @@ export default function ShopPage({
               Avatar Decorations, Profile Effects &amp; Nameplates
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Pure GPU-accelerated cosmetics unlocked with Orbs earned from Daily Quests.
+              Customize your profile with frames, effects, nameplates, and badges earned through daily quests.
             </p>
           </div>
 
@@ -250,8 +259,8 @@ export default function ShopPage({
         </div>
 
         {/* Category Tabs + Rarity + Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5 min-w-0">
             {[
               { id: 'all', label: 'All' },
               { id: 'avatar_decoration', label: 'Avatar Decorations' },
@@ -275,7 +284,7 @@ export default function ShopPage({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <select
               value={rarity}
               onChange={(e) => setRarity(e.target.value)}
@@ -290,21 +299,21 @@ export default function ShopPage({
               <option value="mythic">Mythic</option>
             </select>
 
-            <div className="relative">
+            <div className="relative min-w-0">
               <Search className="h-3.5 w-3.5 text-[var(--text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search cosmetics..."
-                className="pl-8 pr-3 py-1.5 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
             </div>
           </div>
         </div>
 
         {/* 28-Item Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((item, idx) => {
             const isOwned = ownedSet.has(item.id)
             const equipped = isItemEquipped(item)
@@ -321,8 +330,12 @@ export default function ShopPage({
                 className="cursor-pointer rounded-lg bg-[var(--bg-surface)] border border-white/[0.08] hover:border-[var(--accent)]/60 transition-colors duration-150 p-4 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-3">
-                  {/* Live GPU CSS Preview */}
-                  <div className="h-28 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-center relative overflow-hidden">
+                  {/* Preview Stage */}
+                  <div
+                    className={`h-32 relative overflow-hidden rounded-md bg-[var(--bg-base)] border border-white/[0.06] flex flex-col items-center justify-center ${
+                      item.category === 'badge' ? 'gap-2.5 px-3' : ''
+                    }`}
+                  >
                     {item.category === 'profile_effect' && (
                       <ProfileEffectOverlay effectId={item.id} />
                     )}
@@ -345,28 +358,54 @@ export default function ShopPage({
                     )}
                     {item.category === 'nameplate' && (
                       <span className={`text-base font-bold ${item.css_class || item.cssClass}`}>
-                        {profile?.username || 'KordUser'}
+                        {profile?.username || 'User'}
                       </span>
                     )}
                     {item.category === 'badge' && (
-                      <BadgeArtwork
-                        badgeId={item.id}
-                        color={badgeDef?.color}
-                        className="w-14 h-14"
-                      />
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 50% 40%, rgba(255,255,255,0.06) 0%, transparent 62%)',
+                          }}
+                        />
+                        <BadgeArtwork
+                          badgeId={item.id}
+                          color={badgeDef?.color}
+                          className="w-11 h-11 relative z-10"
+                        />
+                        <div className="relative z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-white/[0.06] max-w-full">
+                          <span className="h-4 w-4 rounded-full bg-[var(--accent)]/25 text-[var(--accent)] text-[9px] font-bold flex items-center justify-center shrink-0">
+                            {(profile?.username || 'U').slice(0, 1).toUpperCase()}
+                          </span>
+                          <span className="text-[11px] font-medium text-[var(--text-bright)] truncate">
+                            @{profile?.username || 'username'}
+                          </span>
+                          <BadgeArtwork
+                            badgeId={item.id}
+                            color={badgeDef?.color}
+                            className="w-3.5 h-3.5 shrink-0"
+                          />
+                        </div>
+                      </>
                     )}
-
-                    <span
-                      className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
-                      style={{ color: rMeta.color, backgroundColor: rMeta.bg }}
-                    >
-                      {rMeta.label}
-                    </span>
                   </div>
 
                   <div>
-                    <h2 className="text-sm font-bold text-[var(--text-bright)] truncate">{item.name}</h2>
-                    <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-0.5">{item.description}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-sm font-semibold text-[var(--text-bright)] truncate">{item.name}</h2>
+                      <span
+                        className="text-[10px] font-medium tracking-wide uppercase shrink-0"
+                        style={{ color: rMeta.color }}
+                      >
+                        {rMeta.label}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-0.5">
+                      {BADGE_DESCRIPTIONS[item.id] || item.description}
+                    </p>
                   </div>
                 </div>
 
