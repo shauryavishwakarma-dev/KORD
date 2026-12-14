@@ -54,9 +54,15 @@ export const DEFAULT_PREFERENCES = {
   contentFilter: 'non_friends', // 'all' | 'non_friends' | 'none'
   // Appearance & Chat Box extras
   appIcon: 'default',
+  colorThemeAccent: '',
   splitViewThreads: true,
   emojiAutocomplete: true,
+  autoConvertEmoticons: true,
   sendMessageButton: true,
+  showEmojiReactions: true,
+  showUserAvatars: true,
+  spoilerMode: 'on_click',
+  searchScope: 'selected',
   // Accessibility extras
   ttsRate: 1,
   showImageDescriptions: true,
@@ -118,12 +124,18 @@ export function PreferencesProvider({ children }) {
   useEffect(() => {
     const root = document.documentElement
     root.style.setProperty('--chat-font-size', `${preferences.fontSize}px`)
+    if (preferences.colorThemeAccent) {
+      root.style.setProperty('--accent', preferences.colorThemeAccent)
+    } else {
+      root.style.removeProperty('--accent')
+    }
     root.style.filter = preferences.saturation < 100 ? `saturate(${preferences.saturation}%)` : ''
     root.classList.toggle('kord-underline-links', Boolean(preferences.underlineLinks))
     root.classList.toggle('kord-high-contrast-focus', Boolean(preferences.highContrastFocus))
     root.classList.toggle('kord-reduced-motion', Boolean(preferences.reducedMotion))
   }, [
     preferences.fontSize,
+    preferences.colorThemeAccent,
     preferences.saturation,
     preferences.underlineLinks,
     preferences.highContrastFocus,
