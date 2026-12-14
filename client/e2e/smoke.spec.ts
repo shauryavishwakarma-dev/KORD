@@ -242,4 +242,17 @@ test.describe('Kord Smoke Suite', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: /User Settings/i })).not.toBeVisible()
   })
+
+  test('5. Meta description, canonical link, and custom 404 page work properly', async ({ page }) => {
+    await page.goto('/')
+    const metaDesc = page.locator('meta[name="description"]')
+    await expect(metaDesc).toHaveAttribute('content', /Kord/i)
+    const canonical = page.locator('link[rel="canonical"]')
+    await expect(canonical).toHaveAttribute('href', 'https://kord-chat.vercel.app/')
+
+    await page.goto('/nonexistent-route-404')
+    await expect(page.getByRole('heading', { name: /Page not found/i })).toBeVisible({ timeout: 5_000 })
+    await page.getByRole('button', { name: /Return to Kord/i }).click()
+    await expect(page).toHaveURL(/\/$/)
+  })
 })

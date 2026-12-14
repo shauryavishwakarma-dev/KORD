@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { PreferencesProvider } from './context/PreferencesContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import SplashScreen from './components/SplashScreen'
+import NotFoundPage from './components/NotFoundPage'
 import AuthPage from './pages/AuthPage'
 import ChatPage from './pages/ChatPage'
 import { isSupabaseConfigured } from './lib/supabase'
@@ -120,6 +121,9 @@ function PasswordRecoveryModal() {
 function AppContent() {
   const { session, loading } = useAuth()
   const [minDelayDone, setMinDelayDone] = useState(false)
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  )
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -128,7 +132,23 @@ function AppContent() {
     return () => clearTimeout(timer)
   }, [])
 
-  const showSplash = loading || !minDelayDone
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const isNotFound = pathname !== '/' && pathname !== '/index.html'
+  const showSplash = !isNotFound && (loading || !minDelayDone)
+
+  const handleGoHome = () => {
+    window.history.pushState({}, '', '/')
+    setPathname('/')
+  }
+
+  if (isNotFound) {
+    return <NotFoundPage onGoHome={handleGoHome} />
+  }
 
   return (
     <>
