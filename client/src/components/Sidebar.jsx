@@ -26,17 +26,18 @@ import {
   Trash2,
   Sparkles,
   ShoppingBag,
-  Compass,
   Inbox,
+  Coins,
 } from 'lucide-react'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
 import MobileBottomSheet from './MobileBottomSheet'
+import DecoratedAvatar from './DecoratedAvatar'
 import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useToast } from '../context/ToastContext'
 import { formatDuration, formatRelativeTime } from '../lib/formatters'
-import { getFrameMeta } from '../lib/cosmetics'
+import { getNameplateCssClass } from '../lib/cosmetics'
 
 function formatMessagePreview(msg, currentUserId) {
   if (!msg) return ''
@@ -346,15 +347,14 @@ export default function Sidebar({
         </div>
       )}
 
-      {/* Home View: Friends, Quests, Shop, Discover, Inbox + Stories */}
+      {/* Home View: Friends, Quests, Shop, Inbox + Stories */}
       {activeView === 'home' && (
         <>
           <div className="px-2 pt-2 space-y-0.5">
             {[
               { id: 'friends', label: 'Friends', icon: UserPlus, badge: pendingRequestsCount },
               { id: 'quests', label: 'Quests', icon: Sparkles, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' },
-              { id: 'shop', label: 'Shop', icon: ShoppingBag },
-              { id: 'discover', label: 'Discover', icon: Compass },
+              { id: 'shop', label: 'Shop', icon: ShoppingBag, orbsPill: profile?.orbs_balance ?? 0 },
             ].map((nav) => {
               const Icon = nav.icon
               const isActive = homeSection === nav.id && !activeTarget
@@ -379,6 +379,12 @@ export default function Sidebar({
                   {nav.badge > 0 && (
                     <span className={`min-w-[16px] h-4 px-1 rounded-full ${nav.badgeColor || 'bg-[var(--danger)]'} text-white text-[10px] font-bold tabular-nums flex items-center justify-center`}>
                       {nav.badge}
+                    </span>
+                  )}
+                  {typeof nav.orbsPill === 'number' && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] text-[10px] font-bold tabular-nums">
+                      <Coins className="h-2.5 w-2.5" aria-hidden="true" />
+                      {nav.orbsPill}
                     </span>
                   )}
                 </button>
@@ -884,30 +890,20 @@ export default function Sidebar({
         <button
           type="button"
           onClick={() => setPresenceMenuOpen((o) => !o)}
-          className="flex items-center gap-2 min-w-0 flex-1 text-left p-1 rounded-lg hover:bg-white/[0.05] transition-colors"
+          className="flex items-center gap-2 min-w-0 flex-1 text-left p-1 rounded-lg hover:bg-white/[0.05] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <div
-            className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0"
-            style={getFrameMeta(profile?.equipped_frame)?.ringStyle || undefined}
-          >
-            {profile?.avatar ? (
-              <img
-                src={profile.avatar}
-                alt={profile.username}
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              profile?.username?.slice(0, 2) || 'ME'
-            )}
-            <span
-              className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-base)] ${
-                PRESENCE_OPTIONS.find((o) => o.id === (profile?.presence_status || 'online'))?.dot ||
-                'bg-emerald-500'
-              }`}
-            />
-          </div>
+          <DecoratedAvatar
+            src={profile?.avatar}
+            username={profile?.username}
+            decorationId={profile?.avatar_decoration || profile?.equipped_frame}
+            sizeClass="h-8 w-8"
+            textClass="text-[11px]"
+            borderClass="border border-white/10"
+            isOnline={true}
+            ringBgClass="ring-[var(--bg-base)]"
+          />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-white truncate">
+            <p className={`text-xs font-semibold text-white truncate ${getNameplateCssClass(profile?.nameplate_style)}`}>
               {profile?.username || 'You'}
             </p>
             <p className="text-[10px] text-zinc-400 truncate">

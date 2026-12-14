@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { X, Crown, Send, Maximize2 } from 'lucide-react'
-import { getBannerStyle, getFrameMeta, getProfileEffectMeta } from '../lib/cosmetics'
+import DecoratedAvatar from './DecoratedAvatar'
+import ProfileEffectOverlay from './ProfileEffectOverlay'
+import { getBannerStyle, getNameplateCssClass } from '../lib/cosmetics'
 
 export default function UserProfilePopout({
   member,
@@ -53,8 +55,9 @@ export default function UserProfilePopout({
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full md:max-w-[320px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-t-[16px] md:rounded-[8px] overflow-hidden shadow-2xl pb-[env(safe-area-inset-bottom)] md:pb-0"
+          className="relative w-full md:max-w-[320px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-t-[16px] md:rounded-[8px] overflow-hidden shadow-2xl pb-[env(safe-area-inset-bottom)] md:pb-0"
         >
+          <ProfileEffectOverlay effectId={member.profile_effect} />
           {/* Banner */}
           <div
             className="h-20 relative cursor-pointer"
@@ -73,29 +76,25 @@ export default function UserProfilePopout({
 
           {/* Avatar overlapping banner */}
           <div className="px-4 pb-4">
-            <div className="relative -mt-9 mb-3 inline-block">
+            <div className="relative -mt-9 mb-3 inline-block z-20">
               <button
                 type="button"
                 onClick={() => onOpenFullProfile?.(member)}
                 aria-label={`View ${member.username}'s full profile`}
-                className="h-16 w-16 rounded-full bg-[var(--bg-base)] border-4 border-[var(--bg-elevated)] text-[var(--text-bright)] text-lg font-bold uppercase flex items-center justify-center overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                style={getFrameMeta(member.avatar_decoration || member.equipped_frame)?.ringStyle || undefined}
+                className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                {member.avatar ? (
-                  <img
-                    src={member.avatar}
-                    alt={member.username}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  member.username?.slice(0, 2) || '?'
-                )}
+                <DecoratedAvatar
+                  src={member.avatar}
+                  username={member.username}
+                  decorationId={member.avatar_decoration || member.equipped_frame}
+                  sizeClass="h-16 w-16"
+                  textClass="text-lg"
+                  borderClass="border-4 border-[var(--bg-elevated)]"
+                  isOnline={isOnline}
+                  ringBgClass="ring-[var(--bg-elevated)]"
+                  dotSizeClass="h-3.5 w-3.5"
+                />
               </button>
-              <span
-                className={`absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full ring-3 ring-[var(--bg-elevated)] ${
-                  isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
-                }`}
-              />
             </div>
 
             {/* Identity */}
@@ -103,8 +102,8 @@ export default function UserProfilePopout({
               <div>
                 <div className="flex items-center gap-2">
                   <h3
-                    className="text-base font-semibold truncate"
-                    style={{ color: member.role_color || '#ffffff' }}
+                    className={`text-base font-semibold truncate ${getNameplateCssClass(member.nameplate_style)}`}
+                    style={!member.nameplate_style ? { color: member.role_color || 'var(--text-bright)' } : undefined}
                   >
                     {member.username}
                   </h3>

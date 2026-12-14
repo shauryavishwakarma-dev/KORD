@@ -10,7 +10,6 @@ import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import ThreadPanel from '../components/ThreadPanel'
 import MemberList from '../components/MemberList'
-import UserProfilePopout from '../components/UserProfilePopout'
 import ContextMenu from '../components/ContextMenu'
 import MobileBottomNav from '../components/MobileBottomNav'
 import MobileYouTab from '../components/MobileYouTab'
@@ -18,7 +17,6 @@ import { Copy, LogOut, Pencil, Pin, Reply, Settings, Trash2, UserPlus } from 'lu
 import { CallProvider, useCall } from '../context/CallContext'
 import { HuddleProvider, useHuddle } from '../context/HuddleContext'
 import { usePreferences } from '../context/PreferencesContext'
-import { QUEST_DEFINITIONS } from '../lib/cosmetics'
 
 const AddFriendModal = lazy(() => import('../components/AddFriendModal'))
 const CommunityModal = lazy(() => import('../components/CommunityModal'))
@@ -28,10 +26,10 @@ const SearchModal = lazy(() => import('../components/SearchModal'))
 const CreateStoryModal = lazy(() => import('../components/CreateStoryModal'))
 const StoryViewerModal = lazy(() => import('../components/StoryViewerModal'))
 const SettingsOverlay = lazy(() => import('../components/settings/SettingsOverlay'))
+const UserProfilePopout = lazy(() => import('../components/UserProfilePopout'))
 const UserProfileModal = lazy(() => import('../components/UserProfileModal'))
 const QuestsPage = lazy(() => import('../pages/QuestsPage'))
 const FriendsPage = lazy(() => import('../pages/FriendsPage'))
-const DiscoverPage = lazy(() => import('../pages/DiscoverPage'))
 const ShopPage = lazy(() => import('../pages/ShopPage'))
 const InboxPopover = lazy(() => import('../components/InboxPopover'))
 const ForwardModal = lazy(() => import('../components/ForwardModal'))
@@ -94,8 +92,10 @@ function ChatPageContent() {
   const [isQuestsModalOpen, setIsQuestsModalOpen] = useState(false)
   const [isInboxOpen, setIsInboxOpen] = useState(false)
   const [fullProfileMember, setFullProfileMember] = useState(null)
-  const [quests, setQuests] = useState([])
-  const [userQuests, setUserQuests] = useState([])
+  const [dailyQuests, setDailyQuests] = useState([])
+  const [userDailyQuests, setUserDailyQuests] = useState([])
+  const [dailyBonusClaimed, setDailyBonusClaimed] = useState(false)
+  const [shopItems, setShopItems] = useState([])
   const [unlockedCosmetics, setUnlockedCosmetics] = useState([])
   const [isPollModalOpen, setIsPollModalOpen] = useState(false)
   const [isServerSettingsOpen, setIsServerSettingsOpen] = useState(false)
@@ -211,7 +211,7 @@ function ChatPageContent() {
     if (unique.length === 0) return {}
     const { data, error } = await supabase
       .from('public_profiles')
-      .select('id, username, avatar, bio, banner_color, banner_url, pronouns, avatar_decoration, profile_effect, custom_links, equipped_banner, equipped_frame, presence_status, status_emoji, status_text, last_seen_at, created_at')
+      .select('id, username, avatar, bio, banner_color, banner_url, pronouns, avatar_decoration, profile_effect, nameplate_style, equipped_badges, custom_links, equipped_banner, equipped_frame, presence_status, status_emoji, status_text, last_seen_at, created_at')
       .in('id', unique)
     if (!error && data) {
       const map = {}
@@ -371,46 +371,64 @@ function ChatPageContent() {
 
   const fetchQuestsData = useCallback(async () => {
     if (!user?.id) return
-    const [qRes, uqRes, cosRes] = await Promise.all([
+    const todayUtc = new Date().toISOString().slice(0, 10)
+    const [qRes, uqRes, bonusRes, shopRes, cosRes] = await Promise.all([
       supabase
-        .from('quests')
-        .select('id, title, description, category, action_type, target_count, reward_type, reward_id, reward_label, accent_color, is_active')
+        .from('daily_quests')
+        .select('id, title, description, action_type, target_count, orb_reward, icon, accent_token, is_active')
         .eq('is_active', true),
       supabase
-        .from('user_quests')
-        .select('user_id, quest_id, status, progress, accepted_at, claimed_at')
-        .eq('user_id', user.id),
+        .from('user_daily_quests')
+        .select('user_id, quest_id, quest_date, status, progress, accepted_at, claimed_at')
+        .eq('user_id', user.id)
+        .eq('quest_date', todayUtc),
+      supabase
+        .from('user_daily_bonus')
+        .select('quest_date')
+        .eq('user_id', user.id)
+        .eq('quest_date', todayUtc)
+        .maybeSingle(),
+      supabase
+        .from('shop_items')
+        .select('id, name, description, category, rarity, orb_price, css_class, is_active')
+        .eq('is_active', true),
       supabase
         .from('user_cosmetics')
         .select('user_id, cosmetic_id, cosmetic_type, unlocked_at')
         .eq('user_id', user.id),
     ])
-    if (!qRes.error && qRes.data) setQuests(qRes.data)
-    if (!uqRes.error && uqRes.data) setUserQuests(uqRes.data)
+    if (!qRes.error && qRes.data) setDailyQuests(qRes.data)
+    if (!uqRes.error && uqRes.data) setUserDailyQuests(uqRes.data)
+    setDailyBonusClaimed(Boolean(bonusRes?.data))
+    if (!shopRes.error && shopRes.data) setShopItems(shopRes.data)
     if (!cosRes.error && cosRes.data) setUnlockedCosmetics(cosRes.data)
   }, [user?.id])
 
-  const bumpQuestProgress = useCallback(
+  const incrementDailyQuest = useCallback(
     async (actionType, amount = 1) => {
-      if (!user?.id || quests.length === 0) return
-      const matching = quests.filter((q) => q.action_type === actionType)
+      if (!user?.id || dailyQuests.length === 0) return
+      const todayUtc = new Date().toISOString().slice(0, 10)
+      const matching = dailyQuests.filter((q) => q.action_type === actionType)
+      let updated = false
       for (const q of matching) {
-        const uq = userQuests.find((item) => item.quest_id === q.id)
+        const uq = userDailyQuests.find((item) => item.quest_id === q.id)
         if (!uq || uq.status === 'claimed' || uq.progress >= q.target_count) continue
         const nextProgress = Math.min(q.target_count, (uq.progress || 0) + amount)
         const nextStatus = nextProgress >= q.target_count ? 'completed' : 'accepted'
         await supabase
-          .from('user_quests')
+          .from('user_daily_quests')
           .update({ progress: nextProgress, status: nextStatus })
           .eq('user_id', user.id)
           .eq('quest_id', q.id)
+          .eq('quest_date', todayUtc)
+        updated = true
         if (nextStatus === 'completed' && uq.status !== 'completed') {
-          toast.success(`Quest complete: ${q.title}! Claim your reward in Quests.`)
+          toast.success(`Daily Quest ready: ${q.title} (+${q.orb_reward} Orbs)!`)
         }
       }
-      fetchQuestsData()
+      if (updated) fetchQuestsData()
     },
-    [user?.id, quests, userQuests, toast, fetchQuestsData]
+    [user?.id, dailyQuests, userDailyQuests, toast, fetchQuestsData]
   )
 
   useEffect(() => {
@@ -1902,9 +1920,9 @@ function ChatPageContent() {
 
   useEffect(() => {
     if (currentHuddle?.conversation?.id) {
-      bumpQuestProgress('huddle_join', 1)
+      incrementDailyQuest('huddle_join', 1)
     }
-  }, [currentHuddle?.conversation?.id, bumpQuestProgress])
+  }, [currentHuddle?.conversation?.id, incrementDailyQuest])
 
   const questStats = useMemo(() => {
     const uid = user?.id
@@ -1937,11 +1955,8 @@ function ChatPageContent() {
   ])
 
   const claimableQuestsCount = useMemo(() => {
-    const completed = new Set(profile?.completed_quests || [])
-    return QUEST_DEFINITIONS.filter(
-      (q) => !completed.has(q.id) && q.getProgress({ profile, ...questStats }) >= q.target
-    ).length
-  }, [profile, questStats])
+    return userDailyQuests.filter((uq) => uq.status === 'completed').length
+  }, [userDailyQuests])
 
   const displayedMessages =
     activeTarget?.kind === 'dm' ? dmMessages : topLevelChannelMessages
@@ -2057,25 +2072,18 @@ function ChatPageContent() {
             <Suspense fallback={<div className="flex-1 bg-[var(--bg-canvas)]" />}>
               {homeSection === 'quests' ? (
                 <QuestsPage
-                  quests={quests}
-                  userQuests={userQuests}
+                  dailyQuests={dailyQuests}
+                  userDailyQuests={userDailyQuests}
+                  dailyBonusClaimed={dailyBonusClaimed}
                   onRefreshQuests={fetchQuestsData}
                   onOpenShop={() => setHomeSection('shop')}
                 />
               ) : homeSection === 'shop' ? (
                 <ShopPage
+                  shopItems={shopItems}
                   unlockedCosmetics={unlockedCosmetics}
+                  onRefreshShop={fetchQuestsData}
                   onGoToQuests={() => setHomeSection('quests')}
-                />
-              ) : homeSection === 'discover' ? (
-                <DiscoverPage
-                  joinedCommunities={communities}
-                  onSelectCommunity={(comm) => handleSelectCommunity(comm)}
-                  onJoinedCommunity={async (comm) => {
-                    await fetchCommunities()
-                    bumpQuestProgress('server_join', 1)
-                    handleSelectCommunity(comm)
-                  }}
                 />
               ) : (
                 <FriendsPage
@@ -2088,13 +2096,16 @@ function ChatPageContent() {
                   onAcceptRequest={async (req) => {
                     await supabase.from('friend_requests').update({ status: 'accepted' }).eq('id', req.id)
                     await fetchFriendRequests()
-                    bumpQuestProgress('message_or_friend', 1)
+                    incrementDailyQuest('social_action', 1)
                   }}
                   onRejectRequest={async (req) => {
                     await supabase.from('friend_requests').update({ status: 'rejected' }).eq('id', req.id)
                     await fetchFriendRequests()
                   }}
-                  onRefreshRequests={fetchFriendRequests}
+                  onRefreshRequests={() => {
+                    fetchFriendRequests()
+                    incrementDailyQuest('social_action', 1)
+                  }}
                 />
               )}
             </Suspense>
@@ -2125,13 +2136,14 @@ function ChatPageContent() {
               onOpenProfile={(member) => setPopoutMember(member)}
               onSendMessage={async (...args) => {
                 await handleSendMessage(...args)
-                bumpQuestProgress('message_or_friend', 1)
+                incrementDailyQuest('message_sent', 1)
+                if (activeTarget?.kind === 'dm') incrementDailyQuest('social_action', 1)
               }}
               onRetryMessage={handleRetryMessage}
               onTyping={handleTyping}
               onToggleReaction={async (...args) => {
                 await handleToggleReaction(...args)
-                bumpQuestProgress('story_or_react', 1)
+                incrementDailyQuest('reaction_add', 1)
               }}
               onOpenThread={(msg) => setActiveThreadParentId(msg.id)}
               onTogglePin={handleTogglePin}
@@ -2141,7 +2153,7 @@ function ChatPageContent() {
               onOpenPollModal={() => setIsPollModalOpen(true)}
               onTogglePollVote={async (...args) => {
                 await handleTogglePollVote(...args)
-                bumpQuestProgress('poll_action', 1)
+                incrementDailyQuest('poll_action', 1)
               }}
               onAddBookmark={handleAddBookmark}
               onDeleteBookmark={handleDeleteBookmark}
@@ -2170,7 +2182,7 @@ function ChatPageContent() {
               onClose={() => setActiveThreadParentId(null)}
               onSendReply={async (...args) => {
                 await handleSendReply(...args)
-                bumpQuestProgress('thread_reply', 1)
+                incrementDailyQuest('thread_reply', 1)
               }}
               onToggleReaction={handleToggleReaction}
               onEditMessage={handleEditMessage}
@@ -2200,26 +2212,27 @@ function ChatPageContent() {
         />
       )}
 
-      <UserProfilePopout
-        member={popoutMember}
-        isOnline={popoutMember ? onlineUserIds.has(popoutMember.id) : false}
-        isSelf={popoutMember?.id === user?.id}
-        onClose={() => setPopoutMember(null)}
-        onOpenFullProfile={(member) => {
-          setPopoutMember(null)
-          setFullProfileMember(member)
-        }}
-        onQuickMessage={async (member, text) => {
-          await handleSelectFriend(member)
-          await supabase.from('messages').insert({
-            sender_id: user.id,
-            receiver_id: member.id,
-            text,
-          })
-        }}
-      />
-
       <Suspense fallback={null}>
+        <UserProfilePopout
+          member={popoutMember}
+          isOnline={popoutMember ? onlineUserIds.has(popoutMember.id) : false}
+          isSelf={popoutMember?.id === user?.id}
+          onClose={() => setPopoutMember(null)}
+          onOpenFullProfile={(member) => {
+            setPopoutMember(null)
+            setFullProfileMember(member)
+          }}
+          onQuickMessage={async (member, text) => {
+            await handleSelectFriend(member)
+            await supabase.from('messages').insert({
+              sender_id: user.id,
+              receiver_id: member.id,
+              text,
+            })
+            incrementDailyQuest('message_sent', 1)
+            incrementDailyQuest('social_action', 1)
+          }}
+        />
         <AddFriendModal
         isOpen={isAddFriendOpen}
         onClose={() => setIsAddFriendOpen(false)}
@@ -2394,7 +2407,7 @@ function ChatPageContent() {
         currentUserId={user?.id}
         onStoryCreated={() => {
           fetchStories()
-          bumpQuestProgress('story_or_react', 1)
+          incrementDailyQuest('story_action', 1)
         }}
       />
 
@@ -2449,7 +2462,7 @@ function ChatPageContent() {
         isOpen={isInboxOpen}
         onClose={() => setIsInboxOpen(false)}
         pendingRequests={incomingPendingRequests}
-        completedQuests={userQuests.filter((uq) => uq.status === 'completed')}
+        completedQuests={userDailyQuests.filter((uq) => uq.status === 'completed')}
         unreadConversations={[
           ...friends
             .filter((f) => (unreadCounts[f.id] || 0) > 0)
@@ -2493,9 +2506,10 @@ function ChatPageContent() {
         currentUserId={user?.id}
         profilesById={profilesById}
         onClose={() => setActiveStoryGroup(null)}
-        onStoryViewed={(storyId) =>
+        onStoryViewed={(storyId) => {
           setViewedStoryIds((prev) => new Set([...prev, storyId]))
-        }
+          incrementDailyQuest('story_action', 1)
+        }}
         onDeleteStory={async (storyId) => {
           await supabase.from('stories').delete().eq('id', storyId)
           setStories((prev) => prev.filter((s) => s.id !== storyId))

@@ -1,5 +1,6 @@
 import { Crown, X } from 'lucide-react'
-import { getFrameMeta } from '../lib/cosmetics'
+import DecoratedAvatar from './DecoratedAvatar'
+import { getNameplateCssClass } from '../lib/cosmetics'
 
 export default function MemberList({
   members = [], // [{ id, username, avatar, status_emoji, status_text, bio, banner_color, role, role_color }]
@@ -49,31 +50,22 @@ export default function MemberList({
                       : ''
                   }`}
                 >
-                  <div
-                    className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-zinc-200 flex items-center justify-center text-[11px] font-bold uppercase shrink-0"
-                    style={getFrameMeta(m.equipped_frame)?.ringStyle || undefined}
-                  >
-                    {m.avatar ? (
-                      <img
-                        src={m.avatar}
-                        alt={m.username}
-                        className="h-full w-full rounded-full object-cover"
-                      />
-                    ) : (
-                      m.username?.slice(0, 2) || '?'
-                    )}
-                    <span
-                      className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${
-                        m.isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
-                      }`}
-                    />
-                  </div>
+                  <DecoratedAvatar
+                    src={m.avatar}
+                    username={m.username}
+                    decorationId={m.avatar_decoration || m.equipped_frame}
+                    sizeClass="h-8 w-8"
+                    textClass="text-[11px]"
+                    borderClass="border border-white/10"
+                    isOnline={m.isOnline}
+                    ringBgClass="ring-[var(--bg-sidebar)]"
+                  />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1">
                       <span
-                        className="text-xs font-medium truncate"
-                        style={{ color: m.role_color || '#f4f4f5' }}
+                        className={`text-xs font-medium truncate ${getNameplateCssClass(m.nameplate_style)}`}
+                        style={!m.nameplate_style ? { color: m.role_color || 'var(--text-bright)' } : undefined}
                       >
                         {m.username}
                       </span>

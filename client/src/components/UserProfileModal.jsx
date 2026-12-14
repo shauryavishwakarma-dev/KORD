@@ -19,11 +19,12 @@ import {
 import { supabase } from '../lib/supabase'
 import { usePreferences } from '../context/PreferencesContext'
 import { useToast } from '../context/ToastContext'
+import DecoratedAvatar from './DecoratedAvatar'
+import ProfileEffectOverlay from './ProfileEffectOverlay'
 import {
   COSMETIC_BADGES,
   getBannerStyle,
-  getFrameMeta,
-  getProfileEffectMeta,
+  getNameplateCssClass,
 } from '../lib/cosmetics'
 
 const FOCUSABLE_SELECTOR =
@@ -175,8 +176,6 @@ export default function UserProfileModal({
 
   if (!isOpen || !member) return null
 
-  const frameMeta = getFrameMeta(member.avatar_decoration || member.equipped_frame)
-  const effectMeta = getProfileEffectMeta(member.profile_effect)
   const earnedBadges = COSMETIC_BADGES.filter((b) =>
     targetCosmetics.some((c) => c.cosmetic_id === b.id)
   )
@@ -204,9 +203,7 @@ export default function UserProfileModal({
           onClick={(e) => e.stopPropagation()}
           className="relative w-full max-w-2xl rounded-[10px] bg-[var(--bg-elevated)] border border-white/10 shadow-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          {effectMeta && (
-            <div className="absolute inset-0 pointer-events-none z-10" style={effectMeta.overlayStyle} />
-          )}
+          <ProfileEffectOverlay effectId={member.profile_effect} />
 
           {/* Banner */}
           <div
@@ -227,20 +224,16 @@ export default function UserProfileModal({
             {/* Avatar + Top Action Bar */}
             <div className="flex flex-wrap items-end justify-between gap-3 -mt-12 mb-4">
               <div className="relative">
-                <div
-                  className="h-24 w-24 rounded-full bg-[var(--bg-base)] border-[6px] border-[var(--bg-elevated)] flex items-center justify-center text-2xl font-bold text-[var(--text-bright)] uppercase overflow-hidden"
-                  style={frameMeta?.ringStyle}
-                >
-                  {member.avatar ? (
-                    <img src={member.avatar} alt={member.username} className="h-full w-full object-cover" />
-                  ) : (
-                    member.username?.slice(0, 2) || '?'
-                  )}
-                </div>
-                <span
-                  className={`absolute bottom-1.5 right-1.5 h-5 w-5 rounded-full ring-4 ring-[var(--bg-elevated)] ${
-                    isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
-                  }`}
+                <DecoratedAvatar
+                  src={member.avatar}
+                  username={member.username}
+                  decorationId={member.avatar_decoration || member.equipped_frame}
+                  sizeClass="h-24 w-24"
+                  textClass="text-2xl"
+                  borderClass="border-[6px] border-[var(--bg-elevated)]"
+                  isOnline={isOnline}
+                  ringBgClass="ring-[var(--bg-elevated)]"
+                  dotSizeClass="h-5 w-5"
                 />
               </div>
 
@@ -340,7 +333,7 @@ export default function UserProfileModal({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 id={titleId} className="text-xl font-bold text-[var(--text-bright)]">
+                  <h2 id={titleId} className={`text-xl font-bold text-[var(--text-bright)] ${getNameplateCssClass(member.nameplate_style)}`}>
                     {member.username}
                   </h2>
                   {member.pronouns && (

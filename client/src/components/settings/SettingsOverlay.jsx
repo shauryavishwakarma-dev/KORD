@@ -30,13 +30,15 @@ import { supabase } from '../../lib/supabase'
 import { useTheme } from '../../context/ThemeContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
+import DecoratedAvatar from '../DecoratedAvatar'
+import ProfileEffectOverlay from '../ProfileEffectOverlay'
 import {
   COSMETIC_BADGES,
-  COSMETIC_FRAMES,
+  COSMETIC_DECORATIONS,
+  COSMETIC_NAMEPLATES,
   PROFILE_EFFECTS,
   getBannerStyle,
-  getFrameMeta,
-  getProfileEffectMeta,
+  getNameplateCssClass,
 } from '../../lib/cosmetics'
 
 const SECTIONS = [
@@ -155,6 +157,8 @@ export default function SettingsOverlay({
     status_text: p?.status_text || '',
     avatar_decoration: p?.avatar_decoration || p?.equipped_frame || '',
     profile_effect: p?.profile_effect || '',
+    nameplate_style: p?.nameplate_style || '',
+    equipped_badges: Array.isArray(p?.equipped_badges) ? p.equipped_badges : [],
     custom_links: Array.isArray(p?.custom_links) ? p.custom_links : [],
   })
 
@@ -276,6 +280,8 @@ export default function SettingsOverlay({
         avatar_decoration: draftProfile.avatar_decoration || null,
         equipped_frame: draftProfile.avatar_decoration || null,
         profile_effect: draftProfile.profile_effect || null,
+        nameplate_style: draftProfile.nameplate_style || null,
+        equipped_badges: draftProfile.equipped_badges || [],
         custom_links: draftProfile.custom_links,
       })
       await savePreferences(draftPrefs)
@@ -716,9 +722,27 @@ export default function SettingsOverlay({
                           className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         >
                           <option value="">None</option>
-                          {COSMETIC_FRAMES.filter((f) => unlockedSet.has(f.id)).map((f) => (
+                          {COSMETIC_DECORATIONS.filter((f) => unlockedSet.has(f.id)).map((f) => (
                             <option key={f.id} value={f.id}>
                               {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Nameplate Style
+                        </label>
+                        <select
+                          value={draftProfile.nameplate_style || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, nameplate_style: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <option value="">Default</option>
+                          {COSMETIC_NAMEPLATES.filter((n) => unlockedSet.has(n.id)).map((n) => (
+                            <option key={n.id} value={n.id}>
+                              {n.name}
                             </option>
                           ))}
                         </select>
@@ -745,25 +769,25 @@ export default function SettingsOverlay({
 
                     {/* Live Profile Card Preview */}
                     <div className="rounded-[8px] overflow-hidden bg-[var(--bg-base)] border border-white/[0.08] shadow-xl relative">
-                      {previewEffect && (
-                        <div className="absolute inset-0 pointer-events-none z-10" style={previewEffect.overlayStyle} />
-                      )}
+                      <ProfileEffectOverlay effectId={draftProfile.profile_effect} />
                       <div
                         className="h-20"
                         style={getBannerStyle(profile?.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
                       />
                       <div className="px-4 pb-4 relative z-20">
-                        <div
-                          className="-mt-8 mb-2 h-14 w-14 rounded-full bg-[var(--bg-elevated)] border-4 border-[var(--bg-base)] flex items-center justify-center text-sm font-bold text-[var(--text-bright)] overflow-hidden"
-                          style={previewFrame?.ringStyle}
-                        >
-                          {draftProfile.avatar ? (
-                            <img src={draftProfile.avatar} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            draftProfile.username?.slice(0, 2).toUpperCase() || '?'
-                          )}
+                        <div className="-mt-8 mb-2 inline-block">
+                          <DecoratedAvatar
+                            src={draftProfile.avatar}
+                            username={draftProfile.username}
+                            decorationId={draftProfile.avatar_decoration}
+                            sizeClass="h-14 w-14"
+                            textClass="text-sm"
+                            borderClass="border-4 border-[var(--bg-base)]"
+                          />
                         </div>
-                        <p className="text-sm font-bold text-[var(--text-bright)]">{draftProfile.username || 'Username'}</p>
+                        <p className={`text-sm font-bold text-[var(--text-bright)] ${getNameplateCssClass(draftProfile.nameplate_style)}`}>
+                          {draftProfile.username || 'Username'}
+                        </p>
                         {draftProfile.pronouns && <p className="text-[11px] text-[var(--text-muted)]">{draftProfile.pronouns}</p>}
                         {draftProfile.status_text && (
                           <p className="text-xs text-[var(--text-normal)] mt-1">
@@ -1262,7 +1286,7 @@ export default function SettingsOverlay({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {COSMETIC_FRAMES.filter((f) => unlockedSet.has(f.id)).map((f) => {
+                    {COSMETIC_DECORATIONS.filter((f) => unlockedSet.has(f.id)).map((f) => {
                       const equipped = draftProfile.avatar_decoration === f.id
                       return (
                         <div key={f.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
@@ -1284,12 +1308,80 @@ export default function SettingsOverlay({
                         </div>
                       )
                     })}
-                    {COSMETIC_BADGES.filter((b) => unlockedSet.has(b.id)).map((b) => (
-                      <div key={b.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06]">
-                        <p className="text-sm font-semibold text-[var(--text-bright)]">{b.name}</p>
-                        <p className="text-[11px] text-[var(--text-muted)]">Profile Badge · Auto-displayed</p>
-                      </div>
-                    ))}
+                    {PROFILE_EFFECTS.filter((ef) => unlockedSet.has(ef.id)).map((ef) => {
+                      const equipped = draftProfile.profile_effect === ef.id
+                      return (
+                        <div key={ef.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-[var(--text-bright)]">{ef.name}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">Profile Effect</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftProfile((p) => ({ ...p, profile_effect: equipped ? '' : ef.id }))
+                            }
+                            className={`px-3 py-1.5 rounded text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
+                            }`}
+                          >
+                            {equipped ? 'Unequip' : 'Equip'}
+                          </button>
+                        </div>
+                      )
+                    })}
+                    {COSMETIC_NAMEPLATES.filter((np) => unlockedSet.has(np.id)).map((np) => {
+                      const equipped = draftProfile.nameplate_style === np.id
+                      return (
+                        <div key={np.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
+                          <div>
+                            <p className={`text-sm font-semibold ${np.cssClass}`}>{np.name}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">Nameplate</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftProfile((p) => ({ ...p, nameplate_style: equipped ? '' : np.id }))
+                            }
+                            className={`px-3 py-1.5 rounded text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
+                            }`}
+                          >
+                            {equipped ? 'Unequip' : 'Equip'}
+                          </button>
+                        </div>
+                      )
+                    })}
+                    {COSMETIC_BADGES.filter((b) => unlockedSet.has(b.id)).map((b) => {
+                      const equipped = (draftProfile.equipped_badges || []).includes(b.id)
+                      return (
+                        <div key={b.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-[var(--text-bright)]">{b.name}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">Profile Badge</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftProfile((p) => {
+                                const cur = Array.isArray(p.equipped_badges) ? p.equipped_badges : []
+                                return {
+                                  ...p,
+                                  equipped_badges: equipped
+                                    ? cur.filter((id) => id !== b.id)
+                                    : [...cur.slice(-4), b.id],
+                                }
+                              })
+                            }
+                            className={`px-3 py-1.5 rounded text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
+                            }`}
+                          >
+                            {equipped ? 'Unequip' : 'Equip'}
+                          </button>
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               )}
