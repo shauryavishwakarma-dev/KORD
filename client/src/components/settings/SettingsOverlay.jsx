@@ -1586,7 +1586,6 @@ export default function SettingsOverlay({
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {[
-                          'Fast Client',
                           'Minecraft',
                           'Valorant',
                           'Counter-Strike 2',
