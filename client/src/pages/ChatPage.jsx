@@ -17,6 +17,7 @@ import MobileYouTab from '../components/MobileYouTab'
 import { Copy, LogOut, Pencil, Pin, Reply, Settings, Trash2, UserPlus } from 'lucide-react'
 import { CallProvider, useCall } from '../context/CallContext'
 import { HuddleProvider, useHuddle } from '../context/HuddleContext'
+import { usePreferences } from '../context/PreferencesContext'
 import { QUEST_DEFINITIONS } from '../lib/cosmetics'
 
 const AddFriendModal = lazy(() => import('../components/AddFriendModal'))
@@ -26,7 +27,13 @@ const CreateChannelModal = lazy(() => import('../components/CreateChannelModal')
 const SearchModal = lazy(() => import('../components/SearchModal'))
 const CreateStoryModal = lazy(() => import('../components/CreateStoryModal'))
 const StoryViewerModal = lazy(() => import('../components/StoryViewerModal'))
-const ProfileSettingsModal = lazy(() => import('../components/ProfileSettingsModal'))
+const SettingsOverlay = lazy(() => import('../components/settings/SettingsOverlay'))
+const UserProfileModal = lazy(() => import('../components/UserProfileModal'))
+const QuestsPage = lazy(() => import('../pages/QuestsPage'))
+const FriendsPage = lazy(() => import('../pages/FriendsPage'))
+const DiscoverPage = lazy(() => import('../pages/DiscoverPage'))
+const ShopPage = lazy(() => import('../pages/ShopPage'))
+const InboxPopover = lazy(() => import('../components/InboxPopover'))
 const ForwardModal = lazy(() => import('../components/ForwardModal'))
 const CreatePollModal = lazy(() => import('../components/CreatePollModal'))
 const ServerSettingsModal = lazy(() => import('../components/ServerSettingsModal'))
@@ -42,9 +49,11 @@ const PAGE_SIZE = 50
 function ChatPageContent() {
   const { user, profile, signOut, updateProfile } = useAuth()
   const { toast } = useToast()
+  const { preferences } = usePreferences()
 
   // Navigation & target state
   const [activeView, setActiveView] = useState('home') // 'home' | 'calls' | communityId
+  const [homeSection, setHomeSection] = useState('friends') // 'friends' | 'quests' | 'shop' | 'discover'
   const [mobileTab, setMobileTab] = useState('messages') // 'servers' | 'messages' | 'calls' | 'you'
   const [activeTarget, setActiveTarget] = useState(null) // { kind: 'dm', friend } | { kind: 'conversation', conversation } | null
   const [realtimeStatus, setRealtimeStatus] = useState('SUBSCRIBED')
@@ -83,6 +92,11 @@ function ChatPageContent() {
   const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false)
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false)
   const [isQuestsModalOpen, setIsQuestsModalOpen] = useState(false)
+  const [isInboxOpen, setIsInboxOpen] = useState(false)
+  const [fullProfileMember, setFullProfileMember] = useState(null)
+  const [quests, setQuests] = useState([])
+  const [userQuests, setUserQuests] = useState([])
+  const [unlockedCosmetics, setUnlockedCosmetics] = useState([])
   const [isPollModalOpen, setIsPollModalOpen] = useState(false)
   const [isServerSettingsOpen, setIsServerSettingsOpen] = useState(false)
   const [editingChannel, setEditingChannel] = useState(null)
@@ -120,12 +134,17 @@ function ChatPageContent() {
   const typingChannelRef = useRef(null)
   const typingTimeoutRef = useRef(null)
 
-  // Global keyboard shortcuts (Ctrl+K search, Esc to close modals/thread)
+  // Global keyboard shortcuts (Ctrl+K search, Ctrl+, settings, Esc to close modals/thread)
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setIsSearchOpen((prev) => !prev)
+        return
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+        e.preventDefault()
+        setIsProfileSettingsOpen((prev) => !prev)
         return
       }
       if (e.key === 'Escape') {
@@ -192,7 +211,7 @@ function ChatPageContent() {
     if (unique.length === 0) return {}
     const { data, error } = await supabase
       .from('public_profiles')
-      .select('id, username, avatar, bio, banner_color, equipped_banner, equipped_frame, presence_status, status_emoji, status_text, last_seen_at')
+      .select('id, username, avatar, bio, banner_color, banner_url, pronouns, avatar_decoration, profile_effect, custom_links, equipped_banner, equipped_frame, presence_status, status_emoji, status_text, last_seen_at, created_at')
       .in('id', unique)
     if (!error && data) {
       const map = {}
@@ -350,6 +369,50 @@ function ChatPageContent() {
     if (!error && data) setServerRoles(data)
   }, [])
 
+  const fetchQuestsData = useCallback(async () => {
+    if (!user?.id) return
+    const [qRes, uqRes, cosRes] = await Promise.all([
+      supabase
+        .from('quests')
+        .select('id, title, description, category, action_type, target_count, reward_type, reward_id, reward_label, accent_color, is_active')
+        .eq('is_active', true),
+      supabase
+        .from('user_quests')
+        .select('user_id, quest_id, status, progress, accepted_at, claimed_at')
+        .eq('user_id', user.id),
+      supabase
+        .from('user_cosmetics')
+        .select('user_id, cosmetic_id, cosmetic_type, unlocked_at')
+        .eq('user_id', user.id),
+    ])
+    if (!qRes.error && qRes.data) setQuests(qRes.data)
+    if (!uqRes.error && uqRes.data) setUserQuests(uqRes.data)
+    if (!cosRes.error && cosRes.data) setUnlockedCosmetics(cosRes.data)
+  }, [user?.id])
+
+  const bumpQuestProgress = useCallback(
+    async (actionType, amount = 1) => {
+      if (!user?.id || quests.length === 0) return
+      const matching = quests.filter((q) => q.action_type === actionType)
+      for (const q of matching) {
+        const uq = userQuests.find((item) => item.quest_id === q.id)
+        if (!uq || uq.status === 'claimed' || uq.progress >= q.target_count) continue
+        const nextProgress = Math.min(q.target_count, (uq.progress || 0) + amount)
+        const nextStatus = nextProgress >= q.target_count ? 'completed' : 'accepted'
+        await supabase
+          .from('user_quests')
+          .update({ progress: nextProgress, status: nextStatus })
+          .eq('user_id', user.id)
+          .eq('quest_id', q.id)
+        if (nextStatus === 'completed' && uq.status !== 'completed') {
+          toast.success(`Quest complete: ${q.title}! Claim your reward in Quests.`)
+        }
+      }
+      fetchQuestsData()
+    },
+    [user?.id, quests, userQuests, toast, fetchQuestsData]
+  )
+
   useEffect(() => {
     fetchProfiles()
     fetchFriendRequests()
@@ -357,6 +420,7 @@ function ChatPageContent() {
     fetchConversationsAndReads()
     fetchInitialMessageMeta()
     fetchStories()
+    fetchQuestsData()
   }, [
     fetchProfiles,
     fetchFriendRequests,
@@ -364,6 +428,7 @@ function ChatPageContent() {
     fetchConversationsAndReads,
     fetchInitialMessageMeta,
     fetchStories,
+    fetchQuestsData,
   ])
 
   useEffect(() => {
@@ -1832,8 +1897,14 @@ function ChatPageContent() {
     [activeView, communities, handleSelectCommunity]
   )
 
-  const { callLogs, activeCall } = useCall()
+  const { callLogs, activeCall, startCall } = useCall()
   const { currentHuddle } = useHuddle()
+
+  useEffect(() => {
+    if (currentHuddle?.conversation?.id) {
+      bumpQuestProgress('huddle_join', 1)
+    }
+  }, [currentHuddle?.conversation?.id, bumpQuestProgress])
 
   const questStats = useMemo(() => {
     const uid = user?.id
@@ -1886,6 +1957,11 @@ function ChatPageContent() {
         Skip to main content
       </a>
       <ConnectionBanner realtimeStatus={realtimeStatus} />
+      {preferences.streamerMode && (
+        <div className="w-full px-3 py-1 bg-[var(--accent)] text-white text-[11px] font-semibold text-center shrink-0">
+          Streamer Mode Enabled — Emails, invite codes, and notifications are masked
+        </div>
+      )}
 
       <div className="flex-1 min-h-0 flex w-full overflow-hidden">
         <div
@@ -1963,6 +2039,13 @@ function ChatPageContent() {
             onOpenCreateStory={() => setIsCreateStoryOpen(true)}
             onOpenStoryGroup={(group) => setActiveStoryGroup(group)}
             onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
+            homeSection={homeSection}
+            onSelectHomeSection={(sec) => {
+              setActiveTarget(null)
+              setHomeSection(sec)
+            }}
+            onOpenInbox={() => setIsInboxOpen(true)}
+            claimableQuestsCount={claimableQuestsCount}
             isOpenMobile={!isMobileChatOpen}
             isMobileServersTab={mobileTab === 'servers'}
             onCloseMobile={() => setSidebarOpenMobile(false)}
@@ -1970,53 +2053,109 @@ function ChatPageContent() {
         )}
 
         <div className={`${isMobileChatOpen ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 h-full`}>
-          <ChatWindow
-            currentUserId={user?.id}
-            activeTarget={activeTarget}
-            messages={displayedMessages}
-            loadingMessages={loadingMessages}
-            loadingOlder={loadingOlder}
-            hasMoreMessages={hasMoreMessages}
-            onLoadOlder={handleLoadOlder}
-            isFriendOnline={
-              activeTarget?.kind === 'dm' ? onlineUserIds.has(activeTarget.friend.id) : false
-            }
-            isFriendTyping={isFriendTyping}
-            profilesById={profilesById}
-            reactionsByMessageId={reactionsByMessageId}
-            replyCountsByMessageId={replyCountsByMessageId}
-            mentionCandidates={activeMembers}
-            memberCount={activeMembers.length}
-            showMemberList={showMemberList}
-            onToggleMemberList={() => setShowMemberList((s) => !s)}
-            roleColorsByUserId={roleColorsByUserId}
-            polls={polls}
-            pollVotesByPollId={pollVotesByPollId}
-            bookmarks={bookmarks}
-            onOpenProfile={(member) => setPopoutMember(member)}
-            onSendMessage={handleSendMessage}
-            onRetryMessage={handleRetryMessage}
-            onTyping={handleTyping}
-            onToggleReaction={handleToggleReaction}
-            onOpenThread={(msg) => setActiveThreadParentId(msg.id)}
-            onTogglePin={handleTogglePin}
-            onEditMessage={handleEditMessage}
-            onDeleteMessage={handleDeleteMessage}
-            onForwardMessage={(msg) => setForwardMessage(msg)}
-            onOpenPollModal={() => setIsPollModalOpen(true)}
-            onTogglePollVote={handleTogglePollVote}
-            onAddBookmark={handleAddBookmark}
-            onDeleteBookmark={handleDeleteBookmark}
-            onOpenServerSettings={() => setIsServerSettingsOpen(true)}
-            onLeaveOrDeleteGroup={(group) => setLeaveGroupTarget(group)}
-            onRemoveFriend={(friend) => setRemoveFriendTarget(friend)}
-            onMessageContextMenu={handleMessageContextMenu}
-            onSlashCommand={handleSlashCommand}
-            onDraftChange={() => setDraftVersion((v) => v + 1)}
-            onOpenSearch={() => setIsSearchOpen(true)}
-            onToggleSidebar={() => setSidebarOpenMobile((s) => !s)}
-            onMobileBack={() => setActiveTarget(null)}
-          />
+          {activeView === 'home' && !activeTarget ? (
+            <Suspense fallback={<div className="flex-1 bg-[var(--bg-canvas)]" />}>
+              {homeSection === 'quests' ? (
+                <QuestsPage
+                  quests={quests}
+                  userQuests={userQuests}
+                  onRefreshQuests={fetchQuestsData}
+                  onOpenShop={() => setHomeSection('shop')}
+                />
+              ) : homeSection === 'shop' ? (
+                <ShopPage
+                  unlockedCosmetics={unlockedCosmetics}
+                  onGoToQuests={() => setHomeSection('quests')}
+                />
+              ) : homeSection === 'discover' ? (
+                <DiscoverPage
+                  joinedCommunities={communities}
+                  onSelectCommunity={(comm) => handleSelectCommunity(comm)}
+                  onJoinedCommunity={async (comm) => {
+                    await fetchCommunities()
+                    bumpQuestProgress('server_join', 1)
+                    handleSelectCommunity(comm)
+                  }}
+                />
+              ) : (
+                <FriendsPage
+                  friends={friends}
+                  friendRequests={friendRequests}
+                  onlineUserIds={onlineUserIds}
+                  profilesById={profilesById}
+                  onSelectFriend={handleSelectFriend}
+                  onStartCall={(friend, type) => startCall(friend, type)}
+                  onAcceptRequest={async (req) => {
+                    await supabase.from('friend_requests').update({ status: 'accepted' }).eq('id', req.id)
+                    await fetchFriendRequests()
+                    bumpQuestProgress('message_or_friend', 1)
+                  }}
+                  onRejectRequest={async (req) => {
+                    await supabase.from('friend_requests').update({ status: 'rejected' }).eq('id', req.id)
+                    await fetchFriendRequests()
+                  }}
+                  onRefreshRequests={fetchFriendRequests}
+                />
+              )}
+            </Suspense>
+          ) : (
+            <ChatWindow
+              currentUserId={user?.id}
+              activeTarget={activeTarget}
+              messages={displayedMessages}
+              loadingMessages={loadingMessages}
+              loadingOlder={loadingOlder}
+              hasMoreMessages={hasMoreMessages}
+              onLoadOlder={handleLoadOlder}
+              isFriendOnline={
+                activeTarget?.kind === 'dm' ? onlineUserIds.has(activeTarget.friend.id) : false
+              }
+              isFriendTyping={isFriendTyping}
+              profilesById={profilesById}
+              reactionsByMessageId={reactionsByMessageId}
+              replyCountsByMessageId={replyCountsByMessageId}
+              mentionCandidates={activeMembers}
+              memberCount={activeMembers.length}
+              showMemberList={showMemberList}
+              onToggleMemberList={() => setShowMemberList((s) => !s)}
+              roleColorsByUserId={roleColorsByUserId}
+              polls={polls}
+              pollVotesByPollId={pollVotesByPollId}
+              bookmarks={bookmarks}
+              onOpenProfile={(member) => setPopoutMember(member)}
+              onSendMessage={async (...args) => {
+                await handleSendMessage(...args)
+                bumpQuestProgress('message_or_friend', 1)
+              }}
+              onRetryMessage={handleRetryMessage}
+              onTyping={handleTyping}
+              onToggleReaction={async (...args) => {
+                await handleToggleReaction(...args)
+                bumpQuestProgress('story_or_react', 1)
+              }}
+              onOpenThread={(msg) => setActiveThreadParentId(msg.id)}
+              onTogglePin={handleTogglePin}
+              onEditMessage={handleEditMessage}
+              onDeleteMessage={handleDeleteMessage}
+              onForwardMessage={(msg) => setForwardMessage(msg)}
+              onOpenPollModal={() => setIsPollModalOpen(true)}
+              onTogglePollVote={async (...args) => {
+                await handleTogglePollVote(...args)
+                bumpQuestProgress('poll_action', 1)
+              }}
+              onAddBookmark={handleAddBookmark}
+              onDeleteBookmark={handleDeleteBookmark}
+              onOpenServerSettings={() => setIsServerSettingsOpen(true)}
+              onLeaveOrDeleteGroup={(group) => setLeaveGroupTarget(group)}
+              onRemoveFriend={(friend) => setRemoveFriendTarget(friend)}
+              onMessageContextMenu={handleMessageContextMenu}
+              onSlashCommand={handleSlashCommand}
+              onDraftChange={() => setDraftVersion((v) => v + 1)}
+              onOpenSearch={() => setIsSearchOpen(true)}
+              onToggleSidebar={() => setSidebarOpenMobile((s) => !s)}
+              onMobileBack={() => setActiveTarget(null)}
+            />
+          )}
         </div>
 
         <AnimatePresence>
@@ -2029,7 +2168,10 @@ function ChatPageContent() {
               reactionsByMessageId={reactionsByMessageId}
               mentionCandidates={activeMembers}
               onClose={() => setActiveThreadParentId(null)}
-              onSendReply={handleSendReply}
+              onSendReply={async (...args) => {
+                await handleSendReply(...args)
+                bumpQuestProgress('thread_reply', 1)
+              }}
               onToggleReaction={handleToggleReaction}
               onEditMessage={handleEditMessage}
               onDeleteMessage={handleDeleteMessage}
@@ -2063,6 +2205,10 @@ function ChatPageContent() {
         isOnline={popoutMember ? onlineUserIds.has(popoutMember.id) : false}
         isSelf={popoutMember?.id === user?.id}
         onClose={() => setPopoutMember(null)}
+        onOpenFullProfile={(member) => {
+          setPopoutMember(null)
+          setFullProfileMember(member)
+        }}
         onQuickMessage={async (member, text) => {
           await handleSelectFriend(member)
           await supabase.from('messages').insert({
@@ -2246,16 +2392,89 @@ function ChatPageContent() {
         isOpen={isCreateStoryOpen}
         onClose={() => setIsCreateStoryOpen(false)}
         currentUserId={user?.id}
-        onStoryCreated={fetchStories}
+        onStoryCreated={() => {
+          fetchStories()
+          bumpQuestProgress('story_or_react', 1)
+        }}
       />
 
-      <ProfileSettingsModal
+      <SettingsOverlay
         isOpen={isProfileSettingsOpen}
         onClose={() => setIsProfileSettingsOpen(false)}
         userId={user?.id}
         profile={profile}
         onUpdateProfile={updateProfile}
         onSignOut={signOut}
+        unlockedCosmetics={unlockedCosmetics}
+        onOpenQuestsPage={() => {
+          setActiveView('home')
+          setActiveTarget(null)
+          setHomeSection('quests')
+        }}
+      />
+
+      <UserProfileModal
+        isOpen={Boolean(fullProfileMember)}
+        member={fullProfileMember}
+        isOnline={fullProfileMember ? onlineUserIds.has(fullProfileMember.id) : false}
+        isSelf={fullProfileMember?.id === user?.id}
+        isFriend={friends.some((f) => f.id === fullProfileMember?.id)}
+        isPending={friendRequests.some(
+          (r) =>
+            r.status === 'pending' &&
+            ((r.sender_id === user?.id && r.receiver_id === fullProfileMember?.id) ||
+              (r.receiver_id === user?.id && r.sender_id === fullProfileMember?.id))
+        )}
+        currentUserId={user?.id}
+        friends={friends}
+        communities={communities}
+        onClose={() => setFullProfileMember(null)}
+        onMessage={(member) => handleSelectFriend(member)}
+        onVoiceCall={(member) => startCall(member, 'voice')}
+        onVideoCall={(member) => startCall(member, 'video')}
+        onAddFriend={async (member) => {
+          await supabase.from('friend_requests').insert({
+            sender_id: user.id,
+            receiver_id: member.id,
+            status: 'pending',
+          })
+          await fetchFriendRequests()
+          toast.success(`Friend request sent to ${member.username}`)
+        }}
+        onSelectCommunity={(comm) => handleSelectCommunity(comm)}
+        onSelectUser={(member) => setFullProfileMember(member)}
+      />
+
+      <InboxPopover
+        isOpen={isInboxOpen}
+        onClose={() => setIsInboxOpen(false)}
+        pendingRequests={incomingPendingRequests}
+        completedQuests={userQuests.filter((uq) => uq.status === 'completed')}
+        unreadConversations={[
+          ...friends
+            .filter((f) => (unreadCounts[f.id] || 0) > 0)
+            .map((f) => ({ id: f.id, label: f.username, count: unreadCounts[f.id], target: { kind: 'dm', friend: f } })),
+          ...conversations
+            .filter((c) => (convUnreadCounts[c.id] || 0) > 0)
+            .map((c) => ({ id: c.id, label: `#${c.name}`, count: convUnreadCounts[c.id], target: { kind: 'conversation', conversation: c } })),
+        ]}
+        mentions={[]}
+        profilesById={profilesById}
+        onJumpToConversation={(item) => {
+          const target = item.target || item
+          if (target.kind === 'dm') handleSelectFriend(target.friend)
+          else if (target.kind === 'conversation') handleSelectConversation(target.conversation)
+        }}
+        onOpenFriends={() => {
+          setActiveView('home')
+          setActiveTarget(null)
+          setHomeSection('friends')
+        }}
+        onOpenQuests={() => {
+          setActiveView('home')
+          setActiveTarget(null)
+          setHomeSection('quests')
+        }}
       />
 
       <DownloadAppModal

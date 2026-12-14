@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, email, avatar, bio, banner_color, equipped_banner, equipped_frame, orbs, unlocked_cosmetics, completed_quests, presence_status, status_emoji, status_text, last_seen_at, created_at')
+      .select('id, username, email, avatar, bio, banner_color, banner_url, pronouns, avatar_decoration, profile_effect, custom_links, preferences, equipped_banner, equipped_frame, orbs, unlocked_cosmetics, completed_quests, presence_status, status_emoji, status_text, last_seen_at, created_at')
       .eq('id', userId)
       .single()
 
@@ -158,7 +158,7 @@ export function AuthProvider({ children }) {
       .from('profiles')
       .update(updates)
       .eq('id', user.id)
-      .select('id, username, email, avatar, bio, banner_color, equipped_banner, equipped_frame, orbs, unlocked_cosmetics, completed_quests, presence_status, status_emoji, status_text, last_seen_at, created_at')
+      .select('id, username, email, avatar, bio, banner_color, banner_url, pronouns, avatar_decoration, profile_effect, custom_links, preferences, equipped_banner, equipped_frame, orbs, unlocked_cosmetics, completed_quests, presence_status, status_emoji, status_text, last_seen_at, created_at')
       .single()
 
     if (error) throw error

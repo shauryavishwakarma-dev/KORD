@@ -1,0 +1,1368 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
+import {
+  User,
+  Palette,
+  Shield,
+  Link2,
+  Laptop,
+  Accessibility,
+  Mic,
+  MessageSquare,
+  Bell,
+  Keyboard,
+  Globe,
+  Radio,
+  Code2,
+  Sparkles,
+  LogOut,
+  Search,
+  X,
+  Menu,
+  Camera,
+  Check,
+  Plus,
+  Trash2,
+  Volume2,
+  Video,
+} from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { useTheme } from '../../context/ThemeContext'
+import { usePreferences } from '../../context/PreferencesContext'
+import { useToast } from '../../context/ToastContext'
+import {
+  COSMETIC_BADGES,
+  COSMETIC_FRAMES,
+  PROFILE_EFFECTS,
+  getBannerStyle,
+  getFrameMeta,
+  getProfileEffectMeta,
+} from '../../lib/cosmetics'
+
+const SECTIONS = [
+  {
+    group: 'USER SETTINGS',
+    items: [
+      { id: 'account', label: 'My Account', icon: User },
+      { id: 'profiles', label: 'Profiles', icon: Sparkles },
+      { id: 'privacy', label: 'Privacy & Safety', icon: Shield },
+      { id: 'connections', label: 'Connections', icon: Link2 },
+      { id: 'devices', label: 'Devices & Sessions', icon: Laptop },
+    ],
+  },
+  {
+    group: 'APP SETTINGS',
+    items: [
+      { id: 'appearance', label: 'Appearance', icon: Palette },
+      { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
+      { id: 'voice', label: 'Voice & Video', icon: Mic },
+      { id: 'chat', label: 'Text & Chat', icon: MessageSquare },
+      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'keybinds', label: 'Keybinds', icon: Keyboard },
+      { id: 'language', label: 'Language', icon: Globe },
+      { id: 'streamer', label: 'Streamer Mode', icon: Radio },
+      { id: 'advanced', label: 'Advanced', icon: Code2 },
+    ],
+  },
+  {
+    group: 'ACTIVITY & REWARDS',
+    items: [{ id: 'inventory', label: 'Quests & Inventory', icon: Sparkles }],
+  },
+]
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function ToggleRow({ label, description, checked, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 border-b border-white/[0.06] last:border-b-0">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-[var(--text-bright)]">{label}</p>
+        {description && <p className="text-xs text-[var(--text-muted)] mt-0.5">{description}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={Boolean(checked)}
+        onClick={() => onChange(!checked)}
+        className={`relative w-10 h-6 rounded-full transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+          checked ? 'bg-[var(--success)]' : 'bg-[var(--bg-base)] border border-white/15'
+        }`}
+      >
+        <span
+          className={`block h-4 w-4 rounded-full bg-white transition-transform ${
+            checked ? 'translate-x-5' : 'translate-x-1'
+          }`}
+        />
+      </button>
+    </div>
+  )
+}
+
+export default function SettingsOverlay({
+  isOpen,
+  onClose,
+  userId,
+  profile,
+  onUpdateProfile,
+  onSignOut,
+  unlockedCosmetics = [],
+  onOpenQuestsPage,
+}) {
+  const titleId = useId()
+  const overlayRef = useRef(null)
+  const prevFocusRef = useRef(null)
+  const { theme, setTheme } = useTheme()
+  const { preferences, savePreferences } = usePreferences()
+  const { toast } = useToast()
+
+  const [activeTab, setActiveTab] = useState('account')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  // Draft profile fields
+  const [draftProfile, setDraftProfile] = useState({})
+  // Draft preferences
+  const [draftPrefs, setDraftPrefs] = useState(preferences)
+
+  // Account security state
+  const [newPassword, setNewPassword] = useState('')
+  const [updatingPassword, setUpdatingPassword] = useState(false)
+  const [identities, setIdentities] = useState([])
+
+  // Voice & Video testing state
+  const [mediaDevices, setMediaDevices] = useState([])
+  const [micTesting, setMicTesting] = useState(false)
+  const [micLevel, setMicLevel] = useState(0)
+  const [camPreviewOn, setCamPreviewOn] = useState(false)
+  const micStreamRef = useRef(null)
+  const micRafRef = useRef(null)
+  const camStreamRef = useRef(null)
+  const camVideoRef = useRef(null)
+  const avatarInputRef = useRef(null)
+  const bannerInputRef = useRef(null)
+
+  const buildProfileSnapshot = (p) => ({
+    username: p?.username || '',
+    pronouns: p?.pronouns || '',
+    bio: p?.bio || '',
+    avatar: p?.avatar || '',
+    banner_color: p?.banner_color || '#18181b',
+    banner_url: p?.banner_url || '',
+    status_emoji: p?.status_emoji || '',
+    status_text: p?.status_text || '',
+    avatar_decoration: p?.avatar_decoration || p?.equipped_frame || '',
+    profile_effect: p?.profile_effect || '',
+    custom_links: Array.isArray(p?.custom_links) ? p.custom_links : [],
+  })
+
+  useEffect(() => {
+    if (!isOpen) return
+    setDraftProfile(buildProfileSnapshot(profile))
+    setDraftPrefs(preferences)
+    setConfirmLogout(false)
+  }, [isOpen, profile, preferences])
+
+  // Load linked OAuth identities when opening
+  useEffect(() => {
+    if (!isOpen) return
+    supabase.auth.getUser().then(({ data }) => {
+      setIdentities(data?.user?.identities || [])
+    })
+  }, [isOpen])
+
+  // Enumerate media devices when Voice & Video tab is open
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'voice' || !navigator.mediaDevices?.enumerateDevices) return
+    navigator.mediaDevices.enumerateDevices().then(setMediaDevices).catch(() => {})
+  }, [isOpen, activeTab])
+
+  // Stop mic/camera tests on close or tab change
+  const stopVoiceTests = () => {
+    if (micRafRef.current) cancelAnimationFrame(micRafRef.current)
+    micRafRef.current = null
+    micStreamRef.current?.getTracks().forEach((t) => t.stop())
+    micStreamRef.current = null
+    setMicTesting(false)
+    setMicLevel(0)
+    camStreamRef.current?.getTracks().forEach((t) => t.stop())
+    camStreamRef.current = null
+    setCamPreviewOn(false)
+  }
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'voice') {
+      stopVoiceTests()
+    }
+  }, [isOpen, activeTab])
+
+  // Focus management + Escape + Body scroll lock
+  useEffect(() => {
+    if (!isOpen) return
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        if (confirmLogout) {
+          setConfirmLogout(false)
+        } else {
+          onClose?.()
+        }
+        return
+      }
+      if (e.key === 'Tab' && overlayRef.current) {
+        const focusables = Array.from(overlayRef.current.querySelectorAll(FOCUSABLE_SELECTOR))
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = prevOverflow
+      stopVoiceTests()
+      prevFocusRef.current?.focus?.({ preventScroll: true })
+    }
+  }, [isOpen, confirmLogout, onClose])
+
+  const initialProfileSnap = useMemo(() => buildProfileSnapshot(profile), [profile])
+  const isDirty = useMemo(() => {
+    return (
+      JSON.stringify(draftProfile) !== JSON.stringify(initialProfileSnap) ||
+      JSON.stringify(draftPrefs) !== JSON.stringify(preferences)
+    )
+  }, [draftProfile, initialProfileSnap, draftPrefs, preferences])
+
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return SECTIONS
+    return SECTIONS.map((sec) => ({
+      ...sec,
+      items: sec.items.filter((i) => i.label.toLowerCase().includes(q)),
+    })).filter((sec) => sec.items.length > 0)
+  }, [searchQuery])
+
+  const unlockedSet = useMemo(() => {
+    const ids = new Set(profile?.unlocked_cosmetics || [])
+    for (const c of unlockedCosmetics) ids.add(c.cosmetic_id)
+    return ids
+  }, [profile?.unlocked_cosmetics, unlockedCosmetics])
+
+  const handleSaveAll = async () => {
+    setSaving(true)
+    try {
+      await onUpdateProfile({
+        username: draftProfile.username.trim() || profile?.username,
+        pronouns: draftProfile.pronouns.trim() || null,
+        bio: draftProfile.bio,
+        avatar: draftProfile.avatar || null,
+        banner_color: draftProfile.banner_color,
+        banner_url: draftProfile.banner_url || null,
+        status_emoji: draftProfile.status_emoji || null,
+        status_text: draftProfile.status_text || null,
+        avatar_decoration: draftProfile.avatar_decoration || null,
+        equipped_frame: draftProfile.avatar_decoration || null,
+        profile_effect: draftProfile.profile_effect || null,
+        custom_links: draftProfile.custom_links,
+      })
+      await savePreferences(draftPrefs)
+      toast.success('Settings saved')
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save settings')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleReset = () => {
+    setDraftProfile(initialProfileSnap)
+    setDraftPrefs(preferences)
+  }
+
+  const handleUploadImage = async (file, bucket, field) => {
+    if (!file || !userId) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be under 5 MB')
+      return
+    }
+    try {
+      const ext = file.name.split('.').pop() || 'png'
+      const path = `${userId}/${field}-${Date.now()}.${ext}`
+      const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true })
+      if (error) throw error
+      const { data } = supabase.storage.from(bucket).getPublicUrl(path)
+      setDraftProfile((prev) => ({ ...prev, [field]: data.publicUrl }))
+      toast.success('Image uploaded — click Save Changes to apply')
+    } catch (err) {
+      toast.error(err?.message || 'Upload failed')
+    }
+  }
+
+  const handleToggleMicTest = async () => {
+    if (micTesting) {
+      stopVoiceTests()
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio:
+          draftPrefs.inputDeviceId && draftPrefs.inputDeviceId !== 'default'
+            ? { deviceId: { exact: draftPrefs.inputDeviceId } }
+            : true,
+      })
+      micStreamRef.current = stream
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      const ctx = new AudioCtx()
+      const src = ctx.createMediaStreamSource(stream)
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = 256
+      src.connect(analyser)
+      const data = new Uint8Array(analyser.frequencyBinCount)
+      setMicTesting(true)
+      const tick = () => {
+        analyser.getByteFrequencyData(data)
+        const avg = data.reduce((a, b) => a + b, 0) / data.length
+        setMicLevel(Math.min(100, Math.round((avg / 128) * 100)))
+        micRafRef.current = requestAnimationFrame(tick)
+      }
+      tick()
+    } catch {
+      toast.error('Microphone access denied or unavailable')
+    }
+  }
+
+  const handleToggleCamPreview = async () => {
+    if (camPreviewOn) {
+      camStreamRef.current?.getTracks().forEach((t) => t.stop())
+      camStreamRef.current = null
+      setCamPreviewOn(false)
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video:
+          draftPrefs.cameraDeviceId && draftPrefs.cameraDeviceId !== 'default'
+            ? { deviceId: { exact: draftPrefs.cameraDeviceId } }
+            : true,
+      })
+      camStreamRef.current = stream
+      setCamPreviewOn(true)
+      setTimeout(() => {
+        if (camVideoRef.current) camVideoRef.current.srcObject = stream
+      }, 50)
+    } catch {
+      toast.error('Camera access denied or unavailable')
+    }
+  }
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault()
+    if (newPassword.length < 6) {
+      toast.error('Password must be at least 6 characters')
+      return
+    }
+    setUpdatingPassword(true)
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      if (error) throw error
+      setNewPassword('')
+      toast.success('Password updated successfully')
+    } catch (err) {
+      toast.error(err?.message || 'Could not update password')
+    } finally {
+      setUpdatingPassword(false)
+    }
+  }
+
+  const maskEmail = (email) => {
+    if (!email) return '—'
+    if (!draftPrefs.streamerMode) return email
+    const [u, d] = email.split('@')
+    return `${u.slice(0, 2)}••••@${d || '•••'}`
+  }
+
+  const previewFrame = getFrameMeta(draftProfile.avatar_decoration)
+  const previewEffect = getProfileEffectMeta(draftProfile.profile_effect)
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <m.div
+          ref={overlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-[100] bg-[var(--bg-base)] text-[var(--text-normal)] flex flex-col md:flex-row overflow-hidden"
+        >
+          {/* Mobile top header */}
+          <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[var(--bg-surface)] border-b border-white/[0.06] shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((o) => !o)}
+              aria-label="Toggle settings menu"
+              className="p-2 rounded-[4px] bg-[var(--bg-elevated)] text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <h1 id={titleId} className="text-sm font-bold text-[var(--text-bright)]">
+              User Settings
+            </h1>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close settings"
+              className="p-2 rounded-full border border-white/15 text-[var(--text-muted)] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Left Sidebar (240px desktop) */}
+          <aside
+            className={`${
+              mobileNavOpen ? 'flex' : 'hidden md:flex'
+            } w-full md:w-[240px] shrink-0 bg-[var(--bg-dock)] border-r border-white/[0.06] flex-col justify-between p-4 overflow-y-auto`}
+          >
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="h-3.5 w-3.5 text-[var(--text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search Settings"
+                  aria-label="Search settings"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-xs text-[var(--text-bright)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                />
+              </div>
+
+              <nav aria-label="Settings categories" className="space-y-4">
+                {filteredSections.map((sec) => (
+                  <div key={sec.group} className="space-y-0.5">
+                    <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {sec.group}
+                    </p>
+                    {sec.items.map((item) => {
+                      const Icon = item.icon
+                      const active = activeTab === item.id
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(item.id)
+                            setMobileNavOpen(false)
+                          }}
+                          className={`w-full px-2.5 py-1.5 rounded-[4px] text-[13px] flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                            active
+                              ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)] font-semibold'
+                              : 'text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)]'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))}
+              </nav>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-white/[0.06] space-y-2">
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(true)}
+                className="w-full px-2.5 py-1.5 rounded-[4px] text-[13px] font-medium text-[var(--danger)] hover:bg-[var(--danger)]/15 flex items-center justify-between transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <span>Log Out</span>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <p className="px-2.5 text-[10px] font-mono text-[var(--text-muted)]">Kord v1.0.5 · Production</p>
+            </div>
+          </aside>
+
+          {/* Right Content Pane */}
+          <div className="flex-1 min-w-0 overflow-y-auto relative bg-[var(--bg-surface)]">
+            {/* Floating circular ESC close button */}
+            <div className="hidden md:flex flex-col items-center gap-1 fixed top-6 right-8 z-20">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close settings (Escape)"
+                className="h-9 w-9 rounded-full border-2 border-[var(--text-muted)]/50 text-[var(--text-muted)] hover:text-[var(--text-bright)] hover:border-[var(--text-bright)] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <span className="text-[10px] font-bold tracking-wider text-[var(--text-muted)]">ESC</span>
+            </div>
+
+            <div className="max-w-[740px] mx-auto px-5 md:px-10 py-8 pb-28 space-y-6">
+              {activeTab === 'account' && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">My Account</h2>
+                  <div className="rounded-[8px] overflow-hidden bg-[var(--bg-base)] border border-white/[0.06]">
+                    <div
+                      className="h-24"
+                      style={getBannerStyle(profile?.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
+                    />
+                    <div className="px-5 pb-5">
+                      <div className="flex items-end justify-between -mt-8 mb-4">
+                        <div className="flex items-end gap-3">
+                          <div
+                            className="h-16 w-16 rounded-full bg-[var(--bg-elevated)] border-4 border-[var(--bg-base)] flex items-center justify-center text-lg font-bold text-[var(--text-bright)] overflow-hidden"
+                            style={previewFrame?.ringStyle}
+                          >
+                            {draftProfile.avatar ? (
+                              <img src={draftProfile.avatar} alt={draftProfile.username} className="h-full w-full object-cover" />
+                            ) : (
+                              draftProfile.username?.slice(0, 2).toUpperCase() || '?'
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-base font-bold text-[var(--text-bright)]">{draftProfile.username}</p>
+                            {draftProfile.pronouns && (
+                              <p className="text-xs text-[var(--text-muted)]">{draftProfile.pronouns}</p>
+                            )}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('profiles')}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          Edit User Profile
+                        </button>
+                      </div>
+
+                      <div className="p-4 rounded-[6px] bg-[var(--bg-surface)] space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <div>
+                            <p className="uppercase font-bold text-[var(--text-muted)] text-[10px]">Username</p>
+                            <p className="text-[var(--text-bright)] mt-0.5">{draftProfile.username}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('profiles')}
+                            className="px-2.5 py-1 rounded bg-[var(--bg-elevated)] text-[var(--text-normal)] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <div>
+                            <p className="uppercase font-bold text-[var(--text-muted)] text-[10px]">Email</p>
+                            <p className="text-[var(--text-bright)] mt-0.5">{maskEmail(profile?.email)}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleChangePassword} className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <h3 className="text-sm font-bold text-[var(--text-bright)]">Password &amp; Authentication</h3>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="password"
+                        minLength={6}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="New password (min 6 characters)"
+                        className="flex-1 px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={updatingPassword || !newPassword}
+                        className="px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        {updatingPassword ? 'Updating...' : 'Change Password'}
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-[var(--danger)]/30 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-bright)]">Sign Out All Devices</p>
+                      <p className="text-xs text-[var(--text-muted)]">Revoke all active Kord sessions everywhere.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await supabase.auth.signOut({ scope: 'global' })
+                        onClose?.()
+                      }}
+                      className="px-3 py-1.5 rounded-[4px] border border-[var(--danger)] text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      Sign Out All
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'profiles' && (
+                <div className="space-y-6">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Profiles</h2>
+                  <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-6 items-start">
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Display Name
+                        </label>
+                        <input
+                          type="text"
+                          value={draftProfile.username || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, username: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Pronouns
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={32}
+                          value={draftProfile.pronouns || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, pronouns: e.target.value }))}
+                          placeholder="e.g. they/them"
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          About Me
+                        </label>
+                        <textarea
+                          rows={3}
+                          maxLength={190}
+                          value={draftProfile.bio || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, bio: e.target.value }))}
+                          placeholder="Tell people about yourself..."
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <input
+                          ref={avatarInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleUploadImage(e.target.files?.[0], 'avatars', 'avatar')}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => avatarInputRef.current?.click()}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Upload Avatar</span>
+                        </button>
+
+                        <input
+                          ref={bannerInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleUploadImage(e.target.files?.[0], 'avatars', 'banner_url')}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => bannerInputRef.current?.click()}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--bg-base)] border border-white/10 text-[var(--text-normal)] hover:text-white text-xs font-medium inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <span>Upload Banner</span>
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Banner Color
+                        </label>
+                        <input
+                          type="color"
+                          value={draftProfile.banner_color || '#18181b'}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, banner_color: e.target.value, banner_url: '' }))}
+                          className="h-9 w-16 rounded cursor-pointer bg-transparent border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Avatar Decoration
+                        </label>
+                        <select
+                          value={draftProfile.avatar_decoration || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, avatar_decoration: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <option value="">None</option>
+                          {COSMETIC_FRAMES.filter((f) => unlockedSet.has(f.id)).map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                          Profile Effect
+                        </label>
+                        <select
+                          value={draftProfile.profile_effect || ''}
+                          onChange={(e) => setDraftProfile((p) => ({ ...p, profile_effect: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <option value="">None</option>
+                          {PROFILE_EFFECTS.filter((ef) => unlockedSet.has(ef.id)).map((ef) => (
+                            <option key={ef.id} value={ef.id}>
+                              {ef.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Live Profile Card Preview */}
+                    <div className="rounded-[8px] overflow-hidden bg-[var(--bg-base)] border border-white/[0.08] shadow-xl relative">
+                      {previewEffect && (
+                        <div className="absolute inset-0 pointer-events-none z-10" style={previewEffect.overlayStyle} />
+                      )}
+                      <div
+                        className="h-20"
+                        style={getBannerStyle(profile?.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}
+                      />
+                      <div className="px-4 pb-4 relative z-20">
+                        <div
+                          className="-mt-8 mb-2 h-14 w-14 rounded-full bg-[var(--bg-elevated)] border-4 border-[var(--bg-base)] flex items-center justify-center text-sm font-bold text-[var(--text-bright)] overflow-hidden"
+                          style={previewFrame?.ringStyle}
+                        >
+                          {draftProfile.avatar ? (
+                            <img src={draftProfile.avatar} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            draftProfile.username?.slice(0, 2).toUpperCase() || '?'
+                          )}
+                        </div>
+                        <p className="text-sm font-bold text-[var(--text-bright)]">{draftProfile.username || 'Username'}</p>
+                        {draftProfile.pronouns && <p className="text-[11px] text-[var(--text-muted)]">{draftProfile.pronouns}</p>}
+                        {draftProfile.status_text && (
+                          <p className="text-xs text-[var(--text-normal)] mt-1">
+                            {draftProfile.status_emoji} {draftProfile.status_text}
+                          </p>
+                        )}
+                        <p className="text-xs text-[var(--text-muted)] mt-2 whitespace-pre-wrap">
+                          {draftProfile.bio || 'No bio yet.'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'privacy' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Privacy &amp; Safety</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Allow Direct Messages from Server Members"
+                      description="Members of shared communities can message you directly."
+                      checked={draftPrefs.allowServerDms}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, allowServerDms: v }))}
+                    />
+                    <ToggleRow
+                      label="Read Receipts"
+                      description="Let friends see when you have read their direct messages."
+                      checked={draftPrefs.readReceipts}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, readReceipts: v }))}
+                    />
+                    <ToggleRow
+                      label="Typing Indicators"
+                      description="Broadcast when you are typing in a DM or channel."
+                      checked={draftPrefs.typingIndicators}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, typingIndicators: v }))}
+                    />
+                    <div className="pt-3">
+                      <label className="block text-sm font-medium text-[var(--text-bright)] mb-1">
+                        Who can send you Friend Requests
+                      </label>
+                      <select
+                        value={draftPrefs.friendRequestScope}
+                        onChange={(e) => setDraftPrefs((p) => ({ ...p, friendRequestScope: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <option value="everyone">Everyone</option>
+                        <option value="fof">Friends of Friends</option>
+                        <option value="server">Server Members Only</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'connections' && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Connections</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Linked Auth Providers
+                    </p>
+                    {identities.length === 0 ? (
+                      <p className="text-xs text-[var(--text-muted)]">Email / Password account</p>
+                    ) : (
+                      identities.map((id) => (
+                        <div key={id.id} className="flex items-center justify-between py-1.5 text-sm">
+                          <span className="capitalize font-medium text-[var(--text-bright)]">{id.provider}</span>
+                          <span className="text-xs text-[var(--success)] inline-flex items-center gap-1">
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Connected
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Custom Profile Links
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraftProfile((p) => ({
+                            ...p,
+                            custom_links: [...(p.custom_links || []), { label: 'GitHub', url: 'https://github.com/' }],
+                          }))
+                        }
+                        className="px-2.5 py-1 rounded bg-[var(--accent)] text-white text-xs font-medium inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Link
+                      </button>
+                    </div>
+                    {(draftProfile.custom_links || []).map((link, idx) => (
+                      <div key={idx} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={link.label}
+                          onChange={(e) => {
+                            const next = [...draftProfile.custom_links]
+                            next[idx] = { ...next[idx], label: e.target.value }
+                            setDraftProfile((p) => ({ ...p, custom_links: next }))
+                          }}
+                          placeholder="Label"
+                          className="w-28 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                        <input
+                          type="url"
+                          value={link.url}
+                          onChange={(e) => {
+                            const next = [...draftProfile.custom_links]
+                            next[idx] = { ...next[idx], url: e.target.value }
+                            setDraftProfile((p) => ({ ...p, custom_links: next }))
+                          }}
+                          placeholder="https://..."
+                          className="flex-1 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                        <button
+                          type="button"
+                          aria-label="Remove link"
+                          onClick={() =>
+                            setDraftProfile((p) => ({
+                              ...p,
+                              custom_links: p.custom_links.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="p-1.5 rounded text-[var(--danger)] hover:bg-[var(--danger)]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'devices' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Devices &amp; Sessions</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-2 text-sm">
+                    <p className="font-semibold text-[var(--text-bright)]">Current Session</p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {typeof navigator !== 'undefined' ? navigator.userAgent : 'Web Client'}
+                    </p>
+                    <p className="text-xs text-[var(--success)]">Active now</p>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'appearance' && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Appearance</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">Theme</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {[
+                          { id: 'discord', label: 'Kord Dark' },
+                          { id: 'obsidian', label: 'Midnight AMOLED' },
+                          { id: 'carbon', label: 'Slate' },
+                          { id: 'midnight', label: 'Deep Indigo' },
+                        ].map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setTheme(t.id)}
+                            className={`px-3 py-2 rounded-[4px] text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              theme === t.id
+                                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-normal)] border-white/[0.08]'
+                            }`}
+                          >
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                        Message Display
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {['cozy', 'compact'].map((mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            onClick={() => setDraftPrefs((p) => ({ ...p, messageDisplay: mode }))}
+                            className={`px-3 py-2 rounded-[4px] text-xs font-medium capitalize border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              draftPrefs.messageDisplay === mode
+                                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-normal)] border-white/[0.08]'
+                            }`}
+                          >
+                            {mode}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-medium text-[var(--text-bright)]">Chat Font Scaling</span>
+                        <span className="font-mono text-[var(--text-muted)]">{draftPrefs.fontSize}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={12}
+                        max={20}
+                        value={draftPrefs.fontSize}
+                        onChange={(e) => setDraftPrefs((p) => ({ ...p, fontSize: Number(e.target.value) }))}
+                        className="w-full accent-[var(--accent)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'accessibility' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Accessibility</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-2">
+                    <ToggleRow
+                      label="Enable Reduced Motion"
+                      description="Minimizes animations and transitions across Kord."
+                      checked={draftPrefs.reducedMotion}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, reducedMotion: v }))}
+                    />
+                    <ToggleRow
+                      label="High-Contrast Focus Rings"
+                      description="Displays bold keyboard focus outlines on all interactive controls."
+                      checked={draftPrefs.highContrastFocus}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, highContrastFocus: v }))}
+                    />
+                    <ToggleRow
+                      label="Always Underline Links"
+                      description="Adds visible underlines to clickable links in messages."
+                      checked={draftPrefs.underlineLinks}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, underlineLinks: v }))}
+                    />
+                    <div className="pt-3">
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-medium text-[var(--text-bright)]">Color Saturation</span>
+                        <span className="font-mono text-[var(--text-muted)]">{draftPrefs.saturation}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={50}
+                        max={100}
+                        value={draftPrefs.saturation}
+                        onChange={(e) => setDraftPrefs((p) => ({ ...p, saturation: Number(e.target.value) }))}
+                        className="w-full accent-[var(--accent)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'voice' && (
+                <div className="space-y-5">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Voice &amp; Video</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[
+                        { key: 'inputDeviceId', label: 'Microphone', kind: 'audioinput' },
+                        { key: 'outputDeviceId', label: 'Speakers', kind: 'audiooutput' },
+                        { key: 'cameraDeviceId', label: 'Camera', kind: 'videoinput' },
+                      ].map((dev) => (
+                        <div key={dev.key}>
+                          <label className="block text-[11px] font-bold uppercase text-[var(--text-muted)] mb-1">
+                            {dev.label}
+                          </label>
+                          <select
+                            value={draftPrefs[dev.key]}
+                            onChange={(e) => setDraftPrefs((p) => ({ ...p, [dev.key]: e.target.value }))}
+                            className="w-full px-2.5 py-2 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            <option value="default">System Default</option>
+                            {mediaDevices
+                              .filter((d) => d.kind === dev.kind)
+                              .map((d, i) => (
+                                <option key={d.deviceId || i} value={d.deviceId}>
+                                  {d.label || `${dev.label} ${i + 1}`}
+                                </option>
+                              ))}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[var(--text-bright)] inline-flex items-center gap-1.5">
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> Mic Test
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleToggleMicTest}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] text-white text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          {micTesting ? 'Stop Test' : "Let's Check"}
+                        </button>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-[var(--bg-surface)] overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--success)] transition-all duration-75"
+                          style={{ width: `${micLevel}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[var(--text-bright)] inline-flex items-center gap-1.5">
+                          <Video className="h-3.5 w-3.5" aria-hidden="true" /> Camera Preview
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleToggleCamPreview}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--bg-surface)] border border-white/10 text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          {camPreviewOn ? 'Stop Preview' : 'Test Video'}
+                        </button>
+                      </div>
+                      {camPreviewOn && (
+                        <video ref={camVideoRef} autoPlay muted playsInline className="w-full max-w-xs rounded-[6px] border border-white/10" />
+                      )}
+                    </div>
+
+                    <ToggleRow
+                      label="Echo Cancellation"
+                      checked={draftPrefs.echoCancellation}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, echoCancellation: v }))}
+                    />
+                    <ToggleRow
+                      label="Noise Suppression"
+                      checked={draftPrefs.noiseSuppression}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, noiseSuppression: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'chat' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Text &amp; Chat</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Show Link Previews"
+                      checked={draftPrefs.linkPreviews}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, linkPreviews: v }))}
+                    />
+                    <ToggleRow
+                      label="Inline Images &amp; Videos"
+                      checked={draftPrefs.inlineMedia}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, inlineMedia: v }))}
+                    />
+                    <ToggleRow
+                      label="Large Emojis"
+                      checked={draftPrefs.largeEmojis}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, largeEmojis: v }))}
+                    />
+                    <ToggleRow
+                      label="Press Enter to Send"
+                      checked={draftPrefs.enterToSend}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, enterToSend: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'notifications' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Notifications</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Desktop Browser Notifications"
+                      description="Show OS alerts when messages arrive in the background."
+                      checked={draftPrefs.desktopNotifications}
+                      onChange={async (v) => {
+                        if (v && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                          await Notification.requestPermission()
+                        }
+                        setDraftPrefs((p) => ({ ...p, desktopNotifications: v }))
+                      }}
+                    />
+                    <ToggleRow
+                      label="Sound Effects"
+                      checked={draftPrefs.soundEffects}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, soundEffects: v }))}
+                    />
+                    <ToggleRow
+                      label="Mute Direct Message Alerts"
+                      checked={draftPrefs.muteDms}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, muteDms: v }))}
+                    />
+                    <ToggleRow
+                      label="Mentions Only"
+                      checked={draftPrefs.mentionsOnly}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, mentionsOnly: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'keybinds' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Keybinds</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    {[
+                      { key: 'quickSwitcher', label: 'Quick Switcher / Search' },
+                      { key: 'settings', label: 'Open User Settings' },
+                      { key: 'toggleMute', label: 'Toggle Microphone Mute' },
+                      { key: 'toggleDeafen', label: 'Toggle Audio Deafen' },
+                    ].map((kb) => (
+                      <div key={kb.key} className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-[var(--text-bright)]">{kb.label}</span>
+                        <input
+                          type="text"
+                          value={draftPrefs.keybinds?.[kb.key] || ''}
+                          onChange={(e) =>
+                            setDraftPrefs((p) => ({
+                              ...p,
+                              keybinds: { ...p.keybinds, [kb.key]: e.target.value },
+                            }))
+                          }
+                          className="w-36 px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-white/10 text-xs font-mono text-center text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'language' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Language</h2>
+                  <select
+                    value={draftPrefs.language}
+                    onChange={(e) => setDraftPrefs((p) => ({ ...p, language: e.target.value }))}
+                    className="w-full max-w-sm px-3 py-2 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-sm text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB">English (UK)</option>
+                    <option value="es-ES">Español</option>
+                    <option value="fr-FR">Français</option>
+                    <option value="de-DE">Deutsch</option>
+                    <option value="ja-JP">日本語</option>
+                  </select>
+                </div>
+              )}
+
+              {activeTab === 'streamer' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Streamer Mode</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Enable Streamer Mode"
+                      description="Automatically masks emails, server invite codes, and desktop notifications."
+                      checked={draftPrefs.streamerMode}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, streamerMode: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'advanced' && (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Advanced</h2>
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06]">
+                    <ToggleRow
+                      label="Developer Mode"
+                      description="Enables Copy User ID / Channel ID / Message ID in context menus and profile viewers."
+                      checked={draftPrefs.developerMode}
+                      onChange={(v) => setDraftPrefs((p) => ({ ...p, developerMode: v }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'inventory' && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-bold text-[var(--text-bright)]">Quests &amp; Inventory</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose?.()
+                        onOpenQuestsPage?.()
+                      }}
+                      className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] text-white text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      Browse Quests
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {COSMETIC_FRAMES.filter((f) => unlockedSet.has(f.id)).map((f) => {
+                      const equipped = draftProfile.avatar_decoration === f.id
+                      return (
+                        <div key={f.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-[var(--text-bright)]">{f.name}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">Avatar Decoration</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftProfile((p) => ({ ...p, avatar_decoration: equipped ? '' : f.id }))
+                            }
+                            className={`px-3 py-1.5 rounded text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
+                            }`}
+                          >
+                            {equipped ? 'Unequip' : 'Equip'}
+                          </button>
+                        </div>
+                      )
+                    })}
+                    {COSMETIC_BADGES.filter((b) => unlockedSet.has(b.id)).map((b) => (
+                      <div key={b.id} className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06]">
+                        <p className="text-sm font-semibold text-[var(--text-bright)]">{b.name}</p>
+                        <p className="text-[11px] text-[var(--text-muted)]">Profile Badge · Auto-displayed</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Unsaved Changes Bar */}
+            <AnimatePresence>
+              {isDirty && (
+                <m.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 20 }}
+                  className="fixed bottom-4 left-4 right-4 md:left-[264px] md:right-8 z-30 max-w-[740px] mx-auto px-4 py-2.5 rounded-[6px] bg-[var(--bg-base)] border border-white/15 shadow-2xl flex items-center justify-between gap-3"
+                >
+                  <span className="text-xs font-medium text-[var(--text-bright)]">
+                    Careful — you have unsaved changes!
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="px-3 py-1.5 rounded text-xs font-medium text-[var(--text-normal)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      Reset
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={handleSaveAll}
+                      className="px-4 py-1.5 rounded-[4px] bg-[var(--success)] text-white text-xs font-semibold disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      {saving ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </m.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Logout confirmation modal */}
+          {confirmLogout && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="logout-confirm-title"
+              className="fixed inset-0 z-[120] bg-black/75 flex items-center justify-center p-4"
+            >
+              <div className="w-full max-w-sm rounded-[8px] bg-[var(--bg-elevated)] border border-white/10 p-5 space-y-4">
+                <h3 id="logout-confirm-title" className="text-base font-bold text-[var(--text-bright)]">
+                  Log Out
+                </h3>
+                <p className="text-sm text-[var(--text-muted)]">Are you sure you want to log out of Kord?</p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmLogout(false)}
+                    className="px-3 py-1.5 rounded text-xs font-medium text-[var(--text-normal)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onSignOut}
+                    className="px-4 py-1.5 rounded-[4px] bg-[var(--danger)] hover:bg-[var(--danger-hover)] text-white text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    Log Out
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </m.div>
+      )}
+    </AnimatePresence>
+  )
+}

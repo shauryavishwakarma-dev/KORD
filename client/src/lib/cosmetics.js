@@ -71,13 +71,39 @@ export const COSMETIC_BANNERS = [
 
 export const COSMETIC_FRAMES = [
   {
+    id: 'pulse-ring',
+    kind: 'avatar_decoration',
+    name: 'Pulse Ring',
+    description: 'Quest reward: Live emerald voice-pulse halo',
+    questId: 'first-huddle',
+    price: 0,
+    ringStyle: { boxShadow: '0 0 0 2.5px var(--success), 0 0 14px rgba(35,165,90,0.75)' },
+  },
+  {
+    id: 'cyber-grid',
+    kind: 'avatar_decoration',
+    name: 'Cyber Grid',
+    description: 'Quest reward: Crisp cyan-indigo cybernetic ring',
+    questId: 'thread-explorer',
+    price: 0,
+    ringStyle: { boxShadow: '0 0 0 2.5px var(--text-link), 0 0 14px rgba(56,189,248,0.75)' },
+  },
+  {
+    id: 'solar-flare',
+    kind: 'avatar_decoration',
+    name: 'Solar Flare',
+    description: 'Quest reward: Blazing amber & crimson ring',
+    questId: 'social-spark',
+    price: 200,
+    ringStyle: { boxShadow: '0 0 0 2.5px var(--warning), 0 0 14px rgba(242,63,67,0.65)' },
+  },
+  {
     id: 'neon-pulse',
     kind: 'frame',
     name: 'Blurple Pulse',
     description: 'Glowing electric indigo avatar halo',
     price: 120,
-    ringClass: 'ring-2 ring-[#6366f1] shadow-[0_0_12px_rgba(99,102,241,0.75)]',
-    ringStyle: { boxShadow: '0 0 0 2px #6366f1, 0 0 12px rgba(99,102,241,0.7)' },
+    ringStyle: { boxShadow: '0 0 0 2px var(--accent), 0 0 12px rgba(99,102,241,0.7)' },
   },
   {
     id: 'emerald-aura',
@@ -85,17 +111,7 @@ export const COSMETIC_FRAMES = [
     name: 'Emerald Circuit',
     description: 'Vibrant cyber-green perimeter ring',
     price: 150,
-    ringClass: 'ring-2 ring-[#23a55a] shadow-[0_0_12px_rgba(35,165,90,0.75)]',
-    ringStyle: { boxShadow: '0 0 0 2px #23a55a, 0 0 12px rgba(35,165,90,0.7)' },
-  },
-  {
-    id: 'solar-flare',
-    kind: 'frame',
-    name: 'Solar Flare',
-    description: 'Blazing amber & crimson ring',
-    price: 200,
-    ringClass: 'ring-2 ring-[#f0b232] shadow-[0_0_14px_rgba(240,178,50,0.75)]',
-    ringStyle: { boxShadow: '0 0 0 2px #f0b232, 0 0 14px rgba(242,63,67,0.65)' },
+    ringStyle: { boxShadow: '0 0 0 2px var(--success), 0 0 12px rgba(35,165,90,0.7)' },
   },
   {
     id: 'frost-crystal',
@@ -103,8 +119,7 @@ export const COSMETIC_FRAMES = [
     name: 'Frost Crystal',
     description: 'Crisp glacier cyan aura',
     price: 220,
-    ringClass: 'ring-2 ring-[#38bdf8] shadow-[0_0_14px_rgba(56,189,248,0.75)]',
-    ringStyle: { boxShadow: '0 0 0 2px #38bdf8, 0 0 14px rgba(56,189,248,0.7)' },
+    ringStyle: { boxShadow: '0 0 0 2px var(--text-link), 0 0 14px rgba(56,189,248,0.7)' },
   },
   {
     id: 'cyber-ring',
@@ -112,7 +127,6 @@ export const COSMETIC_FRAMES = [
     name: 'Cyber Neon',
     description: 'High-contrast magenta-violet glow',
     price: 280,
-    ringClass: 'ring-2 ring-[#e879f9] shadow-[0_0_14px_rgba(232,121,249,0.75)]',
     ringStyle: { boxShadow: '0 0 0 2px #e879f9, 0 0 15px rgba(168,85,247,0.8)' },
   },
   {
@@ -121,14 +135,60 @@ export const COSMETIC_FRAMES = [
     name: 'Gold Sovereign',
     description: 'Prestigious 24k gold rim',
     price: 350,
-    ringClass: 'ring-2 ring-[#fbbf24] shadow-[0_0_16px_rgba(251,191,36,0.8)]',
-    ringStyle: { boxShadow: '0 0 0 2.5px #fbbf24, 0 0 16px rgba(251,191,36,0.75)' },
+    ringStyle: { boxShadow: '0 0 0 2.5px var(--warning), 0 0 16px rgba(251,191,36,0.75)' },
   },
 ]
 
-export const ALL_COSMETICS = [...COSMETIC_BANNERS, ...COSMETIC_FRAMES]
+export const COSMETIC_BADGES = [
+  {
+    id: 'pioneer',
+    kind: 'badge',
+    name: 'Pioneer',
+    description: 'Joined or built a Kord community server',
+    questId: 'community-builder',
+    icon: 'Compass',
+    color: 'var(--accent)',
+  },
+  {
+    id: 'decision-maker',
+    kind: 'badge',
+    name: 'Decision Maker',
+    description: 'Created or voted in 3 community polls',
+    questId: 'poll-master',
+    icon: 'BarChart3',
+    color: 'var(--warning)',
+  },
+]
 
-export function getBannerStyle(bannerId, fallbackColor = '#18181b') {
+export const PROFILE_EFFECTS = [
+  {
+    id: 'aurora-glow',
+    kind: 'profile_effect',
+    name: 'Aurora Glow',
+    description: 'Soft northern lights shimmer over your profile card',
+    questId: 'storyteller',
+    overlayStyle: {
+      background:
+        'radial-gradient(ellipse at 15% 10%, rgba(35,165,90,0.18), transparent 55%), radial-gradient(ellipse at 85% 20%, rgba(99,102,241,0.22), transparent 55%)',
+    },
+  },
+]
+
+export const ALL_COSMETICS = [
+  ...COSMETIC_BANNERS,
+  ...COSMETIC_FRAMES,
+  ...COSMETIC_BADGES,
+  ...PROFILE_EFFECTS,
+]
+
+export function getBannerStyle(bannerId, fallbackColor = '#18181b', bannerUrl = null) {
+  if (bannerUrl) {
+    return {
+      backgroundImage: `url(${bannerUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+    }
+  }
   if (bannerId) {
     const found = COSMETIC_BANNERS.find((b) => b.id === bannerId)
     if (found) return found.style
@@ -139,6 +199,15 @@ export function getBannerStyle(bannerId, fallbackColor = '#18181b') {
 export function getFrameMeta(frameId) {
   if (!frameId) return null
   return COSMETIC_FRAMES.find((f) => f.id === frameId) || null
+}
+
+export function getBadgeMeta(badgeId) {
+  return COSMETIC_BADGES.find((b) => b.id === badgeId) || null
+}
+
+export function getProfileEffectMeta(effectId) {
+  if (!effectId) return null
+  return PROFILE_EFFECTS.find((e) => e.id === effectId) || null
 }
 
 export const QUEST_DEFINITIONS = [

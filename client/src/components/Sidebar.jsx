@@ -24,6 +24,10 @@ import {
   HeadphoneOff,
   LogOut,
   Trash2,
+  Sparkles,
+  ShoppingBag,
+  Compass,
+  Inbox,
 } from 'lucide-react'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
@@ -92,6 +96,10 @@ export default function Sidebar({
   onOpenCreateStory,
   onOpenStoryGroup,
   onOpenProfileSettings,
+  homeSection = null,
+  onSelectHomeSection,
+  onOpenInbox,
+  claimableQuestsCount = 0,
   isOpenMobile = true,
   isMobileServersTab = false,
   onCloseMobile,
@@ -338,24 +346,53 @@ export default function Sidebar({
         </div>
       )}
 
-      {/* Home View: Friends + Stories */}
+      {/* Home View: Friends, Quests, Shop, Discover, Inbox + Stories */}
       {activeView === 'home' && (
         <>
           <div className="px-2 pt-2 space-y-0.5">
+            {[
+              { id: 'friends', label: 'Friends', icon: UserPlus, badge: pendingRequestsCount },
+              { id: 'quests', label: 'Quests', icon: Sparkles, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' },
+              { id: 'shop', label: 'Shop', icon: ShoppingBag },
+              { id: 'discover', label: 'Discover', icon: Compass },
+            ].map((nav) => {
+              const Icon = nav.icon
+              const isActive = homeSection === nav.id && !activeTarget
+              return (
+                <button
+                  key={nav.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectHomeSection?.(nav.id)
+                    onCloseMobile?.()
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-[6px] flex items-center justify-between text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                    isActive
+                      ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)]'
+                      : 'text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                    <span>{nav.label}</span>
+                  </span>
+                  {nav.badge > 0 && (
+                    <span className={`min-w-[16px] h-4 px-1 rounded-full ${nav.badgeColor || 'bg-[var(--danger)]'} text-white text-[10px] font-bold tabular-nums flex items-center justify-center`}>
+                      {nav.badge}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
             <button
               type="button"
-              onClick={onOpenAddFriend}
-              className="w-full px-2.5 py-2 rounded-lg hover:bg-white/[0.05] text-zinc-300 hover:text-white flex items-center justify-between text-xs font-medium transition-colors"
+              onClick={onOpenInbox}
+              className="w-full px-2.5 py-2 rounded-[6px] text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <span className="flex items-center gap-2.5">
-                <UserPlus className="h-4 w-4 text-zinc-400" />
-                <span>Friends</span>
+                <Inbox className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                <span>Inbox</span>
               </span>
-              {pendingRequestsCount > 0 && (
-                <span className="min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold tabular-nums flex items-center justify-center">
-                  {pendingRequestsCount}
-                </span>
-              )}
             </button>
           </div>
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
-import { X, Crown, Send } from 'lucide-react'
-import { getBannerStyle, getFrameMeta } from '../lib/cosmetics'
+import { X, Crown, Send, Maximize2 } from 'lucide-react'
+import { getBannerStyle, getFrameMeta, getProfileEffectMeta } from '../lib/cosmetics'
 
 export default function UserProfilePopout({
   member,
@@ -10,6 +10,7 @@ export default function UserProfilePopout({
   isSelf,
   onClose,
   onQuickMessage,
+  onOpenFullProfile,
 }) {
   const [quickText, setQuickText] = useState('')
 
@@ -56,8 +57,9 @@ export default function UserProfilePopout({
         >
           {/* Banner */}
           <div
-            className="h-20 relative"
-            style={getBannerStyle(member.equipped_banner, member.banner_color)}
+            className="h-20 relative cursor-pointer"
+            onClick={() => onOpenFullProfile?.(member)}
+            style={getBannerStyle(member.equipped_banner, member.banner_color, member.banner_url)}
           >
             <button
               type="button"
@@ -72,9 +74,12 @@ export default function UserProfilePopout({
           {/* Avatar overlapping banner */}
           <div className="px-4 pb-4">
             <div className="relative -mt-9 mb-3 inline-block">
-              <div
-                className="h-16 w-16 rounded-full bg-[var(--bg-base)] border-4 border-[var(--bg-elevated)] text-[var(--text-bright)] text-lg font-bold uppercase flex items-center justify-center overflow-hidden"
-                style={getFrameMeta(member.equipped_frame)?.ringStyle || undefined}
+              <button
+                type="button"
+                onClick={() => onOpenFullProfile?.(member)}
+                aria-label={`View ${member.username}'s full profile`}
+                className="h-16 w-16 rounded-full bg-[var(--bg-base)] border-4 border-[var(--bg-elevated)] text-[var(--text-bright)] text-lg font-bold uppercase flex items-center justify-center overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                style={getFrameMeta(member.avatar_decoration || member.equipped_frame)?.ringStyle || undefined}
               >
                 {member.avatar ? (
                   <img
@@ -85,7 +90,7 @@ export default function UserProfilePopout({
                 ) : (
                   member.username?.slice(0, 2) || '?'
                 )}
-              </div>
+              </button>
               <span
                 className={`absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full ring-3 ring-[var(--bg-elevated)] ${
                   isOnline ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'
@@ -105,11 +110,14 @@ export default function UserProfilePopout({
                   </h3>
                   {(member.role === 'owner' || member.role === 'admin') && (
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold uppercase inline-flex items-center gap-1">
-                      <Crown className="h-2.5 w-2.5" />
+                      <Crown className="h-2.5 w-2.5" aria-hidden="true" />
                       {member.role}
                     </span>
                   )}
                 </div>
+                {member.pronouns && (
+                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{member.pronouns}</p>
+                )}
                 {member.status_text && (
                   <p className="text-xs text-zinc-300 mt-1">
                     {member.status_emoji || ''} {member.status_text}
@@ -149,6 +157,14 @@ export default function UserProfilePopout({
                   </div>
                 </form>
               )}
+              <button
+                type="button"
+                onClick={() => onOpenFullProfile?.(member)}
+                className="w-full py-1.5 rounded-[4px] bg-[var(--bg-surface)] hover:bg-[var(--bg-row-hover)] border border-white/[0.08] text-xs font-medium text-[var(--text-bright)] flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                <span>View Full Profile</span>
+              </button>
             </div>
           </div>
         </m.div>

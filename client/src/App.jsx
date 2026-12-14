@@ -3,6 +3,7 @@ import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { PreferencesProvider } from './context/PreferencesContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import SplashScreen from './components/SplashScreen'
 import AuthPage from './pages/AuthPage'
@@ -150,7 +151,9 @@ export default function App() {
           <ThemeProvider>
             <ToastProvider>
               <AuthProvider>
-                <AppContent />
+                <PreferencesProvider>
+                  <AppContent />
+                </PreferencesProvider>
               </AuthProvider>
             </ToastProvider>
           </ThemeProvider>

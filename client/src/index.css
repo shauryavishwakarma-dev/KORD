@@ -28,6 +28,24 @@
   --danger-hover: #da373c;
   --success: #23a55a;
   --warning: #f0b232;
+  --chat-font-size: 14px;
+}
+
+.kord-underline-links a {
+  text-decoration: underline !important;
+}
+
+.kord-high-contrast-focus *:focus-visible {
+  outline: 2px solid var(--text-bright) !important;
+  outline-offset: 2px !important;
+}
+
+.kord-reduced-motion *,
+.kord-reduced-motion *::before,
+.kord-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 [data-theme='obsidian'] {
