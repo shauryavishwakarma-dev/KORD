@@ -400,9 +400,6 @@ export default function SettingsOverlay({
     return `${u.slice(0, 2)}••••@${d || '•••'}`
   }
 
-  const previewFrame = getFrameMeta(draftProfile.avatar_decoration)
-  const previewEffect = getProfileEffectMeta(draftProfile.profile_effect)
-
   return (
     <AnimatePresence>
       {isOpen && (
