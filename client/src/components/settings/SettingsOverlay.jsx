@@ -144,6 +144,9 @@ export default function SettingsOverlay({
   // Account security state
   const [newPassword, setNewPassword] = useState('')
   const [customGameInput, setCustomGameInput] = useState('')
+  const [connectingPlatform, setConnectingPlatform] = useState(null)
+  const [connectHandle, setConnectHandle] = useState('')
+  const [connectUrl, setConnectUrl] = useState('')
   const [updatingPassword, setUpdatingPassword] = useState(false)
   const [identities, setIdentities] = useState([])
 
@@ -914,7 +917,121 @@ export default function SettingsOverlay({
 
               {activeTab === 'connections' && (
                 <div className="space-y-5">
-                  <h2 className="text-xl font-bold text-[var(--text-bright)]">Connections</h2>
+                  <div>
+                    <h2 className="text-xl font-bold text-[var(--text-bright)]">Connections</h2>
+                    <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+                      These are accounts from other platforms. Connecting them here displays them on your Kord profile so friends can find you.
+                    </p>
+                  </div>
+
+                  {/* Add a new connection grid (Discord-style) */}
+                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
+                    <p className="text-xs font-bold text-[var(--text-bright)]">Add a new connection</p>
+                    <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
+                      {[
+                        { id: 'riot', name: 'Riot Games', short: 'RG', bg: '#d32936', base: 'https://riotgames.com/' },
+                        { id: 'battlenet', name: 'Battle.net', short: 'BN', bg: '#009ae4', base: 'https://battle.net/' },
+                        { id: 'bluesky', name: 'Bluesky', short: 'BS', bg: '#0285ff', base: 'https://bsky.app/profile/' },
+                        { id: 'steam', name: 'Steam', short: 'ST', bg: '#1b2838', base: 'https://steamcommunity.com/id/' },
+                        { id: 'x', name: 'X', short: '𝕏', bg: '#18181b', base: 'https://x.com/' },
+                        { id: 'crunchyroll', name: 'Crunchyroll', short: 'CR', bg: '#f47521', base: 'https://crunchyroll.com/' },
+                        { id: 'playstation', name: 'PlayStation', short: 'PS', bg: '#00439c', base: 'https://psnprofiles.com/' },
+                        { id: 'spotify', name: 'Spotify', short: 'SP', bg: '#1db954', base: 'https://open.spotify.com/user/' },
+                        { id: 'xbox', name: 'Xbox', short: 'XB', bg: '#107c10', base: 'https://xbox.com/' },
+                        { id: 'reddit', name: 'Reddit', short: 'RD', bg: '#ff4500', base: 'https://reddit.com/user/' },
+                        { id: 'epic', name: 'Epic Games', short: 'EG', bg: '#2a2a2a', base: 'https://store.epicgames.com/' },
+                        { id: 'github', name: 'GitHub', short: 'GH', bg: '#24292f', base: 'https://github.com/' },
+                        { id: 'roblox', name: 'Roblox', short: 'RB', bg: '#1f2937', base: 'https://www.roblox.com/users/' },
+                        { id: 'twitch', name: 'Twitch', short: 'TW', bg: '#9146ff', base: 'https://twitch.tv/' },
+                        { id: 'youtube', name: 'YouTube', short: 'YT', bg: '#ff0000', base: 'https://youtube.com/@' },
+                        { id: 'domain', name: 'Website', short: 'WEB', bg: '#334155', base: 'https://' },
+                      ].map((plat) => (
+                        <button
+                          key={plat.id}
+                          type="button"
+                          title={`Connect ${plat.name}`}
+                          aria-label={`Connect ${plat.name}`}
+                          onClick={() => {
+                            setConnectingPlatform(plat)
+                            setConnectHandle('')
+                            setConnectUrl(plat.base)
+                          }}
+                          className={`h-11 rounded-[8px] bg-[var(--bg-surface)] hover:bg-[var(--bg-row-hover)] border flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                            connectingPlatform?.id === plat.id
+                              ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]'
+                              : 'border-white/[0.08]'
+                          }`}
+                        >
+                          <span
+                            className="h-7 w-7 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center shadow"
+                            style={{ backgroundColor: plat.bg }}
+                          >
+                            {plat.short}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+
+                    {connectingPlatform && (
+                      <div className="mt-3 p-3.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--accent)]/40 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-bold text-[var(--text-bright)]">
+                            Connect {connectingPlatform.name}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setConnectingPlatform(null)}
+                            aria-label="Cancel connection"
+                            className="p-1 text-[var(--text-muted)] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            value={connectHandle}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setConnectHandle(val)
+                              if (connectingPlatform.id !== 'domain') {
+                                setConnectUrl(`${connectingPlatform.base}${val.trim()}`)
+                              }
+                            }}
+                            placeholder={`Your ${connectingPlatform.name} username or tag`}
+                            className="flex-1 px-3 py-1.5 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          />
+                          <input
+                            type="url"
+                            value={connectUrl}
+                            onChange={(e) => setConnectUrl(e.target.value)}
+                            placeholder="https://..."
+                            className="flex-1 px-3 py-1.5 rounded-[4px] bg-[var(--bg-base)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          />
+                          <button
+                            type="button"
+                            disabled={!connectHandle.trim()}
+                            onClick={() => {
+                              const label = `${connectingPlatform.name}: ${connectHandle.trim()}`
+                              const url = connectUrl.trim() || connectingPlatform.base
+                              setDraftProfile((p) => ({
+                                ...p,
+                                custom_links: [...(p.custom_links || []), { label, url, platform: connectingPlatform.id }],
+                              }))
+                              setConnectingPlatform(null)
+                              setConnectHandle('')
+                              setConnectUrl('')
+                            }}
+                            className="px-3.5 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            Connect
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Linked OAuth Providers */}
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                       Linked Auth Providers
@@ -933,63 +1050,70 @@ export default function SettingsOverlay({
                     )}
                   </div>
 
+                  {/* Connected Accounts List */}
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        Custom Profile Links
+                        Connected Accounts ({(draftProfile.custom_links || []).length})
                       </p>
                       <button
                         type="button"
                         onClick={() =>
                           setDraftProfile((p) => ({
                             ...p,
-                            custom_links: [...(p.custom_links || []), { label: 'GitHub', url: 'https://github.com/' }],
+                            custom_links: [...(p.custom_links || []), { label: 'Website', url: 'https://' }],
                           }))
                         }
-                        className="px-2.5 py-1 rounded bg-[var(--accent)] text-white text-xs font-medium inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-white/10 text-[var(--text-normal)] hover:text-white text-xs font-medium inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Link
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Custom Link
                       </button>
                     </div>
-                    {(draftProfile.custom_links || []).map((link, idx) => (
-                      <div key={idx} className="flex gap-2">
-                        <input
-                          type="text"
-                          value={link.label}
-                          onChange={(e) => {
-                            const next = [...draftProfile.custom_links]
-                            next[idx] = { ...next[idx], label: e.target.value }
-                            setDraftProfile((p) => ({ ...p, custom_links: next }))
-                          }}
-                          placeholder="Label"
-                          className="w-28 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                        />
-                        <input
-                          type="url"
-                          value={link.url}
-                          onChange={(e) => {
-                            const next = [...draftProfile.custom_links]
-                            next[idx] = { ...next[idx], url: e.target.value }
-                            setDraftProfile((p) => ({ ...p, custom_links: next }))
-                          }}
-                          placeholder="https://..."
-                          className="flex-1 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                        />
-                        <button
-                          type="button"
-                          aria-label="Remove link"
-                          onClick={() =>
-                            setDraftProfile((p) => ({
-                              ...p,
-                              custom_links: p.custom_links.filter((_, i) => i !== idx),
-                            }))
-                          }
-                          className="p-1.5 rounded text-[var(--danger)] hover:bg-[var(--danger)]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    ))}
+                    {(draftProfile.custom_links || []).length === 0 ? (
+                      <p className="text-xs text-[var(--text-muted)] py-2">
+                        No connections yet. Click any platform icon above to connect your account.
+                      </p>
+                    ) : (
+                      (draftProfile.custom_links || []).map((link, idx) => (
+                        <div key={idx} className="flex gap-2">
+                          <input
+                            type="text"
+                            value={link.label}
+                            onChange={(e) => {
+                              const next = [...draftProfile.custom_links]
+                              next[idx] = { ...next[idx], label: e.target.value }
+                              setDraftProfile((p) => ({ ...p, custom_links: next }))
+                            }}
+                            placeholder="Label"
+                            className="w-40 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          />
+                          <input
+                            type="url"
+                            value={link.url}
+                            onChange={(e) => {
+                              const next = [...draftProfile.custom_links]
+                              next[idx] = { ...next[idx], url: e.target.value }
+                              setDraftProfile((p) => ({ ...p, custom_links: next }))
+                            }}
+                            placeholder="https://..."
+                            className="flex-1 px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Remove connection"
+                            onClick={() =>
+                              setDraftProfile((p) => ({
+                                ...p,
+                                custom_links: p.custom_links.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="p-1.5 rounded text-[var(--danger)] hover:bg-[var(--danger)]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
