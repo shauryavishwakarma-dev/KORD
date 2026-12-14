@@ -1,5 +1,6 @@
-import { Settings, Check, Download } from 'lucide-react'
+import { Settings, Check, Download, Sparkles } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
+import { getBannerStyle, getFrameMeta } from '../lib/cosmetics'
 
 const isNativeOrPwa =
   typeof window !== 'undefined' &&
@@ -16,6 +17,7 @@ export default function MobileYouTab({
   profile,
   onChangePresence,
   onOpenSettings,
+  onOpenQuestsModal,
   onOpenDownloadModal,
 }) {
   const currentPresence = profile?.presence_status || 'online'
@@ -27,7 +29,7 @@ export default function MobileYouTab({
       {/* Banner + Top Settings Gear */}
       <div
         className="h-28 relative shrink-0"
-        style={{ backgroundColor: profile?.banner_color || 'var(--accent)' }}
+        style={getBannerStyle(profile?.equipped_banner, profile?.banner_color || 'var(--accent)')}
       >
         <button
           type="button"
@@ -42,7 +44,10 @@ export default function MobileYouTab({
       {/* Avatar + Identity Card */}
       <div className="px-4 pb-6 space-y-4">
         <div className="relative -mt-10 inline-block">
-          <div className="h-20 w-20 rounded-full bg-[var(--bg-base)] border-[5px] border-[var(--bg-surface)] text-[var(--text-bright)] text-xl font-bold uppercase flex items-center justify-center overflow-hidden">
+          <div
+            className="h-20 w-20 rounded-full bg-[var(--bg-base)] border-[5px] border-[var(--bg-surface)] text-[var(--text-bright)] text-xl font-bold uppercase flex items-center justify-center overflow-hidden"
+            style={getFrameMeta(profile?.equipped_frame)?.ringStyle || undefined}
+          >
             {profile?.avatar ? (
               <img
                 src={profile.avatar}
@@ -104,6 +109,18 @@ export default function MobileYouTab({
             )
           })}
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenQuestsModal}
+          className="w-full py-2.5 px-3 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-[var(--warning)]/30 text-[var(--warning)] text-sm font-medium flex items-center justify-between"
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <span>Quests &amp; Cosmetic Shop</span>
+          </span>
+          <span className="text-xs font-bold tabular-nums">{profile?.orbs ?? 0} Orbs</span>
+        </button>
 
         <button
           type="button"

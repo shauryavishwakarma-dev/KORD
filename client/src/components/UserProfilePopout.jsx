@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { X, Crown, Send } from 'lucide-react'
+import { getBannerStyle, getFrameMeta } from '../lib/cosmetics'
 
 export default function UserProfilePopout({
   member,
@@ -56,7 +57,7 @@ export default function UserProfilePopout({
           {/* Banner */}
           <div
             className="h-20 relative"
-            style={{ backgroundColor: member.banner_color || '#18181b' }}
+            style={getBannerStyle(member.equipped_banner, member.banner_color)}
           >
             <button
               type="button"
@@ -71,7 +72,10 @@ export default function UserProfilePopout({
           {/* Avatar overlapping banner */}
           <div className="px-4 pb-4">
             <div className="relative -mt-9 mb-3 inline-block">
-              <div className="h-16 w-16 rounded-full bg-[var(--bg-base)] border-4 border-[var(--bg-elevated)] text-[var(--text-bright)] text-lg font-bold uppercase flex items-center justify-center overflow-hidden">
+              <div
+                className="h-16 w-16 rounded-full bg-[var(--bg-base)] border-4 border-[var(--bg-elevated)] text-[var(--text-bright)] text-lg font-bold uppercase flex items-center justify-center overflow-hidden"
+                style={getFrameMeta(member.equipped_frame)?.ringStyle || undefined}
+              >
                 {member.avatar ? (
                   <img
                     src={member.avatar}

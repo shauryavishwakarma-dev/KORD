@@ -32,6 +32,7 @@ import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useToast } from '../context/ToastContext'
 import { formatDuration, formatRelativeTime } from '../lib/formatters'
+import { getFrameMeta } from '../lib/cosmetics'
 
 function formatMessagePreview(msg, currentUserId) {
   if (!msg) return ''
@@ -95,7 +96,7 @@ export default function Sidebar({
   isMobileServersTab = false,
   onCloseMobile,
 }) {
-  const { callLogs, startCall } = useCall()
+  const { callLogs, startCall, activeCall, isMuted: callMuted, toggleMute: toggleCallMute } = useCall()
   const {
     currentHuddle,
     participants: huddleParticipants,
@@ -848,7 +849,10 @@ export default function Sidebar({
           onClick={() => setPresenceMenuOpen((o) => !o)}
           className="flex items-center gap-2 min-w-0 flex-1 text-left p-1 rounded-lg hover:bg-white/[0.05] transition-colors"
         >
-          <div className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0">
+          <div
+            className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0"
+            style={getFrameMeta(profile?.equipped_frame)?.ringStyle || undefined}
+          >
             {profile?.avatar ? (
               <img
                 src={profile.avatar}
@@ -881,15 +885,26 @@ export default function Sidebar({
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
-            onClick={toggleHuddleMute}
-            title={huddleMuted ? 'Unmute Mic' : 'Mute Mic'}
-            className={`p-1.5 rounded-lg transition-colors ${
-              huddleMuted
+            onClick={() => {
+              if (activeCall) {
+                toggleCallMute()
+              } else {
+                toggleHuddleMute()
+              }
+            }}
+            aria-label={(activeCall ? callMuted : huddleMuted) ? 'Unmute Mic' : 'Mute Mic'}
+            title={(activeCall ? callMuted : huddleMuted) ? 'Unmute Mic' : 'Mute Mic'}
+            className={`p-1.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
+              (activeCall ? callMuted : huddleMuted)
                 ? 'text-red-400 bg-red-500/10'
                 : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
             }`}
           >
-            {huddleMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            {(activeCall ? callMuted : huddleMuted) ? (
+              <MicOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Mic className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
 
           <button

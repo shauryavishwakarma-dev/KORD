@@ -451,12 +451,13 @@ export function CallProvider({ children }) {
   }, [sendUserSignal, cleanupCallResources])
 
   const toggleMute = useCallback(() => {
-    const stream = localStreamRef.current
-    if (!stream) return
-    stream.getAudioTracks().forEach((t) => {
-      t.enabled = !t.enabled
+    setIsMuted((prev) => {
+      const next = !prev
+      localStreamRef.current?.getAudioTracks().forEach((t) => {
+        t.enabled = !next
+      })
+      return next
     })
-    setIsMuted((m) => !m)
   }, [])
 
   const toggleCamera = useCallback(() => {

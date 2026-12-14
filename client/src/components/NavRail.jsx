@@ -1,5 +1,4 @@
-import { m } from 'framer-motion'
-import { Download, Phone, Plus } from 'lucide-react'
+import { Download, Phone, Plus, Sparkles } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 
 const isNativeOrPwa =
@@ -14,6 +13,8 @@ export default function NavRail({
   onSelectCommunity,
   onOpenCommunityModal,
   onOpenDownloadModal,
+  onOpenQuestsModal,
+  claimableQuestsCount = 0,
   onServerContextMenu,
   homeBadgeCount,
 }) {
@@ -24,11 +25,7 @@ export default function NavRail({
         {/* Home / DMs */}
         <div className="relative w-full flex justify-center group">
           {activeView === 'home' && (
-            <m.span
-              layoutId="nav-rail-pill"
-              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"
-            />
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full transition-all duration-150" />
           )}
           <button
             type="button"
@@ -70,11 +67,7 @@ export default function NavRail({
           return (
             <div key={comm.id} className="relative w-full flex justify-center shrink-0 group">
               {isActive && (
-                <m.span
-                  layoutId="nav-rail-pill"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"
-                />
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full transition-all duration-150" />
               )}
               <button
                 type="button"
@@ -120,26 +113,36 @@ export default function NavRail({
         </button>
       </div>
 
-      {/* Bottom: Download Apps (web only) + Call History Shortcut (desktop only; mobile uses Bottom Tab Bar) */}
+      {/* Bottom: Quests, Download Apps (web only) + Call History Shortcut */}
       <div className="hidden md:flex flex-col items-center gap-2 pt-2 border-t border-white/[0.06] w-full px-2">
+        <button
+          type="button"
+          onClick={onOpenQuestsModal}
+          title="Quests & Cosmetic Shop"
+          aria-label="Quests and Cosmetic Shop"
+          className="relative h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--warning)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-center transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
+        >
+          <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+          {claimableQuestsCount > 0 && (
+            <span className="absolute -bottom-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--success)] text-white border-[3px] border-[var(--bg-base)] text-[10px] font-bold tabular-nums flex items-center justify-center">
+              {claimableQuestsCount}
+            </span>
+          )}
+        </button>
         {!isNativeOrPwa && (
           <button
             type="button"
             onClick={onOpenDownloadModal}
             title="Download Kord Apps"
             aria-label="Download Kord Apps"
-            className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:bg-[var(--success)] hover:text-white flex items-center justify-center transition-all duration-150"
+            className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:bg-[var(--success)] hover:text-white flex items-center justify-center transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
           >
-            <Download className="h-4.5 w-4.5" />
+            <Download className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         )}
         <div className="relative w-full flex justify-center">
           {activeView === 'calls' && (
-            <m.span
-              layoutId="nav-rail-pill"
-              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full"
-            />
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full transition-all duration-150" />
           )}
           <button
             type="button"

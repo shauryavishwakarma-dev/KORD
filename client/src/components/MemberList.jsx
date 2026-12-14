@@ -1,4 +1,5 @@
 import { Crown, X } from 'lucide-react'
+import { getFrameMeta } from '../lib/cosmetics'
 
 export default function MemberList({
   members = [], // [{ id, username, avatar, status_emoji, status_text, bio, banner_color, role, role_color }]
@@ -48,7 +49,10 @@ export default function MemberList({
                       : ''
                   }`}
                 >
-                  <div className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-zinc-200 flex items-center justify-center text-[11px] font-bold uppercase shrink-0">
+                  <div
+                    className="relative h-8 w-8 rounded-full bg-[#18181d] border border-white/10 text-zinc-200 flex items-center justify-center text-[11px] font-bold uppercase shrink-0"
+                    style={getFrameMeta(m.equipped_frame)?.ringStyle || undefined}
+                  >
                     {m.avatar ? (
                       <img
                         src={m.avatar}

@@ -165,6 +165,9 @@ export function HuddleProvider({ children }) {
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream.getAudioTracks().forEach((t) => {
+        t.enabled = !isMuted
+      })
       localStreamRef.current = stream
       iceServersRef.current = await getIceServers()
 
@@ -238,8 +241,8 @@ export function HuddleProvider({ children }) {
               user_id: user.id,
               username: profile?.username || 'Member',
               avatar: profile?.avatar || null,
-              is_muted: false,
-              is_deafened: false,
+              is_muted: isMuted,
+              is_deafened: isDeafened,
               is_screen_sharing: false,
             })
           }
@@ -247,24 +250,27 @@ export function HuddleProvider({ children }) {
 
       setCurrentHuddle({ conversation })
     },
-    [user?.id, profile?.username, leaveHuddle, closePeer, createMeshPeer]
+    [user?.id, profile?.username, profile?.avatar, isMuted, isDeafened, leaveHuddle, closePeer, createMeshPeer]
   )
 
   const toggleHuddleMute = useCallback(async () => {
-    if (!localStreamRef.current) return
     const nextMuted = !isMuted
-    localStreamRef.current.getAudioTracks().forEach((t) => {
-      t.enabled = !nextMuted
-    })
     setIsMuted(nextMuted)
-    await channelRef.current?.track({
-      user_id: user?.id,
-      username: profile?.username || 'Member',
-      avatar: profile?.avatar || null,
-      is_muted: nextMuted,
-      is_deafened: isDeafened,
-      is_screen_sharing: isScreenSharing,
-    })
+    if (localStreamRef.current) {
+      localStreamRef.current.getAudioTracks().forEach((t) => {
+        t.enabled = !nextMuted
+      })
+    }
+    if (channelRef.current) {
+      await channelRef.current.track({
+        user_id: user?.id,
+        username: profile?.username || 'Member',
+        avatar: profile?.avatar || null,
+        is_muted: nextMuted,
+        is_deafened: isDeafened,
+        is_screen_sharing: isScreenSharing,
+      })
+    }
   }, [isMuted, isDeafened, isScreenSharing, user?.id, profile?.username, profile?.avatar])
 
   const toggleHuddleDeafen = useCallback(async () => {

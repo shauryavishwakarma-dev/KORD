@@ -15,8 +15,9 @@ import ContextMenu from '../components/ContextMenu'
 import MobileBottomNav from '../components/MobileBottomNav'
 import MobileYouTab from '../components/MobileYouTab'
 import { Copy, LogOut, Pencil, Pin, Reply, Settings, Trash2, UserPlus } from 'lucide-react'
-import { CallProvider } from '../context/CallContext'
-import { HuddleProvider } from '../context/HuddleContext'
+import { CallProvider, useCall } from '../context/CallContext'
+import { HuddleProvider, useHuddle } from '../context/HuddleContext'
+import { QUEST_DEFINITIONS } from '../lib/cosmetics'
 
 const AddFriendModal = lazy(() => import('../components/AddFriendModal'))
 const CommunityModal = lazy(() => import('../components/CommunityModal'))
@@ -32,6 +33,7 @@ const ServerSettingsModal = lazy(() => import('../components/ServerSettingsModal
 const EditChannelModal = lazy(() => import('../components/EditChannelModal'))
 const DeleteConfirmModal = lazy(() => import('../components/DeleteConfirmModal'))
 const DownloadAppModal = lazy(() => import('../components/DownloadAppModal'))
+const QuestsModal = lazy(() => import('../components/QuestsModal'))
 const IncomingCallModal = lazy(() => import('../components/IncomingCallModal'))
 const ActiveCallModal = lazy(() => import('../components/ActiveCallModal'))
 
@@ -80,6 +82,7 @@ function ChatPageContent() {
   const [isCreateStoryOpen, setIsCreateStoryOpen] = useState(false)
   const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false)
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false)
+  const [isQuestsModalOpen, setIsQuestsModalOpen] = useState(false)
   const [isPollModalOpen, setIsPollModalOpen] = useState(false)
   const [isServerSettingsOpen, setIsServerSettingsOpen] = useState(false)
   const [editingChannel, setEditingChannel] = useState(null)
@@ -189,7 +192,7 @@ function ChatPageContent() {
     if (unique.length === 0) return {}
     const { data, error } = await supabase
       .from('public_profiles')
-      .select('id, username, avatar, bio, banner_color, presence_status, status_emoji, status_text, last_seen_at')
+      .select('id, username, avatar, bio, banner_color, equipped_banner, equipped_frame, presence_status, status_emoji, status_text, last_seen_at')
       .in('id', unique)
     if (!error && data) {
       const map = {}
@@ -1829,6 +1832,46 @@ function ChatPageContent() {
     [activeView, communities, handleSelectCommunity]
   )
 
+  const { callLogs, activeCall } = useCall()
+  const { currentHuddle } = useHuddle()
+
+  const questStats = useMemo(() => {
+    const uid = user?.id
+    const ownDmCount = dmMessages.filter((m) => m.sender_id === uid).length
+    const ownChCount = channelMessages.filter((m) => m.sender_id === uid).length
+    const ownLastDmCount = Object.values(lastMessages).filter((m) => m?.sender_id === uid).length
+    const ownLastConvCount = Object.values(convLastMessages).filter((m) => m?.sender_id === uid).length
+    const sentCount = Math.max(ownDmCount + ownChCount, ownLastDmCount + ownLastConvCount)
+    const ownStoriesCount = stories.filter((s) => s.user_id === uid).length
+    const hasUsedVoice = Boolean(activeCall || currentHuddle || callLogs?.length > 0)
+    return {
+      sentCount,
+      friendsCount: friends.length,
+      communitiesCount: communities.length,
+      ownStoriesCount,
+      hasUsedVoice,
+    }
+  }, [
+    user?.id,
+    dmMessages,
+    channelMessages,
+    lastMessages,
+    convLastMessages,
+    stories,
+    activeCall,
+    currentHuddle,
+    callLogs,
+    friends.length,
+    communities.length,
+  ])
+
+  const claimableQuestsCount = useMemo(() => {
+    const completed = new Set(profile?.completed_quests || [])
+    return QUEST_DEFINITIONS.filter(
+      (q) => !completed.has(q.id) && q.getProgress({ profile, ...questStats }) >= q.target
+    ).length
+  }, [profile, questStats])
+
   const displayedMessages =
     activeTarget?.kind === 'dm' ? dmMessages : topLevelChannelMessages
 
@@ -1867,6 +1910,8 @@ function ChatPageContent() {
             }}
             onOpenCommunityModal={() => setIsCommunityModalOpen(true)}
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+            onOpenQuestsModal={() => setIsQuestsModalOpen(true)}
+            claimableQuestsCount={claimableQuestsCount}
             onServerContextMenu={handleServerContextMenu}
             homeBadgeCount={totalHomeBadge}
           />
@@ -1877,6 +1922,7 @@ function ChatPageContent() {
             profile={profile}
             onChangePresence={handleChangePresence}
             onOpenSettings={() => setIsProfileSettingsOpen(true)}
+            onOpenQuestsModal={() => setIsQuestsModalOpen(true)}
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
           />
         ) : (
@@ -2215,6 +2261,12 @@ function ChatPageContent() {
       <DownloadAppModal
         isOpen={isDownloadModalOpen}
         onClose={() => setIsDownloadModalOpen(false)}
+      />
+
+      <QuestsModal
+        isOpen={isQuestsModalOpen}
+        onClose={() => setIsQuestsModalOpen(false)}
+        questStats={questStats}
       />
 
       <StoryViewerModal
