@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useAuth } from './AuthContext'
+import { setSoundEnabled, setSoundPreset } from '../lib/notifications'
 
 const STORAGE_KEY = 'kord_preferences_v1'
 
@@ -33,6 +34,7 @@ export const DEFAULT_PREFERENCES = {
   // Notifications
   desktopNotifications: true,
   soundEffects: true,
+  notificationSound: 'discord',
   muteDms: false,
   mentionsOnly: false,
   // Keybinds
@@ -133,6 +135,8 @@ export function PreferencesProvider({ children }) {
     root.classList.toggle('kord-underline-links', Boolean(preferences.underlineLinks))
     root.classList.toggle('kord-high-contrast-focus', Boolean(preferences.highContrastFocus))
     root.classList.toggle('kord-reduced-motion', Boolean(preferences.reducedMotion))
+    setSoundEnabled(preferences.soundEffects && !preferences.streamerMode)
+    setSoundPreset(preferences.notificationSound || 'discord')
   }, [
     preferences.fontSize,
     preferences.colorThemeAccent,
@@ -140,6 +144,9 @@ export function PreferencesProvider({ children }) {
     preferences.underlineLinks,
     preferences.highContrastFocus,
     preferences.reducedMotion,
+    preferences.soundEffects,
+    preferences.streamerMode,
+    preferences.notificationSound,
   ])
 
   const savePreferences = useCallback(

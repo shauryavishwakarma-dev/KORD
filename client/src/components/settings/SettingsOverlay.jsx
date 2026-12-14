@@ -37,6 +37,7 @@ import { useToast } from '../../context/ToastContext'
 import DecoratedAvatar from '../DecoratedAvatar'
 import ProfileEffectOverlay from '../ProfileEffectOverlay'
 import { CONNECTION_PLATFORMS } from './ConnectionLogos'
+import { NOTIFICATION_SOUNDS, previewNotificationSound } from '../../lib/notifications'
 import {
   COSMETIC_BADGES,
   COSMETIC_DECORATIONS,
@@ -1199,35 +1200,6 @@ export default function SettingsOverlay({
                     </div>
                   </div>
 
-                  {/* App Icon */}
-                  <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">App Icon</p>
-                    <div className="flex flex-wrap gap-2.5">
-                      {[
-                        { id: 'default', label: 'Kord', bg: 'linear-gradient(135deg,#6366f1,#4338ca)' },
-                        { id: 'midnight', label: 'AMOLED', bg: 'linear-gradient(135deg,#18181b,#09090b)' },
-                        { id: 'emerald', label: 'Emerald', bg: 'linear-gradient(135deg,#10b981,#047857)' },
-                        { id: 'crimson', label: 'Crimson', bg: 'linear-gradient(135deg,#f43f5e,#be123c)' },
-                        { id: 'gold', label: 'Gold', bg: 'linear-gradient(135deg,#fbbf24,#b45309)' },
-                        { id: 'cyber', label: 'Cyber', bg: 'linear-gradient(135deg,#06b6d4,#a855f7)' },
-                      ].map((ic) => (
-                        <button
-                          key={ic.id}
-                          type="button"
-                          onClick={() => setDraftPrefs((p) => ({ ...p, appIcon: ic.id }))}
-                          title={ic.label}
-                          aria-label={`${ic.label} app icon`}
-                          className={`h-12 w-12 rounded-[10px] border-2 flex items-center justify-center text-xs font-extrabold text-white transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                            draftPrefs.appIcon === ic.id ? 'border-white scale-105' : 'border-white/10'
-                          }`}
-                          style={{ background: ic.bg }}
-                        >
-                          K
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
                   {/* Messages */}
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Messages</p>
@@ -1541,9 +1513,38 @@ export default function SettingsOverlay({
                     />
                     <ToggleRow
                       label="Sound Effects"
+                      description="Play notification sound when new messages arrive."
                       checked={draftPrefs.soundEffects}
                       onChange={(v) => setDraftPrefs((p) => ({ ...p, soundEffects: v }))}
                     />
+                    <div className="py-3 border-b border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-medium text-[var(--text-bright)]">Notification Sound</p>
+                        <p className="text-xs text-[var(--text-muted)]">Choose the chime played for incoming messages.</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={draftPrefs.notificationSound || 'discord'}
+                          onChange={(e) => setDraftPrefs((p) => ({ ...p, notificationSound: e.target.value }))}
+                          aria-label="Notification sound"
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--bg-surface)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          {NOTIFICATION_SOUNDS.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => previewNotificationSound(draftPrefs.notificationSound || 'discord')}
+                          className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Preview</span>
+                        </button>
+                      </div>
+                    </div>
                     <ToggleRow
                       label="Mute Direct Message Alerts"
                       checked={draftPrefs.muteDms}
