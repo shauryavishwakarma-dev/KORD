@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import {
   UserPlus,
@@ -28,16 +28,22 @@ import {
   ShoppingBag,
   Inbox,
   Coins,
+  Pencil,
+  X,
+  Award,
+  User,
+  PlusCircle,
 } from 'lucide-react'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
 import MobileBottomSheet from './MobileBottomSheet'
 import DecoratedAvatar from './DecoratedAvatar'
+import ProfileEffectOverlay from './ProfileEffectOverlay'
 import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useToast } from '../context/ToastContext'
 import { formatDuration, formatRelativeTime } from '../lib/formatters'
-import { getNameplateCssClass } from '../lib/cosmetics'
+import { getBannerStyle, getBadgeMeta, getNameplateCssClass } from '../lib/cosmetics'
 
 function formatMessagePreview(msg, currentUserId) {
   if (!msg) return ''
@@ -97,6 +103,7 @@ export default function Sidebar({
   onOpenCreateStory,
   onOpenStoryGroup,
   onOpenProfileSettings,
+  onOpenSelfFullProfile,
   homeSection = null,
   onSelectHomeSection,
   onOpenInbox,
@@ -123,7 +130,31 @@ export default function Sidebar({
   const [groupsOpen, setGroupsOpen] = useState(true)
   const [serverMenuOpen, setServerMenuOpen] = useState(false)
   const [presenceMenuOpen, setPresenceMenuOpen] = useState(false)
+  const [presenceSubmenuOpen, setPresenceSubmenuOpen] = useState(false)
+  const [promoDismissed, setPromoDismissed] = useState(false)
   const [copiedCode, setCopiedCode] = useState(false)
+  const selfDockRef = useRef(null)
+
+  useEffect(() => {
+    if (!presenceMenuOpen) {
+      setPresenceSubmenuOpen(false)
+      return
+    }
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setPresenceMenuOpen(false)
+    }
+    const onPointerDown = (e) => {
+      if (selfDockRef.current && !selfDockRef.current.contains(e.target)) {
+        setPresenceMenuOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [presenceMenuOpen])
 
   const sortedFriends = useMemo(() => {
     return [...friends].sort((a, b) => {
@@ -850,39 +881,276 @@ export default function Sidebar({
       {/* Stacked Voice Connected Bar */}
       <HuddleBar />
 
-      {/* Discord Bottom User Control Dock + Presence Picker (desktop) */}
-      <div className="hidden md:flex relative px-2.5 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-dock)] items-center justify-between gap-1.5">
+      {/* Discord Bottom User Control Dock + Self Profile Popover (desktop) */}
+      <div
+        ref={selfDockRef}
+        className="hidden md:flex relative px-2.5 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-dock)] items-center justify-between gap-1.5"
+      >
         <AnimatePresence>
           {presenceMenuOpen && (
             <m.div
-              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              role="dialog"
+              aria-modal="false"
+              aria-label="Your profile menu"
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.96 }}
-              className="absolute bottom-full left-2 mb-2 w-52 obsidian-elevated rounded-xl p-1.5 space-y-0.5 z-50 shadow-2xl"
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ duration: 0.14 }}
+              className="absolute bottom-full left-2 mb-2 w-[300px] rounded-[12px] bg-[var(--bg-elevated)] border border-white/10 shadow-2xl overflow-hidden z-50"
             >
-              <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                Set Presence
-              </p>
-              {PRESENCE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    onChangePresence?.(opt.id)
-                    setPresenceMenuOpen(false)
-                  }}
-                  className={`w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between hover:bg-white/10 ${
-                    (profile?.presence_status || 'online') === opt.id
-                      ? 'bg-white/[0.08] text-white font-medium'
-                      : 'text-zinc-300'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${opt.dot}`} />
-                    <span>{opt.label}</span>
-                  </span>
-                </button>
-              ))}
+              <ProfileEffectOverlay effectId={profile?.profile_effect} />
+
+              {/* Top Banner */}
+              <div
+                className="h-20 relative"
+                style={getBannerStyle(profile?.equipped_banner, profile?.banner_color || 'var(--accent)', profile?.banner_url)}
+              />
+
+              <div className="px-3.5 pb-3.5 relative z-20 space-y-2.5">
+                {/* Avatar + Thought Bubble Status */}
+                <div className="flex items-end gap-2.5 -mt-9">
+                  <DecoratedAvatar
+                    src={profile?.avatar}
+                    username={profile?.username}
+                    decorationId={profile?.avatar_decoration || profile?.equipped_frame}
+                    sizeClass="h-16 w-16"
+                    textClass="text-lg"
+                    borderClass="border-4 border-[var(--bg-elevated)]"
+                    isOnline={true}
+                    presenceColor={
+                      (profile?.presence_status || 'online') === 'online'
+                        ? 'var(--success)'
+                        : profile?.presence_status === 'idle'
+                          ? 'var(--warning)'
+                          : profile?.presence_status === 'dnd'
+                            ? 'var(--danger)'
+                            : 'var(--text-muted)'
+                    }
+                    ringBgClass="ring-[var(--bg-elevated)]"
+                    dotSizeClass="h-3.5 w-3.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPresenceMenuOpen(false)
+                      onOpenProfileSettings?.()
+                    }}
+                    className="flex-1 min-w-0 mb-0.5 px-2.5 py-1.5 rounded-[10px] bg-[var(--bg-base)] border border-white/[0.08] text-left text-[11px] text-[var(--text-muted)] hover:text-[var(--text-bright)] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {profile?.status_text
+                        ? `${profile.status_emoji || ''} ${profile.status_text}`.trim()
+                        : 'Set a custom status'}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Display Name + Username + Badges */}
+                <div>
+                  <h3 className={`text-base font-bold text-[var(--text-bright)] truncate ${getNameplateCssClass(profile?.nameplate_style)}`}>
+                    {profile?.username || 'You'}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span className="text-xs text-[var(--text-muted)] truncate">
+                      @{profile?.username || 'user'}
+                    </span>
+                    {profile?.pronouns && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-base)] text-[var(--text-muted)]">
+                        {profile.pronouns}
+                      </span>
+                    )}
+                    {Array.isArray(profile?.equipped_badges) &&
+                      profile.equipped_badges.map((bid) => {
+                        const b = getBadgeMeta(bid)
+                        if (!b) return null
+                        return (
+                          <span
+                            key={bid}
+                            title={b.name}
+                            className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-base)] font-semibold"
+                            style={{ color: b.color }}
+                          >
+                            {b.name}
+                          </span>
+                        )
+                      })}
+                  </div>
+                </div>
+
+                {/* Amp up your profile promo card */}
+                {!promoDismissed && (
+                  <div className="p-3 rounded-[8px] bg-[var(--bg-base)] border border-[var(--accent)]/30 space-y-2.5 relative">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-[var(--text-bright)]">Amp up your profile</p>
+                      <button
+                        type="button"
+                        onClick={() => setPromoDismissed(true)}
+                        aria-label="Dismiss promo"
+                        className="p-0.5 text-[var(--text-muted)] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPresenceMenuOpen(false)
+                          onSelectHomeSection?.('quests')
+                        }}
+                        className="py-1.5 px-2.5 rounded-[6px] bg-[var(--bg-surface)] hover:bg-[var(--bg-row-hover)] border border-white/[0.08] text-xs font-semibold text-[var(--text-bright)] flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                        <span>Quests</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPresenceMenuOpen(false)
+                          onSelectHomeSection?.('shop')
+                        }}
+                        className="py-1.5 px-2.5 rounded-[6px] bg-[var(--bg-surface)] hover:bg-[var(--bg-row-hover)] border border-white/[0.08] text-xs font-semibold text-[var(--text-bright)] flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5 text-[var(--warning)]" aria-hidden="true" />
+                        <span>Shop</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Card 1: Edit Profile, Presence, Badges, Orbs */}
+                <div className="rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] divide-y divide-white/[0.06] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPresenceMenuOpen(false)
+                      onOpenProfileSettings?.()
+                    }}
+                    className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Pencil className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                      <span>Edit Profile</span>
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--accent)] text-white text-[9px] font-bold uppercase">
+                      NEW
+                    </span>
+                  </button>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setPresenceSubmenuOpen((o) => !o)}
+                      className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${
+                            PRESENCE_OPTIONS.find((o) => o.id === (profile?.presence_status || 'online'))?.dot ||
+                            'bg-[var(--success)]'
+                          }`}
+                        />
+                        <span>
+                          {PRESENCE_OPTIONS.find((o) => o.id === (profile?.presence_status || 'online'))?.label ||
+                            'Online'}
+                        </span>
+                      </span>
+                      <ChevronRight
+                        className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform ${
+                          presenceSubmenuOpen ? 'rotate-90' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {presenceSubmenuOpen && (
+                      <div className="px-2 pb-2 pt-1 space-y-0.5 bg-[var(--bg-surface)]">
+                        {PRESENCE_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              onChangePresence?.(opt.id)
+                              setPresenceMenuOpen(false)
+                            }}
+                            className={`w-full px-2.5 py-1.5 rounded text-xs flex items-center gap-2 hover:bg-[var(--bg-row-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                              (profile?.presence_status || 'online') === opt.id
+                                ? 'bg-[var(--bg-row-active)] text-[var(--text-bright)] font-semibold'
+                                : 'text-[var(--text-normal)]'
+                            }`}
+                          >
+                            <span className={`h-2 w-2 rounded-full ${opt.dot}`} />
+                            <span>{opt.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPresenceMenuOpen(false)
+                      onSelectHomeSection?.('shop')
+                    }}
+                    className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Award className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                      <span>Badges &amp; Cosmetics</span>
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPresenceMenuOpen(false)
+                      onSelectHomeSection?.('quests')
+                    }}
+                    className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Coins className="h-3.5 w-3.5 text-[var(--warning)]" aria-hidden="true" />
+                      <span className="tabular-nums font-medium">{profile?.orbs_balance ?? 0} Orbs</span>
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Action Card 2: View Full Profile, Copy User ID */}
+                <div className="rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] divide-y divide-white/[0.06] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPresenceMenuOpen(false)
+                      onOpenSelfFullProfile?.()
+                    }}
+                    className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <User className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                      <span>View Full Profile</span>
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (profile?.id) {
+                        navigator.clipboard.writeText(profile.id)
+                        toast.success('Copied User ID')
+                      }
+                      setPresenceMenuOpen(false)
+                    }}
+                    className="w-full px-3 py-2 text-xs text-[var(--text-normal)] hover:bg-[var(--bg-row-hover)] hover:text-[var(--text-bright)] flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                    <span>Copy User ID</span>
+                  </button>
+                </div>
+              </div>
             </m.div>
           )}
         </AnimatePresence>

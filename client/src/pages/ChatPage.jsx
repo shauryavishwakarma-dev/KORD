@@ -2054,8 +2054,10 @@ function ChatPageContent() {
             onOpenCreateStory={() => setIsCreateStoryOpen(true)}
             onOpenStoryGroup={(group) => setActiveStoryGroup(group)}
             onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
+            onOpenSelfFullProfile={() => setFullProfileMember(profile)}
             homeSection={homeSection}
             onSelectHomeSection={(sec) => {
+              setActiveView('home')
               setActiveTarget(null)
               setHomeSection(sec)
             }}
