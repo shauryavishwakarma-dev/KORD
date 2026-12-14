@@ -260,11 +260,25 @@ test.describe('Kord Smoke Suite', () => {
     await questsBtn.click()
     await expect(page.getByText(/Resets in/i)).toBeVisible({ timeout: 8_000 })
 
-    // Navigate to Shop and verify live Try-On preview works
+    // Navigate to Shop and verify live Try-On preview works + zero overflow at 1280px / 1440px
     const shopBtn = page.getByRole('button', { name: /\bShop\b/i }).first()
     await shopBtn.click()
     const itemCard = page.getByText('Pulse Ring').first()
     await expect(itemCard).toBeVisible({ timeout: 8_000 })
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      const metrics = await page.evaluate(() => {
+        const main = document.getElementById('main-content')
+        const search = document.querySelector('input[placeholder="Search cosmetics..."]')
+        return {
+          mainOverflow: main ? main.scrollWidth > main.clientWidth : false,
+          searchRight: search ? search.getBoundingClientRect().right : 0,
+          winWidth: window.innerWidth,
+        }
+      })
+      expect(metrics.mainOverflow, `ChatPage Shop overflow at ${width}px`).toBe(false)
+      expect(metrics.searchRight, `Search input clipped at ${width}px`).toBeLessThanOrEqual(metrics.winWidth)
+    }
     await itemCard.click()
     await expect(page.getByText(/Live Try-On Preview/i)).toBeVisible({ timeout: 5_000 })
 
