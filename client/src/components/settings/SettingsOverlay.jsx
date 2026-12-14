@@ -36,6 +36,7 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import DecoratedAvatar from '../DecoratedAvatar'
 import ProfileEffectOverlay from '../ProfileEffectOverlay'
+import { CONNECTION_PLATFORMS } from './ConnectionLogos'
 import {
   COSMETIC_BADGES,
   COSMETIC_DECORATIONS,
@@ -927,25 +928,8 @@ export default function SettingsOverlay({
                   {/* Add a new connection grid (Discord-style) */}
                   <div className="p-4 rounded-[8px] bg-[var(--bg-base)] border border-white/[0.06] space-y-3">
                     <p className="text-xs font-bold text-[var(--text-bright)]">Add a new connection</p>
-                    <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
-                      {[
-                        { id: 'riot', name: 'Riot Games', short: 'RG', bg: '#d32936', base: 'https://riotgames.com/' },
-                        { id: 'battlenet', name: 'Battle.net', short: 'BN', bg: '#009ae4', base: 'https://battle.net/' },
-                        { id: 'bluesky', name: 'Bluesky', short: 'BS', bg: '#0285ff', base: 'https://bsky.app/profile/' },
-                        { id: 'steam', name: 'Steam', short: 'ST', bg: '#1b2838', base: 'https://steamcommunity.com/id/' },
-                        { id: 'x', name: 'X', short: '𝕏', bg: '#18181b', base: 'https://x.com/' },
-                        { id: 'crunchyroll', name: 'Crunchyroll', short: 'CR', bg: '#f47521', base: 'https://crunchyroll.com/' },
-                        { id: 'playstation', name: 'PlayStation', short: 'PS', bg: '#00439c', base: 'https://psnprofiles.com/' },
-                        { id: 'spotify', name: 'Spotify', short: 'SP', bg: '#1db954', base: 'https://open.spotify.com/user/' },
-                        { id: 'xbox', name: 'Xbox', short: 'XB', bg: '#107c10', base: 'https://xbox.com/' },
-                        { id: 'reddit', name: 'Reddit', short: 'RD', bg: '#ff4500', base: 'https://reddit.com/user/' },
-                        { id: 'epic', name: 'Epic Games', short: 'EG', bg: '#2a2a2a', base: 'https://store.epicgames.com/' },
-                        { id: 'github', name: 'GitHub', short: 'GH', bg: '#24292f', base: 'https://github.com/' },
-                        { id: 'roblox', name: 'Roblox', short: 'RB', bg: '#1f2937', base: 'https://www.roblox.com/users/' },
-                        { id: 'twitch', name: 'Twitch', short: 'TW', bg: '#9146ff', base: 'https://twitch.tv/' },
-                        { id: 'youtube', name: 'YouTube', short: 'YT', bg: '#ff0000', base: 'https://youtube.com/@' },
-                        { id: 'domain', name: 'Website', short: 'WEB', bg: '#334155', base: 'https://' },
-                      ].map((plat) => (
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                      {CONNECTION_PLATFORMS.map((plat) => (
                         <button
                           key={plat.id}
                           type="button"
@@ -963,10 +947,10 @@ export default function SettingsOverlay({
                           }`}
                         >
                           <span
-                            className="h-7 w-7 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center shadow"
+                            className="h-7 w-7 rounded-[6px] flex items-center justify-center shadow"
                             style={{ backgroundColor: plat.bg }}
                           >
-                            {plat.short}
+                            {plat.svg}
                           </span>
                         </button>
                       ))}
@@ -1602,6 +1586,7 @@ export default function SettingsOverlay({
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {[
+                          'Fast Client',
                           'Minecraft',
                           'Valorant',
                           'Counter-Strike 2',

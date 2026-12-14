@@ -101,7 +101,6 @@ export default function FriendsPage({
             { id: 'online', label: 'Online' },
             { id: 'all', label: 'All' },
             { id: 'pending', label: 'Pending', badge: pendingIncoming.length },
-            { id: 'blocked', label: 'Blocked' },
           ].map((t) => (
             <button
               key={t.id}
@@ -225,8 +224,6 @@ export default function FriendsPage({
                 })
               )}
             </div>
-          ) : tab === 'blocked' ? (
-            <p className="text-sm text-[var(--text-muted)] py-12 text-center">No blocked users.</p>
           ) : (
             <div className="space-y-4">
               <div className="relative">

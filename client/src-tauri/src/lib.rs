@@ -8,6 +8,9 @@ use tauri::{
 fn match_known_game(proc_name: &str) -> Option<&'static str> {
     let lower = proc_name.trim().to_ascii_lowercase();
     let known: &[(&str, &str)] = &[
+        ("fastclient", "Fast Client"),
+        ("fast-client", "Fast Client"),
+        ("fast client", "Fast Client"),
         ("valorant", "Valorant"),
         ("cs2", "Counter-Strike 2"),
         ("csgo", "Counter-Strike 2"),
