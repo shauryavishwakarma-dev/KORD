@@ -296,7 +296,7 @@ export default function ShopPage({
 
         {/* 28-Item Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {filtered.map((item) => {
+          {filtered.map((item, idx) => {
             const isOwned = ownedSet.has(item.id)
             const equipped = isItemEquipped(item)
             const rMeta = RARITY_META[item.rarity] || RARITY_META.common
@@ -304,8 +304,12 @@ export default function ShopPage({
             const BadgeIcon = BADGE_ICONS[badgeDef?.icon] || Sparkles
 
             return (
-              <div
+              <m.div
                 key={item.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.25) }}
+                whileHover={{ y: -3 }}
                 onClick={() => setPreviewItem(item)}
                 className="cursor-pointer rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.08] hover:border-[var(--accent)]/60 transition-colors p-4 flex flex-col justify-between gap-3"
               >
@@ -386,7 +390,7 @@ export default function ShopPage({
                     </button>
                   )}
                 </div>
-              </div>
+              </m.div>
             )
           })}
         </div>

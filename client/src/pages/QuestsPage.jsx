@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { m } from 'framer-motion'
 import {
   Sparkles,
   Check,
@@ -257,7 +258,7 @@ export default function QuestsPage({
 
         {/* Quest Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredQuests.map((q) => {
+          {filteredQuests.map((q, idx) => {
             const uq = uqById[q.id]
             const progress = Math.min(q.target_count, uq?.progress || 0)
             const pct = Math.round((progress / q.target_count) * 100)
@@ -266,9 +267,13 @@ export default function QuestsPage({
             const Icon = ICON_MAP[q.icon] || Sparkles
 
             return (
-              <div
+              <m.div
                 key={q.id}
-                className="rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.08] overflow-hidden flex flex-col justify-between"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: Math.min(idx * 0.04, 0.24) }}
+                whileHover={{ y: -2 }}
+                className="rounded-[8px] bg-[var(--bg-surface)] border border-white/[0.08] hover:border-white/20 transition-colors overflow-hidden flex flex-col justify-between"
               >
                 <div className="h-1.5 w-full" style={{ backgroundColor: q.accent_token || 'var(--accent)' }} />
                 <div className="p-5 space-y-4">
@@ -341,7 +346,7 @@ export default function QuestsPage({
                     )}
                   </div>
                 </div>
-              </div>
+              </m.div>
             )
           })}
         </div>

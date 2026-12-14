@@ -137,7 +137,17 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-[100dvh] w-full bg-[var(--bg-base)] text-[var(--text-primary)] flex items-center justify-center px-4 py-6 overflow-y-auto overflow-x-hidden relative">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+      {/* Subtle Ambient Animated Orbs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[var(--accent)]/20 blur-3xl kord-ambient-orb"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[var(--success)]/15 blur-3xl kord-ambient-orb"
+        style={{ animationDelay: '-5s' }}
+      />
+      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         {/* Product Overview / Landing Preview */}
         <div className="space-y-5 text-center lg:text-left order-2 lg:order-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-white/[0.06] text-[11px] font-medium text-[var(--text-muted)]">

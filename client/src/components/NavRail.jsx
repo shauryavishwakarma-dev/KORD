@@ -1,3 +1,4 @@
+import { m } from 'framer-motion'
 import { Download, Phone, Plus } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 
@@ -25,8 +26,10 @@ export default function NavRail({
           {activeView === 'home' && (
             <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full transition-all duration-150" />
           )}
-          <button
+          <m.button
             type="button"
+            whileHover={{ scale: 1.07 }}
+            whileTap={{ scale: 0.93 }}
             onClick={onSelectHome}
             title="Direct Messages"
             aria-label="Direct Messages"
@@ -47,7 +50,7 @@ export default function NavRail({
                 {homeBadgeCount}
               </span>
             )}
-          </button>
+          </m.button>
         </div>
 
         <div className="w-8 h-[2px] rounded-full bg-white/[0.06] my-0.5 shrink-0" />
@@ -67,8 +70,10 @@ export default function NavRail({
               {isActive && (
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-10 bg-white rounded-r-full transition-all duration-150" />
               )}
-              <button
+              <m.button
                 type="button"
+                whileHover={{ scale: 1.07 }}
+                whileTap={{ scale: 0.93 }}
                 onClick={() => onSelectCommunity(comm)}
                 onContextMenu={(e) => onServerContextMenu?.(e, comm)}
                 title={comm.name}
@@ -89,7 +94,7 @@ export default function NavRail({
                 ) : (
                   initials || 'S'
                 )}
-              </button>
+              </m.button>
 
               {/* Discord Dark Hover Tooltip */}
               <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-100 fixed left-[78px] px-3 py-1.5 rounded-[4px] bg-[#111214] text-xs font-semibold text-[var(--text-bright)] whitespace-nowrap shadow-xl z-50">
@@ -100,15 +105,17 @@ export default function NavRail({
         })}
 
         {/* Add / Join Server */}
-        <button
+        <m.button
           type="button"
+          whileHover={{ scale: 1.07 }}
+          whileTap={{ scale: 0.93 }}
           onClick={onOpenCommunityModal}
           title="Add a Server"
           aria-label="Add a Server"
           className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:text-white hover:bg-[var(--success)] flex items-center justify-center transition-all duration-150 shrink-0"
         >
           <Plus className="h-5 w-5" />
-        </button>
+        </m.button>
       </div>
 
       {/* Bottom: Download Apps (web only) + Call History Shortcut */}

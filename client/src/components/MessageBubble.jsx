@@ -492,8 +492,11 @@ export default function MessageBubble({
   )
 
   return (
-    <div
+    <m.div
       id={`msg-${message.id}`}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
       onContextMenu={(e) =>
         onContextMenu?.(e, message, {
           onReply: onReplyMessage,
@@ -863,6 +866,6 @@ export default function MessageBubble({
           )}
         </div>
       </MobileBottomSheet>
-    </div>
+    </m.div>
   )
 }
