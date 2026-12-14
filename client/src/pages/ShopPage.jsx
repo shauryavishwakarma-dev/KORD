@@ -2,38 +2,25 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import {
   ShoppingBag,
-  Coins,
   Search,
   Sparkles,
   Check,
   History,
   X,
   ArrowRight,
-  Moon,
-  Headphones,
-  Flame,
-  Orbit,
-  Crown,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import DecoratedAvatar from '../components/DecoratedAvatar'
 import ProfileEffectOverlay from '../components/ProfileEffectOverlay'
+import OrbIcon from '../components/icons/OrbIcon'
+import BadgeArtwork from '../components/icons/BadgeArtwork'
 import {
   ALL_SHOP_CATALOG,
   RARITY_META,
   getBannerStyle,
 } from '../lib/cosmetics'
-
-const BADGE_ICONS = {
-  Sparkles,
-  Moon,
-  Headphones,
-  Flame,
-  Orbit,
-  Crown,
-}
 
 export default function ShopPage({
   shopItems = [],
@@ -180,8 +167,8 @@ export default function ShopPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-[var(--bg-base)] border border-[var(--warning)]/40 text-[var(--warning)] text-sm font-bold tabular-nums">
-              <Coins className="h-4 w-4" aria-hidden="true" />
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--bg-base)] border border-white/[0.08] text-[var(--text-bright)] text-sm font-semibold tabular-nums">
+              <OrbIcon className="w-4 h-4" />
               <span>{orbsBalance} Orbs</span>
             </div>
 
@@ -301,7 +288,6 @@ export default function ShopPage({
             const equipped = isItemEquipped(item)
             const rMeta = RARITY_META[item.rarity] || RARITY_META.common
             const badgeDef = ALL_SHOP_CATALOG.find((c) => c.id === item.id)
-            const BadgeIcon = BADGE_ICONS[badgeDef?.icon] || Sparkles
 
             return (
               <m.div
@@ -341,12 +327,11 @@ export default function ShopPage({
                       </span>
                     )}
                     {item.category === 'badge' && (
-                      <div
-                        className="h-12 w-12 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center"
-                        style={{ color: badgeDef?.color || 'var(--warning)' }}
-                      >
-                        <BadgeIcon className="h-6 w-6" aria-hidden="true" />
-                      </div>
+                      <BadgeArtwork
+                        badgeId={item.id}
+                        color={badgeDef?.color}
+                        className="w-14 h-14"
+                      />
                     )}
 
                     <span
@@ -382,9 +367,9 @@ export default function ShopPage({
                     <button
                       type="button"
                       onClick={() => setPreviewItem(item)}
-                      className="w-full py-1.5 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-row-hover)] border border-white/10 text-xs font-semibold text-[var(--warning)] inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      className="w-full py-1.5 rounded-md bg-[var(--bg-base)] hover:bg-[var(--bg-row-hover)] border border-white/10 text-xs font-semibold text-[var(--text-bright)] tabular-nums inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
-                      <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+                      <OrbIcon className="w-3.5 h-3.5" />
                       <span>{item.orb_price ?? item.price} Orbs</span>
                     </button>
                   )}
@@ -483,9 +468,9 @@ export default function ShopPage({
                     type="button"
                     disabled={busyId === previewItem.id}
                     onClick={() => handlePurchase(previewItem)}
-                    className="w-full py-2.5 rounded-[4px] bg-[var(--success)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    className="w-full py-2.5 rounded-md bg-[var(--success)] text-white text-xs font-semibold tabular-nums inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
-                    <Coins className="h-4 w-4" aria-hidden="true" />
+                    <OrbIcon className="w-4 h-4" />
                     <span>
                       {busyId === previewItem.id
                         ? 'Purchasing...'
