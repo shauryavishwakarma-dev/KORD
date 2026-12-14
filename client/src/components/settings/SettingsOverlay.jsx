@@ -541,16 +541,14 @@ export default function SettingsOverlay({
                     <div className="px-5 pb-5">
                       <div className="flex items-end justify-between -mt-8 mb-4">
                         <div className="flex items-end gap-3">
-                          <div
-                            className="h-16 w-16 rounded-full bg-[var(--bg-elevated)] border-4 border-[var(--bg-base)] flex items-center justify-center text-lg font-bold text-[var(--text-bright)] overflow-hidden"
-                            style={previewFrame?.ringStyle}
-                          >
-                            {draftProfile.avatar ? (
-                              <img src={draftProfile.avatar} alt={draftProfile.username} className="h-full w-full object-cover" />
-                            ) : (
-                              draftProfile.username?.slice(0, 2).toUpperCase() || '?'
-                            )}
-                          </div>
+                          <DecoratedAvatar
+                            src={draftProfile.avatar}
+                            username={draftProfile.username}
+                            decorationId={draftProfile.avatar_decoration}
+                            sizeClass="h-16 w-16"
+                            textClass="text-lg"
+                            borderClass="border-4 border-[var(--bg-base)]"
+                          />
                           <div>
                             <p className="text-base font-bold text-[var(--text-bright)]">{draftProfile.username}</p>
                             {draftProfile.pronouns && (
