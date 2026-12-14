@@ -13,6 +13,7 @@ import {
   Code2,
   Award,
   UserCheck,
+  CreditCard,
   LogOut,
   Search,
   X,
@@ -27,12 +28,14 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { SettingsTabSkeleton } from './SettingsControls'
 import { lazyWithRetry } from '../../lib/lazyWithRetry'
+import { brand, features } from '../../config/brand'
 
 const AccountSettingsTab = lazyWithRetry(() => import('./AccountSettingsTab'))
 const ProfileCosmeticsTab = lazyWithRetry(() => import('./ProfileCosmeticsTab'))
 const VoiceVideoSettingsTab = lazyWithRetry(() => import('./VoiceVideoSettingsTab'))
 const AppearanceA11yTab = lazyWithRetry(() => import('./AppearanceA11yTab'))
 const KeybindsPrivacyTab = lazyWithRetry(() => import('./KeybindsPrivacyTab'))
+const BillingSettingsTab = lazyWithRetry(() => import('./BillingSettingsTab'))
 
 const SECTIONS = [
   {
@@ -40,6 +43,7 @@ const SECTIONS = [
     items: [
       { id: 'account', label: 'Account', icon: User },
       { id: 'profiles', label: 'Profiles', icon: UserCheck },
+      ...(features.enableBilling ? [{ id: 'billing', label: 'Billing & Pro', icon: CreditCard }] : []),
       { id: 'privacy', label: 'Data & Privacy', icon: Shield },
       { id: 'messaging', label: 'Messaging Permissions', icon: MessageCircle },
       { id: 'notifications', label: 'Notifications', icon: Bell },
@@ -101,6 +105,7 @@ export default function SettingsOverlay({
   onSignOut,
   unlockedCosmetics = [],
   onOpenQuestsPage,
+  isDemo = false,
 }) {
   const titleId = useId()
   const overlayRef = useRef(null)
@@ -323,7 +328,7 @@ export default function SettingsOverlay({
                 <span>Log Out</span>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="px-2.5 text-[10px] font-mono text-[var(--text-muted)]">Kord v1.0.5</p>
+              <p className="px-2.5 text-[10px] font-mono text-[var(--text-muted)]">{brand.name} v1.0.5</p>
             </div>
           </aside>
 
@@ -377,6 +382,10 @@ export default function SettingsOverlay({
                     draftPrefs={draftPrefs}
                     setDraftPrefs={setDraftPrefs}
                   />
+                )}
+
+                {activeTab === 'billing' && features.enableBilling && (
+                  <BillingSettingsTab profile={profile} isDemo={isDemo} />
                 )}
 
                 {['privacy', 'messaging', 'notifications', 'system', 'language', 'games', 'activity', 'connections', 'advanced'].includes(activeTab) && (
@@ -438,7 +447,7 @@ export default function SettingsOverlay({
                 <h3 id="logout-confirm-title" className="text-base font-semibold tracking-[-0.02em] text-[var(--text-bright)]">
                   Log out
                 </h3>
-                <p className="text-sm text-[var(--text-muted)]">Are you sure you want to log out of Kord?</p>
+                <p className="text-sm text-[var(--text-muted)]">Are you sure you want to log out of {brand.name}?</p>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"

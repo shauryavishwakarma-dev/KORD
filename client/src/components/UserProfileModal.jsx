@@ -20,6 +20,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { usePreferences } from '../context/PreferencesContext'
 import { useToast } from '../context/ToastContext'
+import { brand } from '../config/brand'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
 import {
@@ -381,7 +382,7 @@ export default function UserProfileModal({
                 </span>
               ) : (
                 <span className="text-[var(--text-normal)] font-medium">
-                  {isOnline ? 'Online on Kord' : 'Offline'}
+                  {isOnline ? `Online on ${brand.name}` : 'Offline'}
                 </span>
               )}
               <span className="text-[11px] text-[var(--text-muted)]">

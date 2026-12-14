@@ -381,6 +381,28 @@ export default function ServerSettingsModal({
                   <span>Save Changes</span>
                 </button>
               )}
+
+              <div className="pt-4 mt-4 border-t border-white/[0.06] space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-normal)]">
+                  Shareable Invite Link
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-3 py-2 rounded bg-[var(--bg-base)] border border-white/[0.08] text-xs font-mono text-[var(--text-bright)] truncate">
+                    {typeof window !== 'undefined' ? `${window.location.origin}/invite/${community.invite_code}` : `/invite/${community.invite_code}`}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const url = `${window.location.origin}/invite/${community.invite_code}`
+                      await navigator.clipboard.writeText(url)
+                      toast.success('Invite link copied')
+                    }}
+                    className="px-3 py-2 rounded bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold shrink-0"
+                  >
+                    Copy Invite Link
+                  </button>
+                </div>
+              </div>
             </form>
           )}
 

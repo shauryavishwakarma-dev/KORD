@@ -43,7 +43,7 @@ export const COSMETIC_BADGES = [
   { id: 'badge-huddle-legend', category: 'badge', name: 'Huddle Legend', rarity: 'rare', price: 350, icon: 'Headphones', color: 'var(--success)' },
   { id: 'badge-streak-master', category: 'badge', name: 'Streak Master', rarity: 'epic', price: 500, icon: 'Flame', color: 'var(--warning)' },
   { id: 'badge-void-walker', category: 'badge', name: 'Void Walker', rarity: 'legendary', price: 750, icon: 'Orbit', color: 'var(--accent)' },
-  { id: 'badge-kord-sovereign', category: 'badge', name: 'Kord Sovereign', rarity: 'mythic', price: 1200, icon: 'Crown', color: 'var(--danger)' },
+  { id: 'badge-kord-sovereign', category: 'badge', name: 'Sovereign Crown', rarity: 'mythic', price: 1200, icon: 'Crown', color: 'var(--danger)' },
 ]
 
 export const ALL_SHOP_CATALOG = [

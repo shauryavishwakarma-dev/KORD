@@ -1,6 +1,7 @@
 import { Download, Monitor, Smartphone, Share, PlusSquare, X } from 'lucide-react'
 import MotionModal from './MotionModal'
 import { DOWNLOAD_LINKS } from '../config/downloads'
+import { brand } from '../config/brand'
 
 const PLATFORMS = [
   {
@@ -34,9 +35,9 @@ export default function DownloadAppModal({ isOpen, onClose }) {
       <div className="p-5 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-[var(--text-bright)]">Download Kord</h2>
+            <h2 className="text-lg font-bold text-[var(--text-bright)]">Download {brand.name}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Install Kord natively on desktop or mobile. Always synced with your account.
+              Install {brand.name} natively on desktop or mobile. Always synced with your account.
             </p>
           </div>
           <button
@@ -107,7 +108,7 @@ export default function DownloadAppModal({ isOpen, onClose }) {
             iPhone &amp; iPad (iOS)
           </p>
           <p className="text-xs text-[var(--text-normal)] leading-relaxed flex flex-wrap items-center gap-1.5">
-            <span>Open Kord in Safari, tap</span>
+            <span>Open {brand.name} in Safari, tap</span>
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.08] text-[var(--text-bright)] font-medium">
               <Share className="h-3 w-3" /> Share
             </span>

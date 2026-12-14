@@ -11,6 +11,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { brand } from '../config/brand'
 import DecoratedAvatar from '../components/DecoratedAvatar'
 import ProfileEffectOverlay from '../components/ProfileEffectOverlay'
 import OrbIcon from '../components/icons/OrbIcon'
@@ -155,7 +156,7 @@ export default function ShopPage({
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning)]">
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              <span>Kord Cosmetics Shop · {catalog.length} Items</span>
+              <span>{brand.name} Cosmetics Shop · {catalog.length} Items</span>
             </div>
             <h1 className="text-2xl font-bold text-[var(--text-bright)]">
               Avatar Decorations, Profile Effects &amp; Nameplates

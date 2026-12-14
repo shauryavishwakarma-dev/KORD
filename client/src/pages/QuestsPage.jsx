@@ -4,6 +4,7 @@ import { Check, Flame, Clock, ShoppingBag, ArrowRight, Gift } from 'lucide-react
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { brand, currency } from '../config/brand'
 import OrbIcon from '../components/icons/OrbIcon'
 import QuestBannerArtwork from '../components/quests/QuestBannerArtwork'
 
@@ -237,7 +238,7 @@ export default function QuestsPage({
               Daily Quests
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Accept quests, complete them across Kord, and spend Orbs in the Cosmetics Shop.
+              Accept quests, complete them across {brand.name}, and spend {currency.name} in the Cosmetics Shop.
             </p>
           </div>
 

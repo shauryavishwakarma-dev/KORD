@@ -3,6 +3,7 @@ import { Check, Gamepad2, Plus, Trash2, Volume2, X } from 'lucide-react'
 import { CONNECTION_PLATFORMS } from './ConnectionLogos'
 import { NOTIFICATION_SOUNDS, previewNotificationSound } from '../../lib/notifications'
 import { ToggleRow } from './SettingsControls'
+import { brand } from '../../config/brand'
 
 export default function KeybindsPrivacyTab({
   activeTab,
@@ -143,7 +144,7 @@ export default function KeybindsPrivacyTab({
       <div className="space-y-5">
         <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-bright)]">System &amp; Keybinds</h2>
         <div className="p-4 rounded-lg bg-[var(--bg-base)] border border-white/[0.06]">
-          <ToggleRow label="Minimize Kord to system tray" description="Keep Kord running in the tray when closing the desktop window." checked={draftPrefs.minimizeToTray} onChange={(v) => setDraftPrefs((p) => ({ ...p, minimizeToTray: v }))} />
+          <ToggleRow label={`Minimize ${brand.name} to system tray`} description={`Keep ${brand.name} running in the tray when closing the desktop window.`} checked={draftPrefs.minimizeToTray} onChange={(v) => setDraftPrefs((p) => ({ ...p, minimizeToTray: v }))} />
           <ToggleRow label="Enable hardware acceleration" description="Uses your GPU for smoother animations." checked={draftPrefs.hardwareAcceleration} onChange={(v) => setDraftPrefs((p) => ({ ...p, hardwareAcceleration: v }))} />
           <ToggleRow label="Enable Streamer Mode" description="Automatically masks emails, invite codes, and desktop notifications." checked={draftPrefs.streamerMode} onChange={(v) => setDraftPrefs((p) => ({ ...p, streamerMode: v }))} />
         </div>
@@ -233,7 +234,7 @@ export default function KeybindsPrivacyTab({
                 {draftPrefs.currentActivity ? `Playing ${draftPrefs.currentActivity}` : 'No game active'}
               </p>
               <p className="text-xs text-[var(--text-muted)]">
-                {draftPrefs.currentActivity ? 'Visible to friends and server members' : 'Auto-detected on Kord Desktop, or select below on Web'}
+                {draftPrefs.currentActivity ? 'Visible to friends and server members' : `Auto-detected on ${brand.name} Desktop, or select below on Web`}
               </p>
             </div>
           </div>
@@ -320,7 +321,7 @@ export default function KeybindsPrivacyTab({
         <div>
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-bright)]">Connections</h2>
           <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
-            Connect external platform accounts to display them on your Kord profile.
+            Connect external platform accounts to display them on your {brand.name} profile.
           </p>
         </div>
 
@@ -476,7 +477,7 @@ export default function KeybindsPrivacyTab({
       <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-bright)]">Developer</h2>
       <div className="p-4 rounded-lg bg-[var(--bg-base)] border border-white/[0.06]">
         <ToggleRow label="Developer Mode" description="Enables Copy ID actions in context menus and profile viewers." checked={draftPrefs.developerMode} onChange={(v) => setDraftPrefs((p) => ({ ...p, developerMode: v }))} />
-        <ToggleRow label="Application Test Mode" description="Enables local diagnostics overlays for Kord." checked={draftPrefs.applicationTestMode} onChange={(v) => setDraftPrefs((p) => ({ ...p, applicationTestMode: v }))} />
+        <ToggleRow label="Application Test Mode" description={`Enables local diagnostics overlays for ${brand.name}.`} checked={draftPrefs.applicationTestMode} onChange={(v) => setDraftPrefs((p) => ({ ...p, applicationTestMode: v }))} />
       </div>
     </div>
   )

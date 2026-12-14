@@ -33,7 +33,9 @@ import {
   User,
   PlusCircle,
   Gamepad2,
+  ShieldAlert,
 } from 'lucide-react'
+import { features } from '../config/brand'
 import StoriesBar from './StoriesBar'
 import HuddleBar from './HuddleBar'
 import MobileBottomSheet from './MobileBottomSheet'
@@ -386,8 +388,15 @@ export default function Sidebar({
           <div className="px-2 pt-2 space-y-0.5">
             {[
               { id: 'friends', label: 'Friends', icon: UserPlus, badge: pendingRequestsCount },
-              { id: 'quests', label: 'Quests', icon: Award, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' },
-              { id: 'shop', label: 'Shop', icon: ShoppingBag, orbsPill: profile?.orbs_balance ?? 0 },
+              ...(features.enableQuests
+                ? [{ id: 'quests', label: 'Quests', icon: Award, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' }]
+                : []),
+              ...(features.enableShop
+                ? [{ id: 'shop', label: 'Shop', icon: ShoppingBag, orbsPill: profile?.orbs_balance ?? 0 }]
+                : []),
+              ...(profile?.is_admin
+                ? [{ id: 'admin', label: 'Admin Console', icon: ShieldAlert }]
+                : []),
             ].map((nav) => {
               const Icon = nav.icon
               const isActive = homeSection === nav.id && !activeTarget

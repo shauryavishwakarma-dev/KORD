@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
@@ -10,15 +10,20 @@ import NotFoundPage from './components/NotFoundPage'
 import AuthPage from './pages/AuthPage'
 import ChatPage from './pages/ChatPage'
 import { isSupabaseConfigured } from './lib/supabase'
+import { lazyWithRetry } from './lib/lazyWithRetry'
+import { brand, features } from './config/brand'
+
+const DemoWorkspace = lazyWithRetry(() => import('./pages/DemoWorkspace'))
+const InvitePreviewPage = lazyWithRetry(() => import('./pages/InvitePreviewPage'))
 
 function MissingEnvScreen() {
   return (
     <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-normal)] flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-[var(--bg-surface)] border border-white/[0.08] rounded-[8px] p-6 space-y-4 shadow-xl">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Kord" className="h-10 w-10 rounded-[8px] object-cover" />
+          <img src={brand.logoUrl} alt={brand.name} className="h-10 w-10 rounded-[8px] object-cover" />
           <div>
-            <h1 className="text-base font-bold text-[var(--text-bright)]">Kord Setup Required</h1>
+            <h1 className="text-base font-bold text-[var(--text-bright)]">{brand.name} Setup Required</h1>
             <p className="text-xs text-[var(--text-muted)]">Missing Supabase environment variables</p>
           </div>
         </div>
@@ -78,7 +83,7 @@ function PasswordRecoveryModal() {
         <div>
           <h2 id="password-recovery-title" className="text-base font-bold text-[var(--text-primary)]">Reset Password</h2>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Enter a new password for your Kord account.
+            Enter a new password for your {brand.name} account.
           </p>
         </div>
         {error && (
@@ -121,6 +126,7 @@ function PasswordRecoveryModal() {
 function AppContent() {
   const { session, loading } = useAuth()
   const [minDelayDone, setMinDelayDone] = useState(false)
+  const [demoMode, setDemoMode] = useState(false)
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   )
@@ -133,28 +139,49 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
+    document.title = `${brand.name} - Real-Time Chat, Servers & Voice`
+  }, [])
+
+  useEffect(() => {
     const onPopState = () => setPathname(window.location.pathname)
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const isNotFound = pathname !== '/' && pathname !== '/index.html'
-  const showSplash = !isNotFound && (loading || !minDelayDone)
+  const inviteMatch = pathname.match(/^\/invite\/([A-Za-z0-9_-]+)\/?$/)
+  const isNotFound = !inviteMatch && pathname !== '/' && pathname !== '/index.html'
+  const showSplash = !isNotFound && !inviteMatch && !demoMode && (loading || !minDelayDone)
 
   const handleGoHome = () => {
     window.history.pushState({}, '', '/')
     setPathname('/')
   }
 
+  if (inviteMatch) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[var(--bg-base)]" />}>
+        <InvitePreviewPage code={inviteMatch[1]} onGoHome={handleGoHome} />
+      </Suspense>
+    )
+  }
+
   if (isNotFound) {
     return <NotFoundPage onGoHome={handleGoHome} />
+  }
+
+  if (demoMode && features.enableDemoMode && !session) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[var(--bg-base)]" />}>
+        <DemoWorkspace onExitDemo={() => setDemoMode(false)} />
+      </Suspense>
+    )
   }
 
   return (
     <>
       <SplashScreen isVisible={showSplash} />
       <PasswordRecoveryModal />
-      {!loading && (session ? <ChatPage /> : <AuthPage />)}
+      {!loading && (session ? <ChatPage /> : <AuthPage onExploreDemo={() => setDemoMode(true)} />)}
     </>
   )
 }

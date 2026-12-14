@@ -4,6 +4,7 @@ import { X, Search, UserPlus, UserMinus, Check, XCircle, Clock, Users, Loader2 }
 import { supabase } from '../lib/supabase'
 import MotionModal from './MotionModal'
 import { useToast } from '../context/ToastContext'
+import { brand } from '../config/brand'
 
 export default function AddFriendModal({
   isOpen,
@@ -229,7 +230,7 @@ export default function AddFriendModal({
               </div>
             ) : !query.trim() ? (
               <p className="py-10 text-center text-xs text-zinc-500">
-                Type a username to find people on Kord.
+                Type a username to find people on {brand.name}.
               </p>
             ) : results.length === 0 ? (
               <p className="py-10 text-center text-xs text-zinc-500">

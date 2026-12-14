@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { brand } from '../config/brand'
 
 const THEME_KEY = 'kord-theme-v2'
 const LAYOUT_KEY = 'kord_chat_layout'
 const LEGACY_LAYOUT_KEY = 'whatschat_chat_layout'
 
 export const THEME_PRESETS = [
-  { id: 'discord', label: 'Kord Indigo', swatch: '#20222b' },
+  { id: 'discord', label: `${brand.name} Indigo`, swatch: '#20222b' },
   { id: 'obsidian', label: 'Obsidian', swatch: '#050507' },
   { id: 'carbon', label: 'Carbon', swatch: '#0c0c0e' },
   { id: 'midnight', label: 'Midnight', swatch: '#04060c' },

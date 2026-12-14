@@ -1,5 +1,6 @@
 import { useTheme } from '../../context/ThemeContext'
 import { ToggleRow } from './SettingsControls'
+import { brand } from '../../config/brand'
 
 export default function AppearanceA11yTab({ activeTab, draftPrefs, setDraftPrefs }) {
   const { theme, setTheme } = useTheme()
@@ -13,7 +14,7 @@ export default function AppearanceA11yTab({ activeTab, draftPrefs, setDraftPrefs
         <div className="p-4 rounded-lg bg-[var(--bg-base)] border border-white/[0.06] space-y-2">
           <ToggleRow
             label="Enable reduced motion"
-            description="Minimizes animations and transitions across Kord."
+            description={`Minimizes animations and transitions across ${brand.name}.`}
             checked={draftPrefs.reducedMotion}
             onChange={(v) => setDraftPrefs((p) => ({ ...p, reducedMotion: v }))}
           />
@@ -59,7 +60,7 @@ export default function AppearanceA11yTab({ activeTab, draftPrefs, setDraftPrefs
           </p>
           <div className="flex flex-wrap gap-3">
             {[
-              { id: 'discord', label: 'Kord Dark', swatch: '#20222b' },
+              { id: 'discord', label: `${brand.name} Dark`, swatch: '#20222b' },
               { id: 'obsidian', label: 'Midnight AMOLED', swatch: '#050507' },
               { id: 'carbon', label: 'Slate', swatch: '#0c0c0f' },
               { id: 'midnight', label: 'Deep Indigo', swatch: '#1e1b4b' },

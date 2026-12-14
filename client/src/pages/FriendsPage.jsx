@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { brand } from '../config/brand'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
@@ -140,7 +141,7 @@ export default function FriendsPage({
               <div>
                 <h2 className="text-base font-bold text-[var(--text-bright)]">Add Friend</h2>
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  You can add friends with their Kord username.
+                  You can add friends with their {brand.name} username.
                 </p>
               </div>
               <form onSubmit={handleSearchUsers} className="flex gap-2">
@@ -339,7 +340,7 @@ export default function FriendsPage({
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[var(--text-bright)] truncate">{f.username}</p>
                   <p className="text-[11px] text-[var(--success)] truncate">
-                    {activitiesByUserId[f.id]?.name ? `Playing ${activitiesByUserId[f.id].name}` : 'Online on Kord'}
+                    {activitiesByUserId[f.id]?.name ? `Playing ${activitiesByUserId[f.id].name}` : `Online on ${brand.name}`}
                   </p>
                 </div>
               </button>

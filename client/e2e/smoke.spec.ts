@@ -297,4 +297,42 @@ test.describe('Kord Smoke Suite', () => {
     await page.getByRole('button', { name: /Return to Kord/i }).click()
     await expect(page).toHaveURL(/\/$/)
   })
+
+  test('6. Live Demo Mode loads cleanly and navigates Chat, Quests, Shop, Admin, and Settings', async ({ page }) => {
+    const consoleErrors = []
+    const pageErrors = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text())
+    })
+    page.on('pageerror', (err) => pageErrors.push(err.message))
+
+    await page.goto('/')
+    const demoBtn = page.getByRole('button', { name: /Explore Live Demo/i })
+    await expect(demoBtn).toBeVisible({ timeout: 10_000 })
+    await demoBtn.click()
+
+    await expect(page.getByText(/Preview Mode - Sign up to save changes/i)).toBeVisible({ timeout: 5_000 })
+    await expect(page.getByText(/Deploy finished: TURN relay checks passed/i)).toBeVisible()
+
+    // Navigate to Quests
+    await page.getByRole('button', { name: /^Quests$/i }).click()
+    await expect(page.getByRole('heading', { name: /Daily Quests/i })).toBeVisible({ timeout: 5_000 })
+
+    // Navigate to Shop
+    await page.getByRole('button', { name: /\bShop\b/i }).first().click()
+    await expect(page.getByText(/Pulse Ring/i).first()).toBeVisible({ timeout: 5_000 })
+
+    // Navigate to Admin Console
+    await page.getByRole('button', { name: /Admin Console/i }).click()
+    await expect(page.getByRole('heading', { name: /Admin Console/i })).toBeVisible({ timeout: 5_000 })
+
+    // Open Settings via Ctrl+, and close via Escape
+    await page.keyboard.press('Control+Comma')
+    await expect(page.getByRole('dialog', { name: /User Settings/i })).toBeVisible({ timeout: 5_000 })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: /User Settings/i })).not.toBeVisible()
+
+    expect(pageErrors).toEqual([])
+    expect(consoleErrors.filter((e) => !e.includes('Failed to load resource'))).toEqual([])
+  })
 })

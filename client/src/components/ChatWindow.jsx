@@ -30,6 +30,7 @@ import { useCall } from '../context/CallContext'
 import { useHuddle } from '../context/HuddleContext'
 import { useTheme } from '../context/ThemeContext'
 import { formatDateDivider, formatRelativeTime } from '../lib/formatters'
+import { brand } from '../config/brand'
 
 function TypingWaveBubble({ username }) {
   return (
@@ -311,7 +312,7 @@ export default function ChatWindow({
           <div className="h-14 w-14 rounded-xl bg-[var(--bg-elevated)] border border-white/[0.06] flex items-center justify-center text-zinc-300 mb-4">
             <MessageSquare className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">Kord</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">{brand.name}</h2>
           <p className="text-sm text-zinc-500 mt-1.5 max-w-sm">
             Select a friend, group, or community channel to start messaging in real time.
           </p>

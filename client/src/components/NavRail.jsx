@@ -1,5 +1,6 @@
 import { Download, Phone, Plus } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
+import { brand, features } from '../config/brand'
 
 const isNativeOrPwa =
   typeof window !== 'undefined' &&
@@ -37,8 +38,8 @@ export default function NavRail({
             }`}
           >
             <img
-              src="/logo.png"
-              alt="Kord Home"
+              src={brand.logoUrl}
+              alt={`${brand.name} Home`}
               className="h-full w-full object-cover"
               draggable={false}
             />
@@ -113,12 +114,12 @@ export default function NavRail({
 
       {/* Bottom: Download Apps (web only) + Call History Shortcut */}
       <div className="hidden md:flex flex-col items-center gap-2 pt-2 border-t border-white/[0.06] w-full px-2">
-        {!isNativeOrPwa && (
+        {!isNativeOrPwa && features.enableTauriDownloads && (
           <button
             type="button"
             onClick={onOpenDownloadModal}
-            title="Download Kord Apps"
-            aria-label="Download Kord Apps"
+            title={`Download ${brand.name} Apps`}
+            aria-label={`Download ${brand.name} Apps`}
             className="h-12 w-12 rounded-[24px] hover:rounded-[16px] bg-[var(--bg-canvas)] text-[var(--success)] hover:bg-[var(--success)] hover:text-white flex items-center justify-center transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
           >
             <Download className="h-4.5 w-4.5" aria-hidden="true" />

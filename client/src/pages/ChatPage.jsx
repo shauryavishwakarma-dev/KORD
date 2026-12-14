@@ -32,6 +32,7 @@ const UserProfileModal = lazy(() => import('../components/UserProfileModal'))
 const QuestsPage = lazy(() => import('../pages/QuestsPage'))
 const FriendsPage = lazy(() => import('../pages/FriendsPage'))
 const ShopPage = lazy(() => import('../pages/ShopPage'))
+const AdminDashboard = lazy(() => import('../pages/AdminDashboard'))
 const InboxPopover = lazy(() => import('../components/InboxPopover'))
 const ForwardModal = lazy(() => import('../components/ForwardModal'))
 const CreatePollModal = lazy(() => import('../components/CreatePollModal'))
@@ -431,6 +432,21 @@ function ChatPageContent() {
     },
     [user?.id, dailyQuests, userDailyQuests, toast, fetchQuestsData]
   )
+
+  useEffect(() => {
+    if (!user?.id) return
+    const pendingCode = sessionStorage.getItem('kord_pending_invite')
+    if (!pendingCode) return
+    sessionStorage.removeItem('kord_pending_invite')
+    supabase
+      .rpc('accept_server_invite', { p_code: pendingCode })
+      .then(({ data: commId, error }) => {
+        if (!error && commId) {
+          toast.success('Joined server via invite')
+          fetchCommunities()
+        }
+      })
+  }, [user?.id, fetchCommunities, toast])
 
   useEffect(() => {
     fetchProfiles()
@@ -2098,6 +2114,8 @@ function ChatPageContent() {
                   onRefreshShop={fetchQuestsData}
                   onGoToQuests={() => setHomeSection('quests')}
                 />
+              ) : homeSection === 'admin' && profile?.is_admin ? (
+                <AdminDashboard />
               ) : (
                 <FriendsPage
                   friends={friends}

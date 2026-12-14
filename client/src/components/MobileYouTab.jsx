@@ -1,4 +1,5 @@
 import { Settings, Check, Download, Award } from 'lucide-react'
+import { brand, features } from '../config/brand'
 import { isTauri } from '@tauri-apps/api/core'
 import { getBannerStyle, getFrameMeta } from '../lib/cosmetics'
 
@@ -131,14 +132,14 @@ export default function MobileYouTab({
           <span>Edit Profile &amp; App Settings</span>
         </button>
 
-        {!isNativeOrPwa && (
+        {!isNativeOrPwa && features.enableTauriDownloads && (
           <button
             type="button"
             onClick={onOpenDownloadModal}
             className="w-full py-2.5 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-white/[0.06] text-[var(--success)] text-sm font-medium flex items-center justify-center gap-2"
           >
             <Download className="h-4 w-4" />
-            <span>Download Kord Apps</span>
+            <span>Download {brand.name} Apps</span>
           </button>
         )}
       </div>

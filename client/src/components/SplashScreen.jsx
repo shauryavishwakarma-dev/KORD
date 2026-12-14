@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
+import { brand } from '../config/brand'
 
 const KORD_TIPS = [
   'Press Ctrl+K anywhere to search messages, people, and channels.',
@@ -32,7 +33,7 @@ export default function SplashScreen({ isVisible }) {
               className="absolute w-44 h-44 rounded-full bg-[var(--accent)]/30 blur-3xl pointer-events-none"
             />
 
-            {/* Bouncy Tilt-and-Float Kord Logo */}
+            {/* Bouncy Tilt-and-Float Brand Logo */}
             <m.div
               animate={{
                 y: [0, -8, 0],
@@ -47,8 +48,8 @@ export default function SplashScreen({ isVisible }) {
               className="relative h-[76px] w-[76px] rounded-2xl overflow-hidden border border-white/15 shadow-[0_16px_48px_rgba(88,101,242,0.35)] bg-[var(--accent)]"
             >
               <img
-                src="/logo.png"
-                alt="Kord"
+                src={brand.logoUrl}
+                alt={brand.name}
                 className="h-full w-full object-cover"
                 draggable={false}
               />

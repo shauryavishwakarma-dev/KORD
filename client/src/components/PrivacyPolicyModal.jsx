@@ -1,4 +1,5 @@
 import MotionModal from './MotionModal'
+import { brand } from '../config/brand'
 
 export default function PrivacyPolicyModal({ isOpen, onClose }) {
   return (
@@ -6,14 +7,14 @@ export default function PrivacyPolicyModal({ isOpen, onClose }) {
       isOpen={isOpen}
       onClose={onClose}
       title="Privacy Policy"
-      subtitle="How Kord handles your account, messages, and media"
+      subtitle={`How ${brand.name} handles your account, messages, and media`}
       maxWidth="max-w-lg"
     >
       <div className="space-y-4 text-xs text-[var(--text-normal)] leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
         <section className="space-y-1">
           <h3 className="text-sm font-semibold text-[var(--text-bright)]">1. Account Data</h3>
           <p>
-            Kord stores your email address for authentication and account recovery, alongside your chosen username, avatar, and optional profile details. Your email is never exposed to other users in public profile queries.
+            {brand.name} stores your email address for authentication and account recovery, alongside your chosen username, avatar, and optional profile details. Your email is never exposed to other users in public profile queries.
           </p>
         </section>
 
@@ -27,7 +28,7 @@ export default function PrivacyPolicyModal({ isOpen, onClose }) {
         <section className="space-y-1">
           <h3 className="text-sm font-semibold text-[var(--text-bright)]">3. Voice &amp; Video Calls</h3>
           <p>
-            Voice and video calls run peer-to-peer over WebRTC (with ephemeral TURN relay fallback when required by network firewalls). Audio and video streams are not recorded or stored on Kord servers.
+            Voice and video calls run peer-to-peer over WebRTC (with ephemeral TURN relay fallback when required by network firewalls). Audio and video streams are not recorded or stored on {brand.name} servers.
           </p>
         </section>
 

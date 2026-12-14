@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import DecoratedAvatar from '../DecoratedAvatar'
 import { getBannerStyle } from '../../lib/cosmetics'
+import { brand } from '../../config/brand'
 
 export default function AccountSettingsTab({
   activeTab,
@@ -144,7 +145,7 @@ export default function AccountSettingsTab({
       <div className="p-4 rounded-lg bg-[var(--bg-base)] border border-[var(--danger)]/30 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-[var(--text-bright)]">Sign out all devices</p>
-          <p className="text-xs text-[var(--text-muted)]">Revoke all active Kord sessions everywhere.</p>
+          <p className="text-xs text-[var(--text-muted)]">Revoke all active {brand.name} sessions everywhere.</p>
         </div>
         <button
           type="button"

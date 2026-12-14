@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext'
 import InteractiveLamp from '../components/InteractiveLamp'
 import KordLogo from '../components/KordLogo'
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal'
+import { brand, features } from '../config/brand'
 
 function getPasswordStrength(pw) {
   if (!pw) return 0
@@ -24,7 +25,7 @@ function getPasswordStrength(pw) {
   return score
 }
 
-export default function AuthPage() {
+export default function AuthPage({ onExploreDemo }) {
   const { signIn, signUp, resetPasswordForEmail, signInWithOAuth } = useAuth()
   const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [username, setUsername] = useState('')
@@ -144,11 +145,23 @@ export default function AuthPage() {
             <span>Real-time Chat · Voice · Video · Servers</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            DMs, servers, and live calls in one workspace.
+            {brand.tagline}
           </h1>
           <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto lg:mx-0 leading-relaxed">
-            Direct messages, community channels, threaded discussions, polls, and WebRTC voice/video huddles on web and desktop.
+            {brand.description}
           </p>
+
+          {features.enableDemoMode && onExploreDemo && (
+            <div className="flex justify-center lg:justify-start">
+              <button
+                type="button"
+                onClick={onExploreDemo}
+                className="px-4 py-2 rounded-md bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-white/[0.1] text-xs font-semibold text-[var(--text-bright)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                Explore Live Demo
+              </button>
+            </div>
+          )}
 
           {/* Static/CSS-only Workspace Preview Mockup */}
           <div
@@ -161,7 +174,7 @@ export default function AuthPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--warning)]/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]/80" />
               </div>
-              <span className="text-[10px] font-mono text-[var(--text-muted)]">kord-chat.vercel.app</span>
+              <span className="text-[10px] font-mono text-[var(--text-muted)]">{brand.domain}</span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)] text-[10px] font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Huddle Live
@@ -465,7 +478,7 @@ export default function AuthPage() {
         </div>
       </m.div>
           <p className="mt-3 text-[11px] text-[var(--text-muted)] text-center">
-            By continuing, you agree to Kord&apos;s{' '}
+            By continuing, you agree to {brand.name}&apos;s{' '}
             <button
               type="button"
               onClick={() => setPrivacyOpen(true)}

@@ -1,4 +1,5 @@
 import KordLogo from './KordLogo'
+import { brand } from '../config/brand'
 
 export default function NotFoundPage({ onGoHome }) {
   return (
@@ -48,7 +49,7 @@ export default function NotFoundPage({ onGoHome }) {
           onClick={onGoHome}
           className="w-full py-2.5 px-4 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:opacity-90 text-white text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
-          Return to Kord
+          Return to {brand.name}
         </button>
       </div>
     </main>

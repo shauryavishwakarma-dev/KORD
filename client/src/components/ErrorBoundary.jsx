@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
+import { reportError } from '../lib/telemetry'
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -12,7 +13,8 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('Kord ErrorBoundary caught:', error, info)
+    console.error('ErrorBoundary caught:', error, info)
+    reportError(error, { componentStack: info?.componentStack })
   }
 
   handleReload = async () => {
