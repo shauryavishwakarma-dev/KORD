@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import InteractiveLamp from '../components/InteractiveLamp'
 import KordLogo from '../components/KordLogo'
+import PrivacyPolicyModal from '../components/PrivacyPolicyModal'
 
 function getPasswordStrength(pw) {
   if (!pw) return 0
@@ -33,6 +34,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLampOn, setIsLampOn] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [error, setError] = useState(() => {
     if (typeof window === 'undefined') return ''
     const params = new URLSearchParams(window.location.search)
@@ -219,7 +221,7 @@ export default function AuthPage() {
                     <span className="h-5 w-5 rounded-full bg-[var(--accent)]/25 text-[var(--accent)] text-[9px] font-bold flex items-center justify-center shrink-0">AR</span>
                     <div className="min-w-0">
                       <p className="text-[10px] font-semibold text-[var(--text-bright)]">aria <span className="text-[9px] font-normal tabular-nums text-[var(--text-muted)]">10:42 AM</span></p>
-                      <p className="text-[11px] text-[var(--text-normal)] truncate">Deploy finished — TURN relay checks passed.</p>
+                      <p className="text-[11px] text-[var(--text-normal)] truncate">Deploy finished: TURN relay checks passed.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
@@ -486,8 +488,20 @@ export default function AuthPage() {
           </button>
         </div>
       </m.div>
+          <p className="mt-3 text-[11px] text-[var(--text-muted)] text-center">
+            By continuing, you agree to Kord&apos;s{' '}
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen(true)}
+              className="text-[var(--text-normal)] hover:text-white underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              Privacy Policy
+            </button>
+            .
+          </p>
         </div>
       </div>
+      <PrivacyPolicyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
     </div>
   )
 }

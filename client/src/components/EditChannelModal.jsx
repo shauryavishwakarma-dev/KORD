@@ -76,7 +76,7 @@ export default function EditChannelModal({
       <form onSubmit={handleSave}>
         <div className="px-4 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[var(--text-bright)]">
-            Edit Channel {channel?.name ? `— ${channel.name}` : ''}
+            Edit Channel {channel?.name ? `(${channel.name})` : ''}
           </h2>
           <button
             type="button"

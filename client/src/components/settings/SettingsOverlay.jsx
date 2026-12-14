@@ -11,7 +11,8 @@ import {
   Bell,
   Globe,
   Code2,
-  Sparkles,
+  Award,
+  UserCheck,
   LogOut,
   Search,
   X,
@@ -38,7 +39,7 @@ const SECTIONS = [
     group: 'USER SETTINGS',
     items: [
       { id: 'account', label: 'Account', icon: User },
-      { id: 'profiles', label: 'Profiles', icon: Sparkles },
+      { id: 'profiles', label: 'Profiles', icon: UserCheck },
       { id: 'privacy', label: 'Data & Privacy', icon: Shield },
       { id: 'messaging', label: 'Messaging Permissions', icon: MessageCircle },
       { id: 'notifications', label: 'Notifications', icon: Bell },
@@ -66,7 +67,7 @@ const SECTIONS = [
   {
     group: 'DEVELOPER & REWARDS',
     items: [
-      { id: 'inventory', label: 'Quests & Inventory', icon: Sparkles },
+      { id: 'inventory', label: 'Quests & Inventory', icon: Award },
       { id: 'advanced', label: 'Developer', icon: Code2 },
     ],
   },

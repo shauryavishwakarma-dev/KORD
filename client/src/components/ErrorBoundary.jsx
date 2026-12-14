@@ -42,7 +42,7 @@ export default class ErrorBoundary extends Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="px-4 py-2.5 rounded-md bg-white text-black hover:bg-zinc-200 active:opacity-90 text-xs font-semibold inline-flex items-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="px-4 py-2.5 rounded-md bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:opacity-90 text-xs font-semibold inline-flex items-center gap-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reload App</span>

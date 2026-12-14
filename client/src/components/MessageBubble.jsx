@@ -698,7 +698,7 @@ export default function MessageBubble({
             className="mt-0.5 text-[11px] text-red-400 hover:text-red-300 font-medium inline-flex items-center gap-1"
           >
             <RotateCcw className="h-3 w-3" />
-            <span>Failed to send — Retry</span>
+            <span>Failed to send, Retry</span>
           </button>
         )}
 

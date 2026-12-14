@@ -24,13 +24,12 @@ import {
   HeadphoneOff,
   LogOut,
   Trash2,
-  Sparkles,
+  Award,
   ShoppingBag,
   Inbox,
   Coins,
   Pencil,
   X,
-  Award,
   User,
   PlusCircle,
   Gamepad2,
@@ -387,7 +386,7 @@ export default function Sidebar({
           <div className="px-2 pt-2 space-y-0.5">
             {[
               { id: 'friends', label: 'Friends', icon: UserPlus, badge: pendingRequestsCount },
-              { id: 'quests', label: 'Quests', icon: Sparkles, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' },
+              { id: 'quests', label: 'Quests', icon: Award, badge: claimableQuestsCount, badgeColor: 'bg-[var(--success)]' },
               { id: 'shop', label: 'Shop', icon: ShoppingBag, orbsPill: profile?.orbs_balance ?? 0 },
             ].map((nav) => {
               const Icon = nav.icon
@@ -1009,7 +1008,7 @@ export default function Sidebar({
                         }}
                         className="py-1.5 px-2.5 rounded-[6px] bg-[var(--bg-surface)] hover:bg-[var(--bg-row-hover)] border border-white/[0.08] text-xs font-semibold text-[var(--text-bright)] flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                        <Award className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                         <span>Quests</span>
                       </button>
                       <button

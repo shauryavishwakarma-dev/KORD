@@ -3,7 +3,6 @@ import { AnimatePresence, m } from 'framer-motion'
 import {
   ShoppingBag,
   Search,
-  Sparkles,
   Check,
   History,
   X,

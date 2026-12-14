@@ -264,7 +264,7 @@ export default function QuestsPage({
             <div className="flex items-center gap-2">
               <Gift className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
               <h2 className="text-sm font-semibold tracking-[-0.01em] text-[var(--text-bright)]">
-                Daily Master Bonus — +200 Orbs
+                Daily Master Bonus: +200 Orbs
               </h2>
             </div>
             <div className="grid grid-cols-3 gap-2 max-w-md">
@@ -344,10 +344,10 @@ export default function QuestsPage({
             >
               <div className="relative h-40 md:h-auto md:min-h-[176px]">
                 <QuestBannerArtwork questId={featuredQuest.id} />
-                <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
+                <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-[#0d0e12]/90 border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
                   Featured
                 </span>
-                <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-zinc-100 text-[11px] font-semibold tabular-nums">
+                <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0d0e12]/90 border border-white/10 text-zinc-100 text-[11px] font-semibold tabular-nums">
                   <OrbIcon className="w-3.5 h-3.5" />
                   <span>+{featuredQuest.orb_reward}</span>
                 </span>
@@ -385,7 +385,7 @@ export default function QuestsPage({
               {/* Full-bleed bespoke SVG quest banner */}
               <div className="relative h-28 w-full">
                 <QuestBannerArtwork questId={q.id} />
-                <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-zinc-100 text-[11px] font-semibold tabular-nums">
+                <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0d0e12]/90 border border-white/10 text-zinc-100 text-[11px] font-semibold tabular-nums">
                   <OrbIcon className="w-3.5 h-3.5" />
                   <span>+{q.orb_reward}</span>
                 </span>

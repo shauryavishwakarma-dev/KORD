@@ -186,7 +186,7 @@ export default function FriendsPage({
           ) : tab === 'pending' ? (
             <div className="space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Pending — {pendingIncoming.length}
+                Pending ({pendingIncoming.length})
               </p>
               {pendingIncoming.length === 0 ? (
                 <p className="text-sm text-[var(--text-muted)] py-8 text-center">No pending friend requests.</p>
@@ -238,7 +238,7 @@ export default function FriendsPage({
               </div>
 
               <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {tab === 'online' ? 'Online' : 'All Friends'} — {displayedFriends.length}
+                {tab === 'online' ? 'Online' : 'All Friends'} ({displayedFriends.length})
               </p>
 
               <div className="divide-y divide-white/[0.06]">

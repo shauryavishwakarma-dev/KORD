@@ -14,7 +14,7 @@ import {
   BarChart3,
   Copy,
   Ban,
-  Sparkles,
+  Award,
   Gamepad2,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -528,7 +528,7 @@ export default function UserProfileModal({
                         key={c.cosmetic_id}
                         className="p-3 rounded-[6px] bg-[var(--bg-base)] border border-white/[0.06] flex items-center gap-2.5"
                       >
-                        <Sparkles className="h-4 w-4 text-[var(--warning)] shrink-0" aria-hidden="true" />
+                        <Award className="h-4 w-4 text-[var(--warning)] shrink-0" aria-hidden="true" />
                         <div>
                           <p className="text-xs font-semibold text-[var(--text-bright)] capitalize">
                             {c.cosmetic_id.replace(/-/g, ' ')}

@@ -106,12 +106,12 @@ export async function getSafeMediaStream(callType = 'voice') {
         })
         return {
           stream: audioStream,
-          fallbackReason: 'Camera busy — joined without camera',
+          fallbackReason: 'Camera busy, joined without camera',
         }
       } catch {
         return {
           stream: new MediaStream(),
-          fallbackReason: 'Camera & mic busy — joined muted',
+          fallbackReason: 'Camera & mic busy, joined muted',
         }
       }
     }
@@ -126,7 +126,7 @@ export async function getSafeMediaStream(callType = 'voice') {
   } catch {
     return {
       stream: new MediaStream(),
-      fallbackReason: 'Microphone busy — joined muted',
+      fallbackReason: 'Microphone busy, joined muted',
     }
   }
 }

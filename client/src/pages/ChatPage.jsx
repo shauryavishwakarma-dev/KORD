@@ -1981,7 +1981,7 @@ function ChatPageContent() {
       <ConnectionBanner realtimeStatus={realtimeStatus} />
       {preferences.streamerMode && (
         <div className="w-full px-3 py-1 bg-[var(--accent)] text-white text-[11px] font-semibold text-center shrink-0">
-          Streamer Mode Enabled — Emails, invite codes, and notifications are masked
+          Streamer Mode Enabled: Emails, invite codes, and notifications are masked
         </div>
       )}
 

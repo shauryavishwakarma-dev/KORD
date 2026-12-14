@@ -40,7 +40,7 @@ export default function ProfileCosmeticsTab({
       if (error) throw error
       const { data } = supabase.storage.from(bucket).getPublicUrl(path)
       setDraftProfile((prev) => ({ ...prev, [field]: data.publicUrl }))
-      toast.success('Image uploaded — save changes to apply')
+      toast.success('Image uploaded, save changes to apply')
     } catch (err) {
       toast.error(err?.message || 'Upload failed')
     }

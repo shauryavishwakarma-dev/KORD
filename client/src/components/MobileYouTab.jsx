@@ -1,4 +1,4 @@
-import { Settings, Check, Download, Sparkles } from 'lucide-react'
+import { Settings, Check, Download, Award } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getBannerStyle, getFrameMeta } from '../lib/cosmetics'
 
@@ -116,7 +116,7 @@ export default function MobileYouTab({
           className="w-full py-2.5 px-3 rounded-[4px] bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-[var(--warning)]/30 text-[var(--warning)] text-sm font-medium flex items-center justify-between"
         >
           <span className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Award className="h-4 w-4" aria-hidden="true" />
             <span>Quests &amp; Cosmetic Shop</span>
           </span>
           <span className="text-xs font-bold tabular-nums">{profile?.orbs ?? 0} Orbs</span>

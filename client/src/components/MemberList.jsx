@@ -32,7 +32,7 @@ export default function MemberList({
     return (
       <div className="mb-4">
         <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 tabular-nums">
-          {title} — {list.length}
+          {title} ({list.length})
         </p>
         <ul className="space-y-0.5 px-2">
           {list.map((m) => {
@@ -115,7 +115,7 @@ export default function MemberList({
         <aside className="relative z-10 w-[85%] max-w-[300px] h-full bg-[var(--bg-sidebar)] border-l border-[var(--border-hairline)] flex flex-col overflow-y-auto py-3 shadow-2xl">
           <div className="px-3 pb-2.5 mb-2 border-b border-white/[0.06] flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Members — {members.length}
+              Members ({members.length})
             </span>
             <button
               type="button"

@@ -288,7 +288,7 @@ export default function ChatWindow({
 
   if (!activeTarget) {
     return (
-      <main id="main-content" className="flex-1 h-full bg-[var(--bg-canvas)] obsidian-dot-grid obsidian-spotlight flex flex-col items-center justify-center p-8 text-center relative">
+      <main id="main-content" className="flex-1 h-full bg-[var(--bg-canvas)] obsidian-spotlight flex flex-col items-center justify-center p-8 text-center relative">
         {onToggleSidebar && (
           <button
             type="button"
@@ -842,7 +842,7 @@ export default function ChatWindow({
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.14 }}
             onClick={() => scrollToBottom('smooth')}
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold tabular-nums shadow-lg flex items-center gap-1.5 hover:bg-zinc-200 active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white text-xs font-semibold tabular-nums shadow-lg flex items-center gap-1.5 hover:bg-[var(--accent-hover)] active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <span>
               {unreadWhileScrolledUp > 0

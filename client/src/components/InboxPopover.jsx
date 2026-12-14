@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Inbox, X, UserPlus, Sparkles, AtSign, MessageSquare } from 'lucide-react'
+import { Inbox, X, UserPlus, AtSign, MessageSquare } from 'lucide-react'
+import OrbIcon from './icons/OrbIcon'
 
 export default function InboxPopover({
   isOpen,
@@ -111,7 +112,7 @@ export default function InboxPopover({
                   }}
                   className="w-full p-2.5 rounded-[6px] bg-[var(--bg-base)] hover:bg-[var(--bg-row-hover)] flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
-                  <Sparkles className="h-4 w-4 text-[var(--warning)] shrink-0" aria-hidden="true" />
+                  <OrbIcon className="h-4 w-4 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[var(--text-bright)] truncate">
                       Quest ready to claim: {uq.quest_id}

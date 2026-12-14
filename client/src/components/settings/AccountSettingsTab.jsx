@@ -17,7 +17,7 @@ export default function AccountSettingsTab({
   const [updatingPassword, setUpdatingPassword] = useState(false)
 
   const maskEmail = (email) => {
-    if (!email) return '—'
+    if (!email) return 'Not set'
     if (!streamerMode) return email
     const [u, d] = email.split('@')
     return `${u.slice(0, 2)}••••@${d || '•••'}`

@@ -675,7 +675,7 @@ export default function MessageInput({
               disabled={disabled || sending}
               placeholder={
                 cooldownLeft > 0
-                  ? `Slowmode active — wait ${cooldownLeft}s...`
+                  ? `Slowmode active: wait ${cooldownLeft}s...`
                   : placeholder
               }
               className="flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-normal)] placeholder-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] resize-none max-h-32 overflow-y-auto leading-relaxed"

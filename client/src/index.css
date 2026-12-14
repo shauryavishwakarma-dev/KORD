@@ -132,7 +132,7 @@
     height: 100%;
     background-color: var(--bg-base);
     color: #f4f4f5;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overscroll-behavior: none;
   }
 
@@ -185,11 +185,6 @@
     rgba(255, 255, 255, 0.015) 38%,
     transparent 70%
   );
-}
-
-.obsidian-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 .discord-header-shadow {

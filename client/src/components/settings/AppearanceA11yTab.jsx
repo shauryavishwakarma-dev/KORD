@@ -230,7 +230,7 @@ export default function AppearanceA11yTab({ activeTab, draftPrefs, setDraftPrefs
       <div className="p-4 rounded-lg bg-[var(--bg-base)] border border-white/[0.06] space-y-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-            Search — Default DM scope
+            Search: Default DM scope
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
