@@ -16,7 +16,7 @@ const DEMO_PROFILE = {
   id: 'demo-user',
   username: 'alex_dev',
   pronouns: 'they/them',
-  bio: 'Building real-time apps and testing workspace cosmetics.',
+  bio: 'Systems & frontend - shipping v2.4 release.',
   banner_color: '#1e293b',
   orbs_balance: 850,
   quest_streak: 4,

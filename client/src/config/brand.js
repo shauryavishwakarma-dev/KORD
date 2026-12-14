@@ -13,7 +13,7 @@ export const brand = {
   supportEmail: 'support@kord.app',
   logoUrl: '/logo.png',
   ogImageUrl: 'https://kord-chat.vercel.app/og-image.png',
-  accentColor: '#5865f2',
+  accentColor: '#6366f1',
   defaultTheme: 'discord',
 }
 

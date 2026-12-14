@@ -15,6 +15,8 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { brand, currency } from '../config/brand'
 
+const DEMO_READONLY_MSG = 'Demo mode: changes are read-only'
+
 export default function AdminDashboard({ isDemo = false }) {
   const { user, profile } = useAuth()
   const { toast } = useToast()
@@ -98,7 +100,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleToggleSuspend = async (u) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const next = !u.is_suspended
     const { error } = await supabase
       .from('profiles')
@@ -115,7 +117,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleTogglePro = async (u) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const nextTier = u.plan_tier === 'pro' ? 'free' : 'pro'
     const { error } = await supabase
       .from('profiles')
@@ -135,7 +137,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleGrantCurrency = async (u, amount) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const { error } = await supabase.rpc('admin_grant_orbs', {
       p_target_user_id: u.id,
       p_amount: amount,
@@ -147,7 +149,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleResolveReport = async (rep, status) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const { error } = await supabase.from('user_reports').update({ status }).eq('id', rep.id)
     if (error) return toast.error(error.message)
     await supabase.from('admin_audit_logs').insert({
@@ -160,7 +162,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleToggleQuest = async (q) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const { error } = await supabase
       .from('daily_quests')
       .update({ is_active: !q.is_active })
@@ -170,7 +172,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleUpdateShopPrice = async (item, nextPrice) => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     const parsed = Number(nextPrice)
     if (!Number.isFinite(parsed) || parsed <= 0) return
     const { error } = await supabase
@@ -184,7 +186,7 @@ export default function AdminDashboard({ isDemo = false }) {
 
   const handlePublishAnnouncement = async (e) => {
     e.preventDefault()
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     if (!broadcastMsg.trim()) return
     await supabase.from('system_announcements').update({ is_active: false }).eq('is_active', true)
     const { error } = await supabase.from('system_announcements').insert({
@@ -199,7 +201,7 @@ export default function AdminDashboard({ isDemo = false }) {
   }
 
   const handleClearAnnouncements = async () => {
-    if (isDemo) return toast.info('Demo mode: changes are read-only')
+    if (isDemo) return toast.info(DEMO_READONLY_MSG)
     await supabase.from('system_announcements').update({ is_active: false }).eq('is_active', true)
     toast.success('Announcements cleared')
     loadData()

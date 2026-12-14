@@ -45,7 +45,7 @@ export default function SplashScreen({ isVisible }) {
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
-              className="relative h-[76px] w-[76px] rounded-2xl overflow-hidden border border-white/15 shadow-[0_16px_48px_rgba(88,101,242,0.35)] bg-[var(--accent)]"
+              className="relative h-[76px] w-[76px] rounded-xl overflow-hidden border border-white/[0.08] bg-[var(--accent)]"
             >
               <img
                 src={brand.logoUrl}
@@ -56,12 +56,12 @@ export default function SplashScreen({ isVisible }) {
             </m.div>
           </div>
 
-          {/* Sleek Animated Blurple-to-White Loading Bar */}
-          <div className="w-40 h-1 rounded-full bg-white/[0.08] overflow-hidden mb-7">
+          {/* Quiet Progress Bar */}
+          <div className="w-40 h-0.5 rounded-full bg-white/[0.08] overflow-hidden mb-7">
             <m.div
               animate={{ x: ['-100%', '160%'] }}
               transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-1/2 h-full rounded-full bg-gradient-to-r from-[var(--accent)] via-white to-[var(--accent)]"
+              className="w-1/2 h-full rounded-full bg-[var(--accent)]"
             />
           </div>
 

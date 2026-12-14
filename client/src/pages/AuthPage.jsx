@@ -238,16 +238,8 @@ export default function AuthPage({ onExploreDemo }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.14 }}
             onMouseMove={handleCardMouseMove}
-            className={`spotlight-card relative z-10 w-full max-w-md bg-[var(--bg-surface)] rounded-xl p-5 sm:p-7 transition-colors duration-150 ${
-              isLampOn
-                ? 'border border-white/25 border-t-white/40 shadow-[inset_0_1px_0_rgba(255,247,230,0.18),0_20px_50px_rgba(0,0,0,0.5)]'
-                : 'border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
-            }`}
+            className={`spotlight-card relative z-10 w-full max-w-md bg-[var(--bg-surface)] rounded-xl p-5 sm:p-7 transition-colors duration-150 border border-white/[0.08] shadow-xl`}
           >
-        {/* Top rim light when top-down lamp beam hits the card */}
-        {isLampOn && (
-          <div className="pointer-events-none absolute -top-px inset-x-10 h-px bg-gradient-to-r from-transparent via-[#fff7e6]/80 to-transparent" />
-        )}
 
         {/* Brand Header */}
         <div className="flex items-center justify-between gap-3 mb-5">

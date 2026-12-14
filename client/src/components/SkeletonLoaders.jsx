@@ -29,7 +29,7 @@ export function AppBootSkeleton() {
 
       {/* Main Canvas Skeleton */}
       <div className="flex-1 h-full bg-[#050507] obsidian-spotlight flex items-center justify-center">
-        <div className="h-12 w-12 rounded-2xl skeleton-shimmer" />
+        <div className="h-12 w-12 rounded-lg skeleton-shimmer" />
       </div>
     </div>
   )
@@ -52,7 +52,7 @@ export function MessageListSkeleton() {
           key={idx}
           className={`flex w-full ${item.own ? 'justify-end' : 'justify-start'}`}
         >
-          <div className={`h-11 ${item.w} rounded-2xl skeleton-shimmer`} />
+          <div className={`h-11 ${item.w} rounded-lg skeleton-shimmer`} />
         </div>
       ))}
     </div>

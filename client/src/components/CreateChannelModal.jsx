@@ -70,7 +70,7 @@ export default function CreateChannelModal({
       })
 
       toast.success(
-        channelType === 'voice' ? `🔊 ${chan.name} created` : `#${chan.name} created`
+        channelType === 'voice' ? `Voice channel ${chan.name} created` : `#${chan.name} created`
       )
       if (onChannelCreated) await onChannelCreated(chan)
       resetAndClose()
