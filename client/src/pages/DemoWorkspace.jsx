@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Hash, Volume2, Award, ShoppingBag, ShieldAlert, Settings, Send, MessageSquare, Users } from 'lucide-react'
 import { brand, currency, features } from '../config/brand'
-import { ALL_SHOP_CATALOG } from '../lib/cosmetics'
+import { ALL_SHOP_CATALOG, SHOP_BUNDLES } from '../lib/cosmetics'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import DecoratedAvatar from '../components/DecoratedAvatar'
 import OrbIcon from '../components/icons/OrbIcon'
@@ -265,6 +265,7 @@ export default function DemoWorkspace({ onExitDemo }) {
           {section === 'shop' && (
             <ShopPage
               shopItems={ALL_SHOP_CATALOG.map((i) => ({ ...i, orb_price: i.price, css_class: i.cssClass }))}
+              shopBundles={SHOP_BUNDLES}
               unlockedCosmetics={demoProfile.unlocked_cosmetics.map((id) => ({ cosmetic_id: id }))}
               onGoToQuests={() => setSection('quests')}
             />

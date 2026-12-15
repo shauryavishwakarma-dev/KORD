@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { useToast } from '../../context/ToastContext'
 import DecoratedAvatar from '../DecoratedAvatar'
 import ProfileEffectOverlay from '../ProfileEffectOverlay'
+import ProfileFrameOverlay from '../ProfileFrameOverlay'
 import { isProUser, PRO_ANIMATED_BANNERS } from '../../lib/pro'
 import ProBadge from '../icons/ProBadge'
 import {
@@ -11,6 +12,7 @@ import {
   COSMETIC_DECORATIONS,
   COSMETIC_NAMEPLATES,
   PROFILE_EFFECTS,
+  PROFILE_FRAMES,
   getBannerStyle,
   getNameplateCssClass,
 } from '../../lib/cosmetics'
@@ -107,6 +109,26 @@ export default function ProfileCosmeticsTab({
                   <button
                     type="button"
                     onClick={() => setDraftProfile((p) => ({ ...p, profile_effect: equipped ? '' : ef.id }))}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                      equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
+                    }`}
+                  >
+                    {equipped ? 'Unequip' : 'Equip'}
+                  </button>
+                </div>
+              )
+            })}
+            {PROFILE_FRAMES.filter((fr) => unlockedSet.has(fr.id)).map((fr) => {
+              const equipped = draftProfile.profile_frame === fr.id
+              return (
+                <div key={fr.id} className="p-3 rounded-lg bg-[var(--bg-base)] border border-white/[0.06] flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--text-bright)]">{fr.name}</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">Profile Frame</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDraftProfile((p) => ({ ...p, profile_frame: equipped ? '' : fr.id }))}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       equipped ? 'bg-[var(--bg-surface)] text-[var(--text-normal)]' : 'bg-[var(--accent)] text-white'
                     }`}
@@ -303,7 +325,7 @@ export default function ProfileCosmeticsTab({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                 Decoration
@@ -317,6 +339,23 @@ export default function ProfileCosmeticsTab({
                 {COSMETIC_DECORATIONS.filter((f) => unlockedSet.has(f.id)).map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                Profile Frame
+              </label>
+              <select
+                value={draftProfile.profile_frame || ''}
+                onChange={(e) => setDraftProfile((p) => ({ ...p, profile_frame: e.target.value }))}
+                className="w-full px-2.5 py-2 rounded-md bg-[var(--bg-base)] border border-white/[0.08] text-xs text-[var(--text-bright)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <option value="">None</option>
+                {PROFILE_FRAMES.filter((fr) => unlockedSet.has(fr.id)).map((fr) => (
+                  <option key={fr.id} value={fr.id}>
+                    {fr.name}
                   </option>
                 ))}
               </select>
@@ -361,6 +400,7 @@ export default function ProfileCosmeticsTab({
         {/* Live Profile Card Preview */}
         <div className="rounded-lg overflow-hidden bg-[var(--bg-base)] border border-white/[0.08] relative">
           <ProfileEffectOverlay effectId={draftProfile.profile_effect} />
+          <ProfileFrameOverlay frameId={draftProfile.profile_frame} />
           <div
             className="h-20"
             style={getBannerStyle(draftProfile.equipped_banner, draftProfile.banner_color, draftProfile.banner_url)}

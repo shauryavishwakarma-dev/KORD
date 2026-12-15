@@ -43,6 +43,15 @@
       ]
     },
     {
+      "source": "/decorations/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {
@@ -97,7 +106,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|manifest\\.json|robots\\.txt|sitemap\\.xml|sw\\.js|logo\\.png|icon-192\\.png|icon-512\\.png|icon-512-maskable\\.png|og-image\\.png|favicon\\.svg|icons\\.svg).*)",
+      "source": "/((?!assets/|decorations/|manifest\\.json|robots\\.txt|sitemap\\.xml|sw\\.js|logo\\.png|icon-192\\.png|icon-512\\.png|icon-512-maskable\\.png|og-image\\.png|favicon\\.svg|icons\\.svg).*)",
       "destination": "/index.html"
     }
   ]

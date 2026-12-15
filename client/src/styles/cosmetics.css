@@ -263,6 +263,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kord-dec-ring::after,
+  .kord-dec-animate,
+  .kord-dec-animate::after,
+  .kord-frame-border,
+  .kord-frame-glint,
   .kord-fx-aurora-glow,
   .kord-fx-starfield-warp,
   .kord-fx-sakura-petals::before,
@@ -289,4 +293,114 @@
 .kord-banner-animated {
   background-size: 240% 240%;
   animation: kordBannerShift 9s ease infinite;
+}
+
+/* ==================== 8 ILLUSTRATED AVATAR DECORATION ANIMATIONS ==================== */
+@keyframes kordWingsFloat {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.35)); }
+  50% { transform: translateY(-2.5px) scale(1.025); filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.65)); }
+}
+
+@keyframes kordHaloLevitate {
+  0%, 100% { transform: translateY(0) rotate(0deg); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.4)); }
+  50% { transform: translateY(-3px) rotate(1.5deg); filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.75)); }
+}
+
+@keyframes kordEarsBounce {
+  0%, 82%, 100% { transform: rotate(0deg) scale(1); }
+  88% { transform: rotate(-3deg) scale(1.03); }
+  94% { transform: rotate(2.5deg) scale(1.02); }
+}
+
+@keyframes kordEclipseSway {
+  0%, 100% { transform: rotate(-2deg) scale(1); filter: drop-shadow(0 0 7px rgba(129, 140, 248, 0.4)); }
+  50% { transform: rotate(3deg) scale(1.02); filter: drop-shadow(0 0 12px rgba(199, 210, 254, 0.65)); }
+}
+
+@keyframes kordKitsunePulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.4)); }
+  50% { transform: scale(1.03); filter: drop-shadow(0 0 14px rgba(103, 232, 249, 0.75)); }
+}
+
+@keyframes kordSnowDrift {
+  0%, 100% { transform: translateY(0) rotate(0deg); filter: drop-shadow(0 0 5px rgba(125, 211, 252, 0.35)); }
+  50% { transform: translateY(2px) rotate(3deg); filter: drop-shadow(0 0 10px rgba(224, 242, 254, 0.65)); }
+}
+
+@keyframes kordFiligreeSheen {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(244, 244, 245, 0.25)); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 10px rgba(253, 164, 175, 0.5)); }
+}
+
+@keyframes kordSparkJolt {
+  0%, 76%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.4)); }
+  80% { transform: scale(1.05) rotate(-2deg); filter: drop-shadow(0 0 12px rgba(251, 113, 133, 0.8)); }
+  85% { transform: scale(0.98) rotate(2deg); }
+  90% { transform: scale(1.03) rotate(-1deg); }
+}
+
+.kord-dec-animate.kord-anim-wings-float { animation: kordWingsFloat 3s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-halo-levitate { animation: kordHaloLevitate 3.4s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-ears-bounce { animation: kordEarsBounce 3.6s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-eclipse-sway { animation: kordEclipseSway 4s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-kitsune-pulse { animation: kordKitsunePulse 2.8s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-snow-drift { animation: kordSnowDrift 4.2s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-filigree-sheen { animation: kordFiligreeSheen 3.2s ease-in-out infinite; }
+.kord-dec-animate.kord-anim-spark-jolt { animation: kordSparkJolt 2.6s ease-in-out infinite; }
+
+/* ==================== 6 ANIMATED PROFILE FRAMES ==================== */
+@property --kord-frame-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes kordFrameSpin {
+  to { --kord-frame-angle: 360deg; }
+}
+
+@keyframes kordGlintPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+.kord-frame-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.5px;
+  pointer-events: none;
+  z-index: 30;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: kordFrameSpin 4.5s linear infinite;
+}
+
+.kord-frame-glint {
+  animation: kordGlintPulse 2.8s ease-in-out infinite;
+}
+
+.kord-frame-violet-rift {
+  background: conic-gradient(from var(--kord-frame-angle), #7c3aed, #c084fc, #312e81 35%, #a855f7 65%, #1e1b4b 85%, #7c3aed);
+}
+
+.kord-frame-celestial-arch {
+  background: conic-gradient(from var(--kord-frame-angle), #fbbf24, #fef08a, #92400e 38%, #f59e0b 65%, #78350f 85%, #fbbf24);
+}
+
+.kord-frame-eclipse-frost {
+  background: conic-gradient(from var(--kord-frame-angle), #38bdf8, #e0f2fe, #0c4a6e 38%, #7dd3fc 65%, #082f49 85%, #38bdf8);
+}
+
+.kord-frame-noir-rose {
+  background: conic-gradient(from var(--kord-frame-angle), #e4e4e7, #f43f5e 22%, #27272a 48%, #a1a1aa 72%, #18181b 90%, #e4e4e7);
+}
+
+.kord-frame-kitsune-flame {
+  background: conic-gradient(from var(--kord-frame-angle), #22d3ee, #6366f1, #0f172a 38%, #67e8f9 65%, #1e3a8a 85%, #22d3ee);
+}
+
+.kord-frame-obsidian-sovereign {
+  background: conic-gradient(from var(--kord-frame-angle), #f59e0b, #fef3c7, #18181b 32%, #d97706 58%, #27272a 80%, #f59e0b);
 }

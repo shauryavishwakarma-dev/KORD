@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { X, Crown, Send, Maximize2 } from 'lucide-react'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
+import ProfileFrameOverlay from './ProfileFrameOverlay'
 import ProBadge from './icons/ProBadge'
 import { isProUser } from '../lib/pro'
 import GameActivityCard from './GameActivityCard'
@@ -62,6 +63,7 @@ export default function UserProfilePopout({
           className="relative w-full md:max-w-[320px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-t-[16px] md:rounded-[8px] overflow-hidden shadow-2xl pb-[env(safe-area-inset-bottom)] md:pb-0"
         >
           <ProfileEffectOverlay effectId={member.profile_effect} />
+          <ProfileFrameOverlay frameId={member.profile_frame} />
           {/* Banner */}
           <div
             className="h-20 relative cursor-pointer"

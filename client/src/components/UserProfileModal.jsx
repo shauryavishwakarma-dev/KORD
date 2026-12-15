@@ -25,6 +25,7 @@ import ProBadge from './icons/ProBadge'
 import { isProUser } from '../lib/pro'
 import DecoratedAvatar from './DecoratedAvatar'
 import ProfileEffectOverlay from './ProfileEffectOverlay'
+import ProfileFrameOverlay from './ProfileFrameOverlay'
 import {
   COSMETIC_BADGES,
   getBannerStyle,
@@ -209,6 +210,7 @@ export default function UserProfileModal({
           className="relative w-full max-w-2xl rounded-[10px] bg-[var(--bg-elevated)] border border-white/10 shadow-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <ProfileEffectOverlay effectId={member.profile_effect} />
+          <ProfileFrameOverlay frameId={member.profile_frame} />
 
           {/* Banner */}
           <div

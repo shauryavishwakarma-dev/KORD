@@ -98,6 +98,7 @@ function ChatPageContent() {
   const [userDailyQuests, setUserDailyQuests] = useState([])
   const [dailyBonusClaimed, setDailyBonusClaimed] = useState(false)
   const [shopItems, setShopItems] = useState([])
+  const [shopBundles, setShopBundles] = useState([])
   const [unlockedCosmetics, setUnlockedCosmetics] = useState([])
   const [isPollModalOpen, setIsPollModalOpen] = useState(false)
   const [isServerSettingsOpen, setIsServerSettingsOpen] = useState(false)
@@ -374,7 +375,7 @@ function ChatPageContent() {
   const fetchQuestsData = useCallback(async () => {
     if (!user?.id) return
     const todayUtc = new Date().toISOString().slice(0, 10)
-    const [qRes, uqRes, bonusRes, shopRes, cosRes] = await Promise.all([
+    const [qRes, uqRes, bonusRes, shopRes, bundleRes, cosRes] = await Promise.all([
       supabase
         .from('daily_quests')
         .select('id, title, description, action_type, target_count, orb_reward, icon, accent_token, is_active')
@@ -392,7 +393,11 @@ function ChatPageContent() {
         .maybeSingle(),
       supabase
         .from('shop_items')
-        .select('id, name, description, category, rarity, orb_price, css_class, is_active')
+        .select('id, name, description, category, rarity, orb_price, css_class, overlay_url, anim_preset, is_active')
+        .eq('is_active', true),
+      supabase
+        .from('shop_bundles')
+        .select('id, name, description, piece_count, item_ids, original_orbs, bundle_orbs, discount_percent, banner_accent, is_active')
         .eq('is_active', true),
       supabase
         .from('user_cosmetics')
@@ -403,6 +408,7 @@ function ChatPageContent() {
     if (!uqRes.error && uqRes.data) setUserDailyQuests(uqRes.data)
     setDailyBonusClaimed(Boolean(bonusRes?.data))
     if (!shopRes.error && shopRes.data) setShopItems(shopRes.data)
+    if (!bundleRes.error && bundleRes.data) setShopBundles(bundleRes.data)
     if (!cosRes.error && cosRes.data) setUnlockedCosmetics(cosRes.data)
   }, [user?.id])
 
@@ -2110,6 +2116,7 @@ function ChatPageContent() {
               ) : homeSection === 'shop' ? (
                 <ShopPage
                   shopItems={shopItems}
+                  shopBundles={shopBundles}
                   unlockedCosmetics={unlockedCosmetics}
                   onRefreshShop={fetchQuestsData}
                   onGoToQuests={() => setHomeSection('quests')}
